@@ -457,11 +457,11 @@ if(newSeen)$('#newPill').hidden=true;
 $('#newPill').addEventListener('click',()=>{markNewSeen();setTimeout(()=>showGame(NEWG.id),50)});
 $('#g-'+NEWG.id).addEventListener('click',markNewSeen);
 const DEV=[
- {id:'dog',title:'導盲犬汪汪出任務',pct:80,sub:'特教宣導・園遊會闖關',url:'https://masiongalley.github.io/guide-dog-mission/'},
- {id:'demo',title:'民主社會運作',pct:25,sub:'六年級社會・設計中'},
+ {id:'dog',title:'導盲犬汪汪出任務',pct:80,sub:'認識導盲犬・路線探險',url:'https://masiongalley.github.io/guide-dog-mission/'},
+ {id:'demo',title:'民主社會運作',pct:25,sub:'六年級社會・設計中',hide:true}, // 先隱藏，作者同意後再打開
  {id:'pre',title:'史前時代',pct:15,sub:'五年級社會・討論中'}];
 const OPEN_AT=60;
-$('#devList').innerHTML=DEV.map(d=>{const op=d.pct>=OPEN_AT&&d.url;return `<div class="bar${op?' open':''}" id="dev-${d.id}"><div class="t">${esc(d.title)}${op?'<span class="try">可試玩</span>':'<span class="lock">🔒 還在施工</span>'}<span>${d.pct}%</span></div><small>${esc(d.sub)}</small><div class="track"><i style="width:${d.pct}%"></i></div>${op?`
+$('#devList').innerHTML=DEV.filter(d=>!d.hide).map(d=>{const op=d.pct>=OPEN_AT&&d.url;return `<div class="bar${op?' open':''}" id="dev-${d.id}"><div class="t">${esc(d.title)}${op?'<span class="try">可試玩</span>':'<span class="lock">🔒 還在施工</span>'}<span>${d.pct}%</span></div><small>${esc(d.sub)}</small><div class="track"><i style="width:${d.pct}%"></i></div>${op?`
  <div class="trybox"><a class="btn solid" href="${esc(d.url)}" target="_blank" rel="noopener">搶先試玩 ↗</a>
   <form class="fgrid devForm"><label>好玩程度</label><div class="stars" role="radiogroup" aria-label="好玩程度">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="st-${d.id}" value="${n}" aria-label="${n} 顆星">★</label>`).join('')}</div>
   <label for="bug-${d.id}">遇到的問題（卡住、看不懂、壞掉的地方）</label><textarea id="bug-${d.id}" rows="2" maxlength="200"></textarea>
