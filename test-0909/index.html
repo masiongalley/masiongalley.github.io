@@ -5,6 +5,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>馬上來 巷仔內</title>
+<meta name="description" content="有些事情，聽十遍不如自己玩一遍。巷子裡的小遊戲柑仔店，進來逛逛、玩玩看吧！">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="馬上來 巷仔內">
+<meta property="og:title" content="馬上來 巷仔內">
+<meta property="og:description" content="有些事情，聽十遍不如自己玩一遍。巷子裡的小遊戲柑仔店，進來逛逛、玩玩看吧！">
+<meta property="og:url" content="https://masiongalley.github.io/">
+<meta property="og:image" content="https://masiongalley.github.io/assets/img/og-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/icon.png">
+<link rel="apple-touch-icon" href="assets/img/icon.png">
+<meta name="theme-color" content="#f6eddb">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=Lora:ital,wght@1,700&display=swap" rel="stylesheet">
@@ -571,7 +584,9 @@ const qsHol=new URLSearchParams(location.search).get('holiday');
 let holNow=null,holKey=null;for(const [a,b,k] of HOL){if(today>=a&&today<=b){holNow=k;holKey=k+a}}
 if(qsHol&&HOL_INFO[qsHol]){holNow=qsHol;holKey='preview'}
 document.documentElement.dataset.holiday=holNow||'';
-let curSeason=['spring','summer','autumn','winter'].includes(qsSeason)?qsSeason:(jqSeason||seasonOf(new Date().getMonth()+1));
+/* 巷子換季（南臺灣體感，作者定的日期）：春 2/21、夏 5/1、秋 10/20、冬 12/16 */
+const seasonByDate=md=>md>=1216||md<221?'winter':md<501?'spring':md<1020?'summer':'autumn';
+let curSeason=['spring','summer','autumn','winter'].includes(qsSeason)?qsSeason:seasonByDate(today%10000);
 $('#jqSea').textContent={spring:'春',summer:'夏',autumn:'秋',winter:'冬'}[curSeason];$('#jqName').textContent=(qsSeason?'預覽':(jqNow||''))+(holNow?'・'+HOL_INFO[holNow][0]:'');
 ['spring','summer','autumn','winter'].forEach(x=>{const i=new Image();i.src='assets/block/base-'+x+'.webp'});
 function setSeason(x){curSeason=x;dio.classList.toggle('winter',x==='winter');$('#dioBase').src='assets/block/base-'+(TOD&&TOD!=='day'?TOD:x)+'.webp';document.querySelectorAll('.seasons button').forEach(b=>{b.classList.toggle('on',b.dataset.s===x);b.setAttribute('aria-pressed',b.dataset.s===x)})}
