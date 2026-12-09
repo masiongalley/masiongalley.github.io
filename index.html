@@ -136,6 +136,13 @@ html[data-tod=night] .dio>img.nl{display:block}
 html[data-tod=dusk] .dio>img.nl{display:block;opacity:.5}
 html[data-tod=night] .dio>img#cotL{display:block}
 html.cotting .dio>img#cotS{display:block;pointer-events:auto;cursor:pointer}
+#zzz{position:absolute;left:64%;top:52.5%;width:0;height:0;pointer-events:none;z-index:5;display:none}
+html.cotting #zzz{display:block}
+#zzz i{position:absolute;left:0;bottom:0;font:700 13px/1 system-ui,sans-serif;font-style:normal;color:#5b6b8c;text-shadow:0 0 3px #fff,0 0 2px #fff;opacity:0;animation:zz 3.6s ease-out infinite}
+#zzz i:nth-child(2){font-size:16px;animation-delay:1.2s}#zzz i:nth-child(3){font-size:20px;animation-delay:2.4s}
+html[data-tod=night] #zzz i{color:#dfe6ff;text-shadow:0 0 4px #1b2238}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}15%{opacity:.95}100%{opacity:0;transform:translate(22px,-38px)}}
+@media (prefers-reduced-motion:reduce){#zzz i{animation:none;opacity:.8}#zzz i:nth-child(2){transform:translate(10px,-14px)}#zzz i:nth-child(3){transform:translate(20px,-28px)}}
 html.cotting .dio>img#cotL{display:none}
 html.cotting #ma{opacity:0;pointer-events:none}
 .dio>img#chime{pointer-events:auto;cursor:pointer}
@@ -193,6 +200,7 @@ body.zen .top,body.zen .menu,body.zen .pin,body.zen .corner,body.zen .hitc,body.
     <img data-k="chalk" src="assets/block/noticeboard2-chalk.webp" alt="">
     <img class="amb nl" src="assets/block/night-board-lamp.webp" alt="" aria-hidden="true">
     <img class="amb pc" id="cotL" src="assets/amb/cot.webp" alt="" aria-hidden="true" style="left:61.625%;top:51.167%;width:11.1875%">
+    <div id="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></div>
     <img class="amb pc" id="cotS" src="assets/amb/cot-sleep-1.webp" alt="在行軍床上睡覺的馬上" style="left:61.625%;top:50.917%;width:11.1875%">
     <img data-k="slippers" src="assets/block/slippers.webp" alt="">
     <span class="glow" style="left:59%;top:15.5%"></span>
@@ -210,6 +218,7 @@ body.zen .top,body.zen .menu,body.zen .pin,body.zen .corner,body.zen .hitc,body.
   <p class="zenhint" id="zenHint">♪ 放空中……點一下畫面就回來</p>
   <details class="ambdev" id="ambDev"><summary>預覽切換（暫時）</summary>
    <div>時間 <button data-tod="auto" class="on">自動</button><button data-tod="day">白天</button><button data-tod="dusk">黃昏</button><button data-tod="night">晚上</button></div>
+   <div>作息 <button data-sleep="auto" class="on">自動</button><button data-sleep="late">22點</button><button data-sleep="deep">23點後</button></div>
    <div>天氣 <button data-rain="auto" class="on">自動</button><button data-rain="d">飄雨</button><button data-rain="1">下雨</button><button data-rain="0">放晴</button></div>
    <div>季節 <button data-sea="spring">春</button><button data-sea="summer">夏</button><button data-sea="autumn">秋</button><button data-sea="winter">冬</button></div>
    <div>事件 <button data-ev="breeze">微風</button><button data-ev="jump">魚跳</button><button data-ev="frog">青蛙</button><button data-ev="special">特別的魚</button></div>
@@ -475,12 +484,15 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 var RAIN=false,DRIZ=false,TOD='day',ZEN=false,COT=false; // 氛圍狀態（下雨、時段、放空、睡行軍床）
 
 /* ---------- 內容 ---------- */
+/* 新遊戲：從上架日（newSince，臺灣時間）起掛 7 天 NEW，第 8 天自動收掉 */
+const twDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
+const isNewG=g=>{if(!g.newSince)return false;const d=(Date.parse(twDay())-Date.parse(g.newSince))/864e5;return d>=0&&d<7};
 const GAMES=[
- {id:'ding',title:'叮！你有新訊息',grade:'六年級',topic:'資訊安全・AI',mins:'約 20 分鐘',url:'https://masiongalley.github.io/ding-new-message/',isNew:true},
+ {id:'ding',title:'叮！你有新訊息',grade:'六年級',topic:'資訊安全・AI',mins:'約 20 分鐘',url:'https://masiongalley.github.io/ding-new-message/',newSince:'2026-12-09'},
  {id:'wealth',title:'財富氣象台',grade:'高年級',topic:'理財素養',mins:'約 30 分鐘',url:'https://masiongalley.github.io/wealth-weather-game/'},
  {id:'ouat',title:'Once upon a Time灣',grade:'高年級',topic:'時間線・臺灣的故事',mins:'約 20 分鐘',url:'https://masiongalley.github.io/once-upon-a-time-wan/'}
 ];
-$('#gameList').innerHTML=GAMES.map(g=>`<div class="slot" role="listitem"><button class="cart" type="button" id="g-${g.id}" data-id="${g.id}" aria-label="${esc(g.title)}">${g.isNew?'<span class="tag">NEW</span>':''}<img src="assets/img/cover2-${g.id}.webp" alt="" loading="lazy"><span class="nm">${esc(g.title)}</span></button></div>`).join('');
+$('#gameList').innerHTML=GAMES.map(g=>`<div class="slot" role="listitem"><button class="cart" type="button" id="g-${g.id}" data-id="${g.id}" aria-label="${esc(g.title)}">${isNewG(g)?'<span class="tag">NEW</span>':''}<img src="assets/img/cover2-${g.id}.webp" alt="" loading="lazy"><span class="nm">${esc(g.title)}</span></button></div>`).join('');
 let gLast=null;
 function showGame(id){const g=GAMES.find(x=>x.id===id);document.querySelectorAll('.cart').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
  const d=$('#gameDetail');gLast=document.activeElement;
@@ -492,14 +504,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#gameDetail').h
 $('#gameDetail').addEventListener('click',e=>{if(e.target.closest('a[href="#wish"]'))closeGame()});
 document.querySelectorAll('.cart').forEach(c=>c.addEventListener('click',()=>showGame(c.dataset.id)));
 /* 不再預設打開第一款；點卡匣才跳出遊戲卡片 */
-const NEWG=GAMES.find(g=>g.isNew);$('#newTitle').textContent=NEWG.title;
+const NEWG=GAMES.find(isNewG);if(NEWG)$('#newTitle').textContent=NEWG.title;
 /* 新遊戲提示：點過一次就收起來（換了新遊戲才會再出現） */
-let newSeen=false;try{newSeen=localStorage.getItem('shake-newseen')===NEWG.id}catch(e){}
+let newSeen=!NEWG;if(NEWG)try{newSeen=localStorage.getItem('shake-newseen')===NEWG.id}catch(e){}
 const markNewSeen=()=>{if(newSeen)return;newSeen=true;try{localStorage.setItem('shake-newseen',NEWG.id)}catch(e){}
  const p=$('#newPill');p.classList.add('bye');setTimeout(()=>p.hidden=true,400);document.querySelectorAll('.pin .new').forEach(n=>n.remove())};
 if(newSeen)$('#newPill').hidden=true;
-$('#newPill').addEventListener('click',()=>{markNewSeen();setTimeout(()=>showGame(NEWG.id),50)});
-$('#g-'+NEWG.id).addEventListener('click',markNewSeen);
+if(NEWG){$('#newPill').addEventListener('click',()=>{markNewSeen();setTimeout(()=>showGame(NEWG.id),50)});
+$('#g-'+NEWG.id).addEventListener('click',markNewSeen)}
 const DEV=[
  {id:'dog',title:'導盲犬汪汪出任務',pct:80,sub:'認識導盲犬・路線探險',url:'https://masiongalley.github.io/guide-dog-mission/'},
  {id:'demo',title:'民主社會運作',pct:25,sub:'六年級社會・設計中',hide:true}, // 先隱藏，作者同意後再打開
@@ -917,11 +929,18 @@ function rainDo(n){if(n==='door'){face=1;sprite('shelter');if(Math.random()<.4)s
  else{face=n==='pond'?-1:1;sprite('umbrella');if(Math.random()<.4)say(pick(n==='pond'?['魚池在畫小圈圈耶','魚好像很喜歡下雨']:['滴答滴答～','下雨天也要撐傘散步']),2200);timer=setTimeout(wander,rnd(6000,10000))}}
 /* --- 晚上：行軍床、螢火蟲 --- */
 let cotT=0,cotUntil=0;const cotS=$('#cotS');
+/* 作息：天黑～22:00 醒著；22:00～23:00 想睡（late）；23:00～06:00 熟睡（deep） */
+let sleepOvr=['late','deep','awake'].includes(qsA.get('sleep'))?qsA.get('sleep'):null;
+function sleepPhase(){if(sleepOvr)return sleepOvr;const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',hour:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);const h=+p.hour;
+ return h>=23||h<6?'deep':h>=22?'late':'awake'}
 function uncot(){COT=false;clearInterval(cotT);root.classList.remove('cotting')}
 function cotSleep(){COT=true;mode=ZEN?'zen':'cot';clearInterval(frameT);hush();root.classList.add('cotting');let i=1;cotT=setInterval(()=>{i=3-i;cotS.src='assets/amb/cot-sleep-'+i+'.webp'},1700);
- cotUntil=Date.now()+rnd(90000,160000);if(ZEN)timer=setTimeout(()=>{uncot();zenLoop()},rnd(60000,90000))}
+ cotUntil=Date.now()+(sleepPhase()==='late'?rnd(180000,300000):rnd(90000,160000));if(ZEN)timer=setTimeout(()=>{uncot();zenLoop()},rnd(60000,90000))}
 function goCot(){stop();hush();mode=ZEN?'zen':'toCot';walkTo('cot',ZEN?.03:.04,'walk',()=>{if(mode==='toCot'||mode==='zen')cotSleep()})}
-cotS.addEventListener('click',e=>{e.stopPropagation();if(ZEN)return;uncot();stop();mode='busy';face=1;sprite('surprised');say('馬上！我醒著！……其實有點睏。',2200);timer=setTimeout(wander,2400)});
+cotS.addEventListener('click',e=>{e.stopPropagation();if(ZEN)return;const ph=sleepPhase();uncot();stop();mode='busy';face=1;sprite('surprised');
+ if(ph==='deep'){say('都十一點多了！快去睡覺啦～',3200);timer=setTimeout(goCot,rnd(9000,12000))}
+ else if(ph==='late'){say('哇，已經晚上十點多囉，要早點休息喔！',3200);timer=setTimeout(wander,3400)}
+ else{say('馬上！我醒著！……其實有點睏。',2200);timer=setTimeout(wander,2400)}});
 function fireflies(){const box=$('#ffly');box.innerHTML='';if(RM||TOD!=='night'||RAIN||DRIZ||!(curSeason==='spring'||curSeason==='summer'))return;
  const zones=[[.16,.46,.5,.72],[.6,.88,.56,.74],[.5,.62,.4,.5]];for(let i=0;i<5;i++){const z=zones[i%3],e=document.createElement('i');e.className='ff';
   e.style.left=rnd(z[0],z[1])*100+'%';e.style.top=rnd(z[2],z[3])*100+'%';e.style.setProperty('--dx',rnd(-40,40)+'px');e.style.setProperty('--dy',rnd(-30,20)+'px');e.style.setProperty('--d',rnd(5,9)+'s');e.style.setProperty('--w',-rnd(0,6)+'s');box.appendChild(e)}}
@@ -943,10 +962,10 @@ later(()=>{if(!openRoom&&!document.hidden&&Math.random()<.35)special()},200000,3
 /* --- 馬上在雨天、晚上、放空時的動作 --- */
 function ambWander(){if(ZEN){mode='zen';zenLoop();return true}
  if(RAIN){mode='wander';const t=pick(['front','mid','door','door','board','pond'].filter(n=>n!==node));walkTo(t,.04,'walk',()=>{if(mode==='wander')rainDo(t)});return true}
- if(TOD==='night'&&node!=='cot'&&Math.random()<.2){goCot();return true}
+ {const ph=sleepPhase();if(node!=='cot'&&(ph==='deep'||(ph==='late'&&Math.random()<.45))){goCot();return true}}
  return false}
 function ambIdle(){if(RAIN){stop();hush();mode='shelterIdle';walkTo('door',.04,'walk',()=>{face=1;sprite('shelter')});return true}
- if(TOD==='night'){goCot();return true}return false}
+ if(sleepPhase()!=='awake'){goCot();return true}return false}
 function zenLoop(){mode='zen';const r=Math.random();
  if(RAIN){walkTo('door',.03,'walk',()=>{face=1;sprite('shelter');timer=setTimeout(zenLoop,rnd(20000,35000))});return}
  if(TOD==='night'&&r<.5)return goCot();
@@ -972,7 +991,7 @@ $('#zenBtn').addEventListener('click',e=>{e.stopPropagation();enterZen()});
 ['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(!ZEN||Date.now()-zenAt<500)return;e.stopPropagation();e.preventDefault();exitZen()},true));
 /* --- 時段與天氣定時檢查 --- */
 setInterval(()=>{if(!todOvr)setTod(nowTod());
- if(mode==='cot'&&COT&&(TOD!=='night'||(Date.now()>cotUntil&&Date.now()-last<20000))){uncot();stop();mode='busy';sprite('breeze');say('睡飽了～伸個懶腰',1800);timer=setTimeout(wander,2200)}
+ if(mode==='cot'&&COT&&(sleepPhase()==='awake'||(sleepPhase()==='late'&&Date.now()>cotUntil&&Date.now()-last<20000))){uncot();stop();mode='busy';sprite('breeze');say('睡飽了～伸個懶腰',1800);timer=setTimeout(wander,2200)}
  if(mode==='shelterIdle'&&Date.now()-last<4000)wander()},5000);
 setInterval(fetchWx,15*60000);
 setTod(todOvr||nowTod());fetchWx();
@@ -982,6 +1001,7 @@ setTod(todOvr||nowTod());fetchWx();
  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const d=b.dataset;
   if(d.tod){todOvr=d.tod==='auto'?null:d.tod;setTod(todOvr||nowTod());mark('data-tod',d.tod)}
   if(d.rain){rainOvr=d.rain==='auto'?null:({'1':2,'d':1}[d.rain]||0);if(rainOvr===null)fetchWx();else setWx(rainOvr);mark('data-rain',d.rain)}
+  if(d.sleep){sleepOvr=d.sleep==='auto'?null:d.sleep;mark('data-sleep',d.sleep);if(sleepOvr&&mode!=='cot'&&!ZEN&&!openRoom){if(sleepOvr==='late'){todOvr='night';setTod('night');mark('data-tod','night')}goCot()}}
   if(d.sea){setSeason(d.sea);fireflies();updateLoops();mark('data-sea',d.sea)}
   if(d.ev){({breeze,jump:fishJump,frog:frogShow,special})[d.ev]()}})})();
 const onResize=()=>{dio.style.setProperty('--dw',dio.clientWidth+'px');sizePond();sprite(cur)};
