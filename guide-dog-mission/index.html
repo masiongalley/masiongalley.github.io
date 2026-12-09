@@ -143,9 +143,9 @@
   <div id="titleBox">
     <h1>導盲犬汪汪出任務</h1>
     <div class="sub">你是一隻導盲犬，請帶主人安全抵達目的地！</div>
-    <button class="gradeBtn" id="btnLow" data-level="low"><b>低年級</b><span>學校 → 綠園道</span></button>
-    <button class="gradeBtn" id="btnMid" data-level="mid"><b>中年級</b><span>學校 → 蓮池潭龍虎塔</span></button>
-    <button class="gradeBtn" id="btnHigh" data-level="high"><b>高年級</b><span>學校 → 舊城北門</span></button>
+    <button class="gradeBtn" id="btnLow" data-level="low"><b>低年級</b><span>車站 → 綠園道</span></button>
+    <button class="gradeBtn" id="btnMid" data-level="mid"><b>中年級</b><span>車站 → 蓮池潭龍虎塔</span></button>
+    <button class="gradeBtn" id="btnHigh" data-level="high"><b>高年級</b><span>車站 → 舊城北門</span></button>
   </div>
   <div id="counter"></div>
   <div id="credit">音效：www.casper.tw/sound-effects</div>
@@ -1205,7 +1205,7 @@ function startLevel(key) {
   const L = G.L;
   $('mTitle').textContent = `${L.name}任務`;
   $('mTitle').style.color = L.color;
-  $('mDest').textContent = `帶主人從學校走到「${L.dest}」！`;
+  $('mDest').textContent = `帶主人從車站走到「${L.dest}」！`;
   $('mTips').innerHTML = L.tips.map(t => `<li>${t}</li>`).join('');
   $('missionBox').classList.add('show');
 }
