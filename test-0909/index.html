@@ -307,6 +307,7 @@ html[data-holiday=xmas] .dio img.hol-xmas{display:block}
 .bar .track i{display:block;height:100%;background:var(--blue)}
 .posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
 .post{background:var(--soft);border-left:3px solid var(--blue);padding:18px 20px}
+a.post{display:block;color:inherit;text-decoration:none;transition:background .2s}a.post:hover{background:var(--yellow)}
 .post small{color:var(--blue);font-weight:700;font-size:13px}
 .post h3{font-size:18px;font-weight:700;margin:6px 0}
 .post p{margin:0;color:var(--muted);font-size:15px}
@@ -331,6 +332,7 @@ h3.sub{margin:22px 0 0}
 .msgs li{display:grid;grid-template-columns:minmax(70px,max-content) minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
 .msgs b{color:var(--blue);font-size:14px}
 .done{background:var(--yellow);font-size:12px;font-weight:700;padding:1px 6px;white-space:nowrap;align-self:center}
+[hidden]{display:none!important}
 .feed{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;background:var(--soft)}
 .feed h3{margin-bottom:4px}.feed p{margin:0;color:var(--muted)}
 .confirm{margin-top:12px;background:var(--card);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:16px 20px}
@@ -354,16 +356,15 @@ h3.sub{margin:22px 0 0}
       <img src="assets/img/building.webp" alt="巷子裡搭著鷹架、正在施工的小店面" loading="lazy">
       <div class="bars" id="devList"></div>
     </div>
-    <p class="sample">進度是示意。進度超過 60% 的遊戲開放搶先試玩。</p>
+    <p class="lead">進度超過 60% 的遊戲，開放搶先試玩。</p>
   </section>
   <section class="room" id="room-share" role="dialog" aria-modal="true" aria-labelledby="h-share">
     <div class="rh"><h2 id="h-share" tabindex="-1">公佈欄・作者的分享</h2><button class="back">← 回巷子</button></div>
     <div class="posts">
-      <article class="post"><small>遊戲設計</small><h3>把紙本找茬變成線上關卡</h3><p>園遊會做了好幾年的紙本關卡，這次想讓孩子邊玩邊認識導盲犬的工作。</p></article>
-      <article class="post"><small>教室筆記</small><h3>把一則可疑訊息帶進教室</h3><p>從孩子每天會遇到的訊息開始聊資訊安全。</p></article>
-      <article class="post"><small>許願池</small><h3>第一個願望成真</h3><p>有人想玩跟錢有關的遊戲，於是有了財富氣象台。</p></article>
+      <article class="post"><small>遊戲設計</small><h3>陪導盲犬走一趟路</h3><p>想讓大家邊玩邊認識導盲犬怎麼工作，還有在路上遇到牠們時，我們可以怎麼做。</p></article>
+      <article class="post"><small>資訊安全</small><h3>這則訊息，真的可以點嗎？</h3><p>從每天都可能收到的一則訊息開始，想一想哪些連結可以點、哪些要先停下來。</p></article>
+      <a class="post" href="#wish"><small>許願池</small><h3>許願池開張了</h3><p>想玩什麼樣的遊戲？投進魚池告訴作者吧！</p></a>
     </div>
-    <p class="sample">文章是範例標題。</p>
   </section>
   <section class="room" id="room-wish" role="dialog" aria-modal="true" aria-labelledby="h-wish">
     <div class="rh"><h2 id="h-wish" tabindex="-1">魚池・許願池</h2><button class="back">← 回巷子</button></div>
@@ -385,7 +386,7 @@ h3.sub{margin:22px 0 0}
         <ul class="msgs done-list" id="wishList"></ul>
       </div>
     </div>
-    <div class="box feed">
+    <div class="box feed" hidden><!-- 支持作者：Portaly 連結設定好再拿掉 hidden -->
       <div><h3>支持作者・買包魚飼料吧</h3><p>想支持作者的大人，可以請作者買包魚飼料給池裡的錦鯉。</p></div>
       <button class="btn solid" id="feedBtn">買包魚飼料吧</button>
     </div>
@@ -417,9 +418,8 @@ h3.sub{margin:22px 0 0}
     <div class="rh"><h2 id="h-about" tabindex="-1">藍白拖的主人・關於作者</h2><button class="back">← 回巷子</button></div>
     <div class="about">
       <div>
-        <p>有些事情，聽十遍不如自己玩一遍。我是住在巷仔內的作者，喜歡收集生活裡的小問題和臺灣街角的故事，再把它們變成一款一款的小遊戲，擺在巷口的柑仔店裡，等你來試試看。</p>
+        <p>有些事情，聽十遍不如自己玩一遍。我是住在巷仔內的作者，喜歡收集生活裡的小問題和臺灣街角的故事，再把它們變成一款一款的小遊戲，擺在巷口的柑仔店裡，等你來試試看。歡迎大家來巷仔內逛逛、玩玩看！</p>
         <div class="links"><a class="btn" href="#wish">意見信箱</a><a class="btn solid" href="#wish">請作者買包魚飼料</a></div>
-        <p class="sample">介紹文字是暫稿；意見信箱和支持連結之後再接上。</p>
       </div>
       <img src="assets/ma/ma-cool.webp" alt="">
     </div>
@@ -804,7 +804,7 @@ function intro(){let visits=1;try{visits=+(localStorage.getItem('ma-visits')||0)
    timer=setTimeout(()=>{say('點點看巷子裡的店，每一間都能走進去逛！',3000);timer=setTimeout(wander,3300)},3800)}
   else{say('點點看巷子裡的店，每一間都能走進去逛！',3200);timer=setTimeout(wander,3600)}})}
 /* ===================== 巷仔內的氛圍 ===================== */
-const AMB_PREVIEW=true; // 「預覽切換」小面板：上架前改成 false
+const AMB_PREVIEW=!/github\.io$/.test(location.hostname); // 「預覽切換」只在 Claude 預覽頁出現，正式網站（github.io）自動隱藏
 const root=document.documentElement,qsA=new URLSearchParams(location.search);
 let todOvr=['day','dusk','night'].includes(qsA.get('tod'))?qsA.get('tod'):null,rainOvr=qsA.has('rain')?qsA.get('rain')==='1':null;
 /* --- 高雄日出日落（NOAA 公式，左營附近） --- */
