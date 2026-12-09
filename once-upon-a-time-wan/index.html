@@ -1,0 +1,2660 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Once upon a Time灣</title>
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, set, get, update, onValue, runTransaction, onDisconnect, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB3nvbc0ZKI8kcW1Nd1y7HnPVdlyqO5ZBE",
+    authDomain: "once-upon-a-time-wan.firebaseapp.com",
+    databaseURL: "https://once-upon-a-time-wan-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "once-upon-a-time-wan",
+    storageBucket: "once-upon-a-time-wan.firebasestorage.app",
+    messagingSenderId: "683579856979",
+    appId: "1:683579856979:web:2d57964346090098844ea6"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  function genCode(){ return Math.floor(1000+Math.random()*9000).toString(); }
+  function myId(){
+    if(!window._uid) window._uid='p'+Date.now()+Math.random().toString(36).slice(2,6);
+    return window._uid;
+  }
+  // Firebase 會把陣列存成物件、空陣列會消失，統一轉回陣列
+  function toArr(v){
+    if(!v) return [];
+    if(Array.isArray(v)) return v.filter(function(x){return x!=null;});
+    return Object.keys(v).sort(function(a,b){return a-b;}).map(function(k){return v[k];});
+  }
+  function cardById(id){ return window.CARD_BY_ID[id]; }
+  // 在線狀態：連線時標記 online=true，斷線時由 Firebase 伺服器自動改成 false
+  function setupPresence(code){
+    var meRef=ref(db,'rooms/'+code+'/players/'+myId()+'/online');
+    onValue(ref(db,'.info/connected'),function(s){
+      if(s.val()===true){
+        onDisconnect(meRef).set(false);
+        set(meRef,true);
+      }
+    });
+  }
+
+  // 建立房間
+  window.fbCreateRoom = async function(hostName, timeSec){
+    var code = genCode();
+    await set(ref(db,'rooms/'+code), {
+      host: myId(), timeSec: timeSec, status:'waiting', created: serverTimestamp(),
+      players:{ [myId()]:{name:hostName,score:0,color:'#e85050',joinedAt:Date.now(),online:true} }
+    });
+    window._roomCode=code; window._isHost=true; window._myName=hostName;
+    document.getElementById('room-code-num').textContent=code;
+    listenRoom(code);
+    setupPresence(code);
+    showPanel('online-panel-waiting');
+  };
+
+  // 加入房間
+  window.fbJoinRoom = async function(code, playerName){
+    var snap=await get(ref(db,'rooms/'+code));
+    if(!snap.exists()){alert('找不到房間碼 '+code);return;}
+    var data=snap.val();
+    if(data.status!=='waiting'){alert('遊戲已開始！');return;}
+    var players=data.players||{};
+    var count=Object.keys(players).length;
+    if(count>=4){alert('房間已滿！');return;}
+    var colors=['#e85050','#2d9e60','#3366cc','#e8a000'];
+    var used=Object.values(players).map(function(p){return p.color;});
+    var color=colors.find(function(c){return used.indexOf(c)===-1;})||colors[count];
+    await set(ref(db,'rooms/'+code+'/players/'+myId()),{name:playerName,score:0,color:color,joinedAt:Date.now(),online:true});
+    window._roomCode=code; window._isHost=false; window._myName=playerName;
+    document.getElementById('room-code-num').textContent=code;
+    listenRoom(code);
+    setupPresence(code);
+    showPanel('online-panel-waiting');
+  };
+
+  // 監聽房間
+  function listenRoom(code){
+    onValue(ref(db,'rooms/'+code), function(snap){
+      if(!snap.exists()) return;
+      var data=snap.val();
+      updateWaitingUI(data);
+      if(data.status==='playing' && !window._onlineGameStarted){
+        window._onlineGameStarted=true;
+        startOnlineGame(data);
+      }
+      if(data.status==='playing'){
+        window._onlineCurrentPlayer=data.currentPlayer;
+        window._lastRoomData=data;
+        syncPlayersFromData(data);
+        applyGameState(data);
+        updateOnlineTurnUI(data);
+        if(data.players) syncOnlineScores(data.players);
+        if(window.checkEnd) window.checkEnd();
+        checkOfflineSkip(data);
+      }
+    });
+  }
+
+  // 把 Firebase 上的分數、在線狀態同步到本機 players
+  function syncPlayersFromData(data){
+    if(!window.players||!data.players) return;
+    window.players.forEach(function(p){
+      var d=data.players[p.id]; if(!d) return;
+      p.score=d.score||0;
+      p.offline=(d.online===false);
+    });
+  }
+
+  // 輪到的人離線了 → 立刻跳過（任何在線的人都可觸發，transaction 確保只換一次）
+  function checkOfflineSkip(data){
+    if(window._ended) return;
+    var cp=data.players&&data.players[data.currentPlayer];
+    if(cp && cp.online===false) window.fbNextTurn(data.currentPlayer);
+  }
+
+  // 套用共用遊戲狀態（牌堆、牌桌、解鎖、重試紀錄）
+  // 輪到我且正在作答時不套用（以我本機為準，避免畫面閃動）
+  function applyGameState(data,force){
+    var g=data&&data.game; if(!g) return;
+    if(!force && window._turnBusy && data.currentPlayer===myId()) return;
+    window.bookDeck=toArr(g.bookDeck).map(cardById).filter(Boolean);
+    window.bonusDeck=toArr(g.bonusDeck).map(cardById).filter(Boolean);
+    var p=[[],[],[]];
+    for(var col=0;col<3;col++){
+      toArr(g.placed&&g.placed['c'+col]).forEach(function(id){
+        var cd=cardById(id); if(cd){ cd.stampRevealed=true; p[col].push(cd); }
+      });
+    }
+    if(!force && window.markFresh){
+      var prev={}; (window.placed||[]).forEach(function(cl){ cl.forEach(function(x){ prev[x.id]=1; }); });
+      var who=(window.players||[]).find(function(x){ return x.id===data.currentPlayer; });
+      p.forEach(function(cl){ cl.forEach(function(x){
+        if(!prev[x.id] && x.id!==window.lastPlacedId) window.markFresh(x.id, who&&who.color, 1700);   // 全螢幕特效結束後才閃
+      }); });
+    }
+    window.placed=p;
+    var h={}, gh=g.cardHistory||{};
+    Object.keys(gh).forEach(function(k){ h[k.slice(1)]={colScored:!!gh[k]}; });
+    window.cardHistory=h;
+    window._onlineCur=g.cur||null;
+    if(g.bonusUnlocked && !window.bonusUnlocked){
+      window.bonusUnlocked=true;
+      if(window.applyUnlockUI) window.applyUnlockUI(true);
+    }
+    if(window.updateDeckCounts) window.updateDeckCounts();
+    if(window.renderBoardModal) window.renderBoardModal();
+  }
+
+  // ── 共編感：輪到的人指到哪裡（live）、答題結果（fx），各自獨立路徑，不會觸發整個房間重畫 ──
+  var _liveSendT=0, _livePending=null, _liveTimer=null, _liveLast='';
+  window.fbLive = function(st){
+    if(!window._roomCode || window._onlineCurrentPlayer!==myId()) return;
+    st.by=myId();
+    var key=JSON.stringify(st); if(key===_liveLast) return; _liveLast=key;
+    _livePending=st;
+    var wait=Math.max(0,90-(Date.now()-_liveSendT));       // 最多每 0.09 秒送一次
+    clearTimeout(_liveTimer);
+    _liveTimer=setTimeout(function(){ _liveSendT=Date.now(); set(ref(db,'live/'+window._roomCode),_livePending); },wait);
+  };
+  window.fbFx = function(fx){
+    if(!window._roomCode) return;
+    fx.by=myId(); fx.ts=Date.now(); fx.n=Math.random();
+    set(ref(db,'fx/'+window._roomCode),fx);
+  };
+  var _liveListening=false;
+  function listenLive(code){
+    if(_liveListening) return; _liveListening=true;
+    onValue(ref(db,'live/'+code),function(s){ window._liveState=s.val()||null; if(window.applyLiveView) window.applyLiveView(); });
+    var first=true;
+    onValue(ref(db,'fx/'+code),function(s){
+      var v=s.val(); if(first){ first=false; return; }        // 剛連上時的舊結果不播
+      if(!v || v.by===myId()) return;
+      if(window.showRemoteFx) window.showRemoteFx(v);
+    });
+  }
+
+  // 抽牌：用 transaction 從共用牌堆拿，保證每張牌只會被一個人抽到
+  window.fbDraw = async function(kind){
+    var code=window._roomCode, key=(kind==='bonus')?'bonusDeck':'bookDeck', drawn=null;
+    var res=await runTransaction(ref(db,'rooms/'+code+'/game'),function(g){
+      if(!g) return g;
+      if(g.cur) return;                       // 場上已有牌在作答
+      if(key==='bonusDeck' && !g.bonusUnlocked) return;
+      var deck=toArr(g[key]);
+      if(!deck.length) return;
+      drawn=deck.pop();
+      g[key]=deck;
+      g.cur={id:drawn,by:myId()};
+      return g;
+    });
+    if(!res.committed) return null;
+    applyGameState({game:res.snapshot.val(),currentPlayer:myId()},true);
+    return drawn;
+  };
+
+  // 這張牌處理完（放上牌桌或丟回牌堆）→ 把牌堆/牌桌/解鎖/紀錄寫回共用狀態
+  window.fbSyncGame = function(){
+    if(!window._roomCode || window._onlineCurrentPlayer!==myId()) return;
+    var ids=function(arr){return arr.map(function(x){return x.id;});};
+    var h={};
+    Object.keys(window.cardHistory).forEach(function(id){
+      h['k'+id]=!!(window.cardHistory[id]&&window.cardHistory[id].colScored);
+    });
+    var g={
+      bookDeck:ids(window.bookDeck), bonusDeck:ids(window.bonusDeck),
+      bonusUnlocked:!!window.bonusUnlocked,
+      placed:{c0:ids(window.placed[0]),c1:ids(window.placed[1]),c2:ids(window.placed[2])}
+    };
+    if(Object.keys(h).length) g.cardHistory=h;
+    return set(ref(db,'rooms/'+window._roomCode+'/game'),g);
+  };
+
+  // 欄位答對後，先把「欄位分已拿」的紀錄同步（時間到時牌會放回牌堆，下一位抽到才知道是重試）
+  window.fbSyncHistory = function(){
+    if(!window._roomCode || window._onlineCurrentPlayer!==myId()) return;
+    var h={};
+    Object.keys(window.cardHistory).forEach(function(id){
+      h['k'+id]=!!(window.cardHistory[id]&&window.cardHistory[id].colScored);
+    });
+    return set(ref(db,'rooms/'+window._roomCode+'/game/cardHistory'),Object.keys(h).length?h:null);
+  };
+
+  // 開始遊戲（房主）：建立共用牌堆，一次寫入（避免玩家看到半套狀態）
+  window.fbStartGame = async function(){
+    var code=window._roomCode;
+    var snap=await get(ref(db,'rooms/'+code+'/players'));
+    if(!snap.exists()) return;
+    var players=snap.val();
+    var keys=Object.keys(players).filter(function(k){return players[k].online!==false;})
+      .sort(function(a,b){return (players[a].joinedAt||0)-(players[b].joinedAt||0);});
+    if(keys.length<2){alert('至少需要 2 位在線的玩家！');return;}
+    var seed=Date.now();
+    var ids=function(arr){return arr.map(function(x){return x.id;});};
+    await set(ref(db,'live/'+code),null);
+    await set(ref(db,'fx/'+code),null);
+    await update(ref(db,'rooms/'+code),{
+      game:{
+        bookDeck:ids(seededShuffle(BOOK.slice(),seed)),
+        bonusDeck:ids(seededShuffle(BONUS.slice(),seed+1)),
+        bonusUnlocked:false
+      },
+      seed:seed, currentPlayer:keys[0], turnStarted:Date.now(), status:'playing'
+    });
+  };
+
+  // 換人：任何玩家都可呼叫；transaction 內比對 expectedPlayer，保證同一回合只會換一次
+  // 會自動跳過離線玩家；若場上還有沒作答完的牌，一併放回牌堆
+  window.fbNextTurn = async function(expectedPlayer){
+    var code=window._roomCode; if(!code) return;
+    if(window._nextTurnLock) return;
+    window._nextTurnLock=true;
+    setTimeout(function(){ window._nextTurnLock=false; },1500);
+    try{
+      await runTransaction(ref(db,'rooms/'+code),function(room){
+        if(!room || room.status!=='playing') return;
+        if(expectedPlayer && room.currentPlayer!==expectedPlayer) return;   // 已經有人換過了
+        var players=room.players||{};
+        var keys=Object.keys(players).sort(function(a,b){return (players[a].joinedAt||0)-(players[b].joinedAt||0);});
+        var idx=keys.indexOf(room.currentPlayer); if(idx===-1) idx=0;
+        var next=null;
+        for(var k=1;k<=keys.length;k++){
+          var id=keys[(idx+k)%keys.length];
+          if(players[id].online!==false){ next=id; break; }
+        }
+        if(!next) return;                                                    // 全員離線
+        var g=room.game;
+        if(g && g.cur){                                                      // 沒作答完的牌放回牌堆
+          var cd=window.CARD_BY_ID[g.cur.id];
+          if(cd){
+            var key=(cd.cat==='bonus')?'bonusDeck':'bookDeck';
+            var deck=toArr(g[key]);
+            deck.splice(Math.floor(Math.random()*(deck.length+1)),0,cd.id);
+            g[key]=deck;
+          }
+          g.cur=null;
+        }
+        room.currentPlayer=next;
+        room.turnStarted=Date.now();
+        return room;
+      });
+    }catch(e){ console.warn('fbNextTurn',e); }
+    window._nextTurnLock=false;
+  };
+
+  // 加分
+  window.fbAddScore = async function(pts){
+    var code=window._roomCode;
+    // 用 transaction 原子加分：連續兩次加分時不會互相覆蓋
+    await runTransaction(ref(db,'rooms/'+code+'/players/'+myId()+'/score'),function(cur){
+      return (cur||0)+pts;
+    });
+  };
+
+  // 等待室 UI
+  function updateWaitingUI(data){
+    var players=data.players||{};
+    var entries=Object.entries(players).sort(function(a,b){return (a[1].joinedAt||0)-(b[1].joinedAt||0);});
+    var html='';
+    entries.forEach(function(e){
+      var pid=e[0],p=e[1];
+      html+='<div class="waiting-slot filled">'
+        +'<span class="wp-avatar" style="background:'+p.color+'"></span>'
+        +'<span class="wp-name">'+p.name+(pid===myId()?' （你）':'')+(p.online===false?' （離線）':'')+'</span>'
+        +'<span class="wp-host">'+(pid===data.host?'<img class="crown" src="img/icon_crown.webp" alt="">房主':'')+'</span>'
+        +'</div>';
+    });
+    for(var i=entries.length;i<4;i++){
+      html+='<div class="waiting-slot empty"><span class="wp-avatar empty"></span><span class="wp-name" style="color:#555">等待中…</span><span class="wp-host"></span></div>';
+    }
+    document.getElementById('waiting-players').innerHTML=html;
+    var btn=document.getElementById('online-start-btn');
+    if(btn) btn.style.display=(window._isHost&&entries.length>=2)?'block':'none';
+  }
+
+  // 即時排行（離線玩家標示並變淡）
+  function syncOnlineScores(playersData){
+    var entries=Object.entries(playersData).sort(function(a,b){return b[1].score-a[1].score;});
+    var medals=['🥇','🥈','🥉','4️⃣'];
+    var html='<div class="osb-title">🏆 即時排行</div>';
+    entries.forEach(function(e,i){
+      var p=e[1],isMe=e[0]===myId(),off=(p.online===false);
+      html+='<div class="osb-row" style="'+(off?'opacity:.45':'')+'"><span class="osb-rank">'+medals[i]+'</span>'
+        +'<span class="osb-name" style="color:'+(isMe?'#ffdd44':'#fff')+'">'+p.name+(off?' <small style="color:#ff8888">離線</small>':'')+'</span>'
+        +'<span class="osb-pts">'+p.score+'</span></div>';
+    });
+    var sb=document.getElementById('online-scoreboard');
+    sb.innerHTML=html; sb.classList.add('show');
+  }
+
+  // 回合 UI
+  var _timerInterval=null;
+  var _lastTurnKey='';
+  window.fbStopTimer=function(){ clearInterval(_timerInterval); _lastTurnKey='ended'; };
+  function updateOnlineTurnUI(data){
+    if(window._ended){ clearInterval(_timerInterval); return; }
+    var isMyTurn=data.currentPlayer===myId();
+    var turnKey=data.currentPlayer+'_'+data.turnStarted;
+    var newTurn=(turnKey!==_lastTurnKey);
+    if(newTurn){
+      // 我的上一個回合結束了（時間到 / 被跳過）→ 若牌還沒作答完，公布答案
+      if(window._myTurnKey && window._myTurnKey!==turnKey){
+        window._myTurnKey=null;
+        if(window.onlineTimeoutReveal) window.onlineTimeoutReveal();
+      }
+      if(isMyTurn){ window._myTurnKey=turnKey; window._turnBusy=false; if(window.sfxYourTurn) window.sfxYourTurn(); if(window.showYourTurn) setTimeout(window.showYourTurn,50); }
+    }
+    if(window.players){
+      var idx=window.players.findIndex(function(p){return p.id===data.currentPlayer;});
+      if(idx>=0){
+        window.currentPlayer=idx;
+        if(isMyTurn && window._turnBusy){ if(window.renderScoreboard) window.renderScoreboard(); }
+        else if(typeof renderAll==='function') renderAll();
+      }
+    }
+    // 只鎖牌堆按鈕；牌桌隨時可以看（查看欄位不受影響）
+    document.querySelectorAll('.deck-btn').forEach(function(el){
+      el.style.pointerEvents=isMyTurn?'':'none';
+      el.style.opacity=isMyTurn?'':'0.5';
+    });
+    if(data.turnStarted && data.timeSec){
+      if(!newTurn) return;                 // 同一回合已設過計時器
+      _lastTurnKey=turnKey;
+      clearInterval(_timerInterval);
+      var timer=document.getElementById('turn-timer');
+      var num=document.getElementById('timer-num');
+      timer.classList.remove('urgent');
+      timer.classList.add('show');
+      var started=data.turnStarted, timeSec=data.timeSec, expected=data.currentPlayer, fired=false;
+      _timerInterval=setInterval(function(){
+        var left=Math.ceil(timeSec-(Date.now()-started)/1000);
+        if(left<=0){
+          clearInterval(_timerInterval);
+          num.textContent='0';
+          timer.classList.add('urgent');
+          if(!fired){ fired=true; window.fbNextTurn(expected); }
+          return;
+        }
+        // 倒數：只有輪到的人聽得到；剩 5、4 秒低音一聲，剩 3、2、1 秒高音兩聲（加速感）
+        if(left<=5 && num.textContent!==String(left) && expected===myId() && window.sfxCountdown) window.sfxCountdown(left);
+        num.textContent=left;
+        timer.classList.toggle('urgent',left<=3);
+      },500);
+    }
+  }
+
+  // 啟動線上遊戲
+  function startOnlineGame(data){
+    document.getElementById('screen-online').classList.add('gone');
+    var pEntries=Object.entries(data.players||{}).sort(function(a,b){
+      return (a[1].joinedAt||0)-(b[1].joinedAt||0);
+    });
+    window.players=pEntries.map(function(e){
+      return {id:e[0],name:e[1].name,score:0,color:e[1].color,offline:(e[1].online===false)};
+    });
+    window.selectedCount=window.players.length;
+    window.soloMode=false;
+    window.onlineMode=true;
+    window._roomSeed=data.seed||Date.now();
+    window._ended=false; window._turnBusy=false; window._curResolved=true;
+    window._myTurnKey=null; window._onlineCur=null;
+    window.bonusUnlocked=false; window.placed=[[],[],[]]; window.cardHistory={};
+    var bb=document.getElementById('bonus-btn'); if(bb) bb.classList.add('locked');
+    var lh=document.getElementById('lock-hint'); if(lh) lh.textContent='各欄≥3張後解鎖';
+    var bc=document.getElementById('bonus-count'); if(bc) bc.style.color='#bbb';
+    var bv=document.getElementById('board-view-btn'); if(bv) bv.style.display='inline-block';
+    applyGameState(data,true);
+    listenLive(window._roomCode);
+    var myIdx=window.players.findIndex(function(p){return p.id===myId();});
+    window._myPlayerIdx=myIdx>=0?myIdx:0;
+    if(window._gameReady) window.startGame();
+  }
+
+  window._fbReady=true;
+  window.fbMyId=myId;
+</script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'PingFang TC','微軟正黑體','Microsoft JhengHei',sans-serif;
+  background: #f5f0e8; color: #111; min-height: 100vh; overflow-x: hidden; }
+
+/* 速度線背景 */
+.speed-bg { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; background:#fafaf5; }
+.speed-bg svg { width:100%; height:100%; position:absolute; inset:0; }
+.halftone { position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0.04;
+  background-image:radial-gradient(circle,#000 1.2px,transparent 1.2px); background-size:14px 14px; }
+
+.wrap { position:relative; z-index:2; max-width:1280px; margin:0 auto; padding:10px 14px; }
+
+/* ── 起始畫面 ── */
+#screen-splash {
+  position:fixed; inset:0; z-index:200;
+  background:#0a0614;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  overflow:hidden;
+}
+#screen-splash.gone { display:none; }
+
+/* 時光機星空 */
+.splash-stars { position:absolute; inset:0; pointer-events:none; }
+.splash-tunnel {
+  position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(120,60,220,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 50%, rgba(60,120,255,0.1) 0%, transparent 80%);
+}
+/* 時光隧道線條 */
+.tunnel-lines { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.tunnel-lines svg { width:100%; height:100%; animation:tunnel-zoom 3s linear infinite; }
+@keyframes tunnel-zoom { from{opacity:0.3;transform:scale(0.3)} to{opacity:0;transform:scale(2.5)} }
+
+.splash-content { position:relative; z-index:2; text-align:center; padding:20px; max-width:700px; width:100%; }
+
+/* 漫畫封面標題 */
+.splash-eyebrow { font-size:13px; letter-spacing:6px; color:rgba(255,220,80,0.7); margin-bottom:10px; text-transform:uppercase; }
+.splash-title-wrap { margin-bottom:6px; position:relative; display:inline-block; }
+.splash-title-main {
+  font-size:clamp(36px,7vw,80px); font-weight:900; color:#fff; display:block;
+  letter-spacing:2px; line-height:1;
+  text-shadow: 4px 4px 0 #e8161c, 8px 8px 0 rgba(232,22,28,0.3);
+  font-style:italic;
+}
+.splash-title-main em { color:#ffdd44; font-style:normal; text-shadow:4px 4px 0 #b8860b, 8px 8px 0 rgba(184,134,11,0.3); }
+.splash-title-tw {
+  font-size:clamp(52px,10vw,110px); font-weight:900; color:#ffdd44; display:block;
+  letter-spacing:4px; line-height:1; margin-top:4px;
+  text-shadow: 5px 5px 0 #e8161c, -2px -2px 0 #111, 10px 10px 0 rgba(232,22,28,0.2);
+}
+.splash-tagline { font-size:14px; letter-spacing:4px; color:rgba(255,220,120,0.7); margin:12px 0 28px; }
+
+/* 設定卡 */
+.splash-setup {
+  background:rgba(255,255,255,0.06); border:2px solid rgba(255,220,80,0.3);
+  border-radius:16px; padding:24px 28px; backdrop-filter:blur(10px);
+  max-width:440px; margin:0 auto;
+}
+.splash-label { font-size:13px; letter-spacing:2px; color:rgba(255,220,80,0.7); margin-bottom:10px; }
+.count-row { display:flex; gap:8px; justify-content:center; margin-bottom:18px; }
+.count-btn { width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,0.08);
+  border:2px solid rgba(255,220,80,0.3); color:rgba(255,220,80,0.5); font-size:18px; font-weight:900;
+  cursor:pointer; transition:all 0.18s; }
+.count-btn.sel { background:rgba(255,220,80,0.2); border-color:#ffdd44; color:#ffdd44;
+  box-shadow:0 0 12px rgba(255,220,80,0.3); }
+.player-inputs { display:flex; flex-direction:column; gap:8px; margin-bottom:20px; }
+.player-row { display:flex; align-items:center; gap:10px; }
+.p-dot { width:11px; height:11px; border-radius:50%; flex-shrink:0; }
+.p-input { flex:1; padding:9px 13px; background:rgba(255,255,255,0.08);
+  border:2px solid rgba(255,220,80,0.25); border-radius:8px;
+  font-family:inherit; font-size:14px; color:#fff; outline:none; }
+.p-input:focus { border-color:rgba(255,220,80,0.6); }
+.p-input::placeholder { color:rgba(255,255,255,0.3); }
+.start-btn {
+  width:100%; padding:14px; font-size:18px; font-weight:900; letter-spacing:3px;
+  border:3px solid #ffdd44; border-radius:10px; cursor:pointer;
+  background:linear-gradient(135deg,rgba(255,220,80,0.25),rgba(232,22,28,0.3));
+  color:#ffdd44; box-shadow:0 0 20px rgba(255,220,80,0.2);
+  transition:all 0.2s;
+}
+.start-btn:hover { box-shadow:0 0 36px rgba(255,220,80,0.4); transform:translateY(-2px); }
+.start-btn:active { transform:translateY(1px); }
+
+/* 哆啦A夢時光機SVG裝飾 */
+.splash-deco { position:absolute; pointer-events:none; }
+.splash-deco-tl { top:5%; left:3%; opacity:0.15; animation:deco-float 4s ease-in-out infinite; }
+.splash-deco-br { bottom:8%; right:4%; opacity:0.12; animation:deco-float 5s ease-in-out infinite reverse; }
+@keyframes deco-float { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-15px) rotate(5deg)} }
+
+/* ── 主遊戲 ── */
+.title-bar { display:flex; align-items:flex-end; justify-content:space-between;
+  margin-bottom:10px; padding-bottom:8px; border-bottom:4px solid #111; position:relative; }
+.title-bar::after { content:''; position:absolute; bottom:-8px; left:0; right:0; height:3px; background:#e8161c; }
+.title-main { font-size:clamp(26px,3.5vw,44px); font-weight:900; color:#111; letter-spacing:1px;
+  text-shadow:3px 3px 0 rgba(232,22,28,0.15); font-style:italic; }
+.title-main em { color:#e8161c; font-style:normal; }
+.title-tagline { font-size:13px; letter-spacing:3px; color:#888; margin-top:3px; }
+.title-sfx { font-size:clamp(20px,3vw,36px); font-weight:900; color:#e8161c; transform:rotate(-6deg);
+  text-shadow:2px 2px 0 #111; letter-spacing:2px; display:inline-block; animation:sfx-w 2s ease-in-out infinite; }
+@keyframes sfx-w { 0%,100%{transform:rotate(-6deg) scale(1)} 50%{transform:rotate(-4deg) scale(1.06)} }
+
+/* 計分板 */
+.scoreboard { display:flex; gap:6px; margin-bottom:10px; flex-wrap:nowrap; overflow-x:auto; }
+.score-card { flex:1; min-width:100px; background:white; border:3px solid #111; padding:8px 12px;
+  box-shadow:4px 4px 0 #111; transition:transform 0.2s,box-shadow 0.2s,border-color 0.2s; white-space:nowrap;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px)); }
+.score-card.active { transform:translateY(-5px); box-shadow:4px 9px 0 #111; border-width:4px; }
+.score-name { font-size:15px; font-weight:900; color:#111; letter-spacing:1px; margin-bottom:2px; }
+.score-pts  { font-size:30px; font-weight:900; color:#111; line-height:1; }
+.score-lbl  { font-size:10px; color:#aaa; letter-spacing:1px; }
+/* 活躍玩家用金色邊框，不用紅底 */
+.score-card.active { border-color:#e8a000; box-shadow:4px 9px 0 #e8a000; }
+.score-card.active .score-name { color:#e8a000; }
+
+/* Turn Banner */
+.turn-banner { display:flex; align-items:center; justify-content:space-between;
+  background:#111; color:white; padding:8px 16px; margin-bottom:10px;
+  border-left:6px solid #e8161c; position:relative; overflow:hidden; }
+.turn-banner::before { content:'▶▶'; position:absolute; right:100px; font-size:10px; opacity:0.15; letter-spacing:6px; }
+.turn-who   { font-size:17px; font-weight:900; letter-spacing:2px; }
+.turn-phase { font-size:13px; color:rgba(255,255,255,0.6); letter-spacing:1px; }
+
+/* 三欄 */
+.cols-area { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:10px;
+  transition:grid-template-columns 0.4s cubic-bezier(0.4,0,0.2,1); }
+.cols-area.exp0 { grid-template-columns:3fr 0.7fr 0.7fr; }
+.cols-area.exp1 { grid-template-columns:0.7fr 3fr 0.7fr; }
+.cols-area.exp2 { grid-template-columns:0.7fr 0.7fr 3fr; }
+.col { background:white; border:3px solid #111; box-shadow:5px 5px 0 #111;
+  display:flex; flex-direction:column; transition:all 0.4s cubic-bezier(0.4,0,0.2,1); cursor:default; }
+.col.selectable { cursor:pointer; border-color:#e8161c; box-shadow:5px 5px 0 #e8161c; animation:cpulse 0.8s ease infinite alternate; }
+@keyframes cpulse { from{box-shadow:5px 5px 0 #e8161c;transform:translate(0,0)} to{box-shadow:7px 7px 0 #e8161c;transform:translate(-1px,-1px)} }
+.col.selectable:hover { background:#fff8f8; }
+.col.expanded { border-color:#e8161c; box-shadow:6px 6px 0 #e8161c; cursor:default; }
+.col.shrunk   { opacity:0.35; pointer-events:none; }
+.col-header { background:#111; color:white; padding:10px 12px; position:relative; overflow:hidden; flex-shrink:0; }
+.col-header::after { content:''; position:absolute; top:0; right:0; border-left:18px solid transparent; border-top:38px solid #e8161c; }
+.col-era   { font-size:clamp(13px,1.4vw,16px); font-weight:900; letter-spacing:1px; line-height:1.2; }
+.col-years { font-size:11px; color:#aaa; margin-top:2px; letter-spacing:1px; }
+.col-count { position:absolute; top:8px; right:8px; width:24px; height:24px; border-radius:50%;
+  background:#e8161c; color:white; border:2px solid white; font-size:11px; font-weight:900;
+  display:flex; align-items:center; justify-content:center; }
+.col-cards { padding:8px 6px; flex:1; overflow-y:auto; max-height:240px; display:flex; flex-direction:column; gap:4px; }
+.col.expanded .col-cards { max-height:300px; }
+.ev-card { background:white; border:2px solid #111; padding:7px 9px; display:flex; align-items:center;
+  justify-content:space-between; gap:6px; box-shadow:2px 2px 0 #ddd; position:relative; }
+.ev-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; }
+.ev-card.taiwan::before   { background:#e8161c; }
+.ev-card.world::before    { background:#0055cc; }
+.ev-card.bonus-tw::before { background:#e8a000; }
+.ev-name { font-size:clamp(11px,1.2vw,14px); font-weight:700; color:#111; line-height:1.3; flex:1; }
+.stamp { min-width:44px; height:26px; border:2px solid #e8161c; border-radius:3px;
+  display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; color:#e8161c;
+  transform:rotate(-3deg); opacity:0; flex-shrink:0; background:rgba(232,22,28,0.04); }
+.stamp.show { opacity:1; animation:stamp-slam 0.5s cubic-bezier(0.22,1,0.36,1) forwards; }
+@keyframes stamp-slam { 0%{transform:rotate(-3deg) scale(3);opacity:0} 65%{transform:rotate(-3deg) scale(0.88);opacity:1} 100%{transform:rotate(-3deg) scale(1);opacity:1} }
+.ins-btn { width:100%; padding:8px 0; cursor:pointer; background:rgba(232,22,28,0.05);
+  border:2px dashed rgba(232,22,28,0.35); border-radius:4px; font-size:14px; font-weight:700;
+  color:rgba(232,22,28,0.5); letter-spacing:2px; transition:all 0.18s; text-align:center; }
+.ins-btn:hover { background:rgba(232,22,28,0.14); border-color:#e8161c; color:#e8161c; transform:scaleY(1.2); }
+.col-empty { text-align:center; color:#ccc; font-size:13px; padding:18px 0; font-style:italic; }
+
+/* 底部操作 */
+.action-area { display:flex; align-items:center; justify-content:center; gap:20px; flex-wrap:wrap; padding:6px 0; }
+.deck-wrap { text-align:center; }
+.deck-btn { width:100px; height:100px; border-radius:50%; border:4px solid #111; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-weight:900; font-size:17px; letter-spacing:1px; transition:all 0.18s; position:relative; overflow:hidden;
+  box-shadow:5px 5px 0 #111; }
+.deck-btn::before { content:''; position:absolute; inset:6px; border-radius:50%; border:2px dashed rgba(255,255,255,0.3); }
+.deck-draw { background:#111; color:white; }
+.deck-draw:hover  { transform:translate(-2px,-2px); box-shadow:7px 7px 0 #111; }
+.deck-draw:active { transform:translate(2px,2px); box-shadow:2px 2px 0 #111; }
+.deck-draw.disabled { opacity:0.3; cursor:not-allowed; pointer-events:none; }
+.deck-bonus { background:white; color:#b8860b; border-color:#b8860b; box-shadow:5px 5px 0 #b8860b; }
+.deck-bonus:hover  { transform:translate(-2px,-2px); box-shadow:7px 7px 0 #b8860b; }
+.deck-bonus:active { transform:translate(2px,2px); box-shadow:2px 2px 0 #b8860b; }
+.deck-bonus.locked { background:#eee; color:#bbb; border-color:#bbb; box-shadow:5px 5px 0 #bbb; cursor:not-allowed; }
+.deck-bonus.locked:hover { transform:none; }
+.deck-sub   { font-size:10px; letter-spacing:2px; opacity:0.6; margin-top:2px; }
+.deck-count { font-size:13px; font-weight:900; margin-top:6px; color:#555; letter-spacing:1px; }
+.deck-bonus.locked .deck-count { color:#bbb; }
+.lock-hint  { font-size:10px; color:#aaa; margin-top:2px; line-height:1.4; max-width:110px; }
+
+.cur-card-area { display:flex; flex-direction:column; align-items:center; gap:8px; min-width:150px; }
+.cur-card { width:145px; background:white; border:3px solid #111; box-shadow:5px 5px 0 #111;
+  padding:14px 12px; text-align:center; position:relative; overflow:hidden; }
+.cur-card::before { content:''; position:absolute; top:0; left:0; right:0; height:5px; }
+.cur-card.taiwan::before   { background:#e8161c; }
+.cur-card.world::before    { background:#0055cc; }
+.cur-card.bonus-tw::before { background:#e8a000; }
+.cur-card-type  { font-size:10px; letter-spacing:2px; color:#aaa; margin-bottom:8px; }
+.cur-card-event { font-size:17px; font-weight:900; color:#111; line-height:1.3; margin-bottom:6px; }
+.cur-card-hint  { font-size:12px; color:#888; line-height:1.4; }
+.cur-card-yr    { margin-top:10px; padding:2px 12px; border:2px solid #ddd; border-radius:3px;
+  display:inline-block; font-size:11px; color:#ccc; letter-spacing:2px; }
+.cur-placeholder { width:145px; height:95px; border:2px dashed #ddd; border-radius:4px;
+  display:flex; align-items:center; justify-content:center; font-size:12px; color:#ccc; letter-spacing:2px; }
+.status-msg { font-size:14px; font-weight:700; color:#555; letter-spacing:1px; text-align:center; max-width:150px; line-height:1.5; }
+.retry-badge { position:absolute; top:-10px; right:-10px; z-index:5; background:#ffcc00; border:3px solid #111;
+  border-radius:50%; width:52px; height:52px; display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:900; color:#111; text-align:center; line-height:1.2; transform:rotate(12deg);
+  box-shadow:3px 3px 0 #111; animation:bb 0.6s ease infinite alternate; }
+@keyframes bb { from{transform:rotate(12deg) scale(1)} to{transform:rotate(12deg) scale(1.12)} }
+
+/* ── 特效 ── */
+.fx-overlay { position:fixed; inset:0; z-index:500; pointer-events:none; display:flex; align-items:center; justify-content:center; }
+.fx-wrong { opacity:0; transition:opacity 0.15s; }
+.fx-wrong.show { opacity:1; pointer-events:all; }
+.fx-wrong-bg { position:absolute; inset:0; background:#fff; }
+.fx-wrong-lines { position:absolute; inset:0; overflow:hidden; }
+.fx-wrong-lines svg { width:100%; height:100%; }
+.fx-wrong-shake { animation:wrong-shake 0.5s ease; }
+@keyframes wrong-shake {
+  0%{transform:translate(0,0) rotate(0)} 15%{transform:translate(-12px,8px) rotate(-2deg)}
+  30%{transform:translate(10px,-6px) rotate(1.5deg)} 45%{transform:translate(-8px,10px) rotate(-1deg)}
+  60%{transform:translate(6px,-8px) rotate(2deg)} 75%{transform:translate(-5px,5px) rotate(-0.5deg)}
+  100%{transform:translate(0,0) rotate(0)}
+}
+.fx-wrong-text { position:relative; z-index:2; text-align:center;
+  animation:wrong-text-in 0.3s cubic-bezier(0.22,1,0.36,1); }
+@keyframes wrong-text-in { from{transform:translateX(-120%) rotate(-8deg) scale(0.7);opacity:0} to{transform:translateX(0) rotate(-3deg) scale(1);opacity:1} }
+.fx-wrong-main { font-size:clamp(52px,10vw,100px); font-weight:900; color:#e8161c;
+  text-shadow:5px 5px 0 #111,-3px -3px 0 #111; letter-spacing:2px; display:block; transform:rotate(-3deg); line-height:1; }
+.fx-wrong-sub  { font-size:clamp(22px,4vw,40px); font-weight:900; color:#111;
+  text-shadow:3px 3px 0 rgba(232,22,28,0.3); letter-spacing:2px; display:block; transform:rotate(-2deg); margin-top:8px; }
+.fx-col-ok { opacity:0; transition:opacity 0.15s; }
+.fx-col-ok.show { opacity:1; }
+.fx-col-ok-text { position:relative; z-index:2; text-align:center; animation:col-ok-in 0.35s cubic-bezier(0.22,1,0.36,1); }
+@keyframes col-ok-in { from{transform:translateY(30px) scale(0.6);opacity:0} to{transform:translateY(0) scale(1);opacity:1} }
+.fx-col-ok-main { font-size:clamp(48px,9vw,88px); font-weight:900; color:#22aa44; text-shadow:4px 4px 0 #111; letter-spacing:2px; display:block; }
+.fx-seq-ok { opacity:0; transition:opacity 0.15s; }
+.fx-seq-ok.show { opacity:1; }
+.fx-seq-ok-text { position:relative; z-index:2; text-align:center; animation:seq-ok-in 0.4s cubic-bezier(0.22,1,0.36,1); }
+@keyframes seq-ok-in { from{transform:translateY(60px) scale(0.4) rotate(5deg);opacity:0} to{transform:translateY(0) scale(1) rotate(0deg);opacity:1} }
+.fx-seq-ok-main { font-size:clamp(52px,10vw,96px); font-weight:900; color:#ffcc00;
+  text-shadow:5px 5px 0 #e8161c,-3px -3px 0 #111; letter-spacing:2px; display:block; line-height:1; }
+.fx-seq-ok-pts  { font-size:clamp(32px,6vw,60px); font-weight:900; color:white; text-shadow:4px 4px 0 #111; display:block; margin-top:8px; }
+.confetti-wrap  { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.confetti { position:absolute; width:12px; height:12px; border-radius:2px; animation:confetti-fall 1.8s ease-out forwards; }
+@keyframes confetti-fall { 0%{transform:translateY(-20px) rotate(0deg);opacity:1} 100%{transform:translateY(110vh) rotate(720deg);opacity:0} }
+
+/* 街機得分飛出 */
+.arcade-pop {
+  position:fixed; z-index:600; pointer-events:none;
+  font-size:clamp(48px,8vw,90px); font-weight:900;
+  color:#ffdd44;
+  text-shadow: 4px 4px 0 #e8161c, -2px -2px 0 #111, 0 0 30px rgba(255,220,80,0.8);
+  animation:arcade-fly 1.6s cubic-bezier(0.22,1,0.36,1) forwards;
+  letter-spacing:2px;
+}
+@keyframes arcade-fly {
+  0%   { transform:translateX(-50%) translateY(0) scale(0.5); opacity:1; }
+  40%  { transform:translateX(-50%) translateY(-60px) scale(1.3); opacity:1; }
+  100% { transform:translateX(-50%) translateY(-180px) scale(1.6); opacity:0; }
+}
+
+/* 彈窗 */
+.modal-bg { position:fixed; inset:0; z-index:300; background:rgba(0,0,0,0.75);
+  display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.25s; }
+.modal-bg.show { opacity:1; pointer-events:all; }
+.modal-box { background:white; border:4px solid #111; box-shadow:8px 8px 0 #111;
+  padding:28px 34px; max-width:400px; width:92%; text-align:center; position:relative;
+  animation:mpop 0.35s cubic-bezier(0.22,1,0.36,1); }
+@keyframes mpop { from{transform:scale(0.6) rotate(-3deg);opacity:0} to{transform:scale(1) rotate(0);opacity:1} }
+.modal-box::before { content:''; position:absolute; top:0; left:0; right:0; height:6px;
+  background:repeating-linear-gradient(90deg,#e8161c 0,#e8161c 20px,#111 20px,#111 40px); }
+.modal-sfx   { font-size:36px; font-weight:900; color:#e8161c; text-shadow:2px 2px 0 #111; margin-bottom:8px; display:inline-block; transform:rotate(-2deg); }
+.modal-title { font-size:20px; font-weight:900; color:#111; margin-bottom:10px; letter-spacing:1px; }
+.modal-body  { font-size:14px; color:#444; line-height:1.9; margin-bottom:20px; background:#f8f8f8; padding:12px 14px; border-left:4px solid #e8161c; text-align:left; }
+.modal-body strong { color:#e8161c; }
+.modal-btn { padding:11px 32px; background:#111; color:white; border:3px solid #111; font-size:15px; font-weight:900; cursor:pointer; letter-spacing:2px; box-shadow:4px 4px 0 #555; transition:all 0.15s; }
+.modal-btn:hover  { transform:translate(-2px,-2px); box-shadow:6px 6px 0 #555; }
+.modal-btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #555; }
+
+/* ── 結算畫面 ── */
+#screen-end { position:fixed; inset:0; z-index:150; background:#0a0614;
+  display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.5s;
+  overflow:hidden; }
+#screen-end.show { opacity:1; pointer-events:all; }
+.end-stars { position:absolute; inset:0; pointer-events:none; }
+.end-box { position:relative; z-index:2; text-align:center; padding:20px; width:100%; max-width:700px; }
+.end-lbl { font-size:13px; letter-spacing:5px; color:rgba(255,220,80,0.5); margin-bottom:6px; }
+.end-winner { font-size:clamp(32px,7vw,64px); font-weight:900; color:#ffdd44;
+  text-shadow:4px 4px 0 #e8161c,-2px -2px 0 #111; margin-bottom:28px; letter-spacing:2px; }
+
+/* 頒獎台 */
+.podium-wrap { display:flex; align-items:flex-end; justify-content:center; gap:0; margin-bottom:28px; }
+.podium-slot { display:flex; flex-direction:column; align-items:center; }
+.podium-crown { font-size:36px; margin-bottom:4px; animation:crown-bounce 1s ease-in-out infinite; }
+@keyframes crown-bounce { 0%,100%{transform:translateY(0) rotate(-5deg)} 50%{transform:translateY(-10px) rotate(5deg)} }
+.podium-name { font-size:13px; font-weight:700; color:rgba(255,255,255,0.8); margin-bottom:4px; letter-spacing:1px; }
+.podium-pts  { font-size:22px; font-weight:900; color:#ffdd44; margin-bottom:6px; text-shadow:2px 2px 0 #111; }
+.podium-block { display:flex; align-items:center; justify-content:center;
+  font-size:28px; font-weight:900; color:white; letter-spacing:2px;
+  border:3px solid rgba(255,255,255,0.3); border-bottom:none; position:relative; }
+.podium-block::after { content:''; position:absolute; inset:0; background:rgba(0,0,0,0.2); }
+.podium-1st .podium-block { width:110px; height:100px; background:linear-gradient(135deg,#c8a000,#e8c840,#c8a000); border-color:rgba(255,220,80,0.5); font-size:32px; }
+.podium-2nd .podium-block { width:90px;  height:72px;  background:linear-gradient(135deg,#888,#bbb,#888); border-color:rgba(200,200,200,0.4); }
+.podium-3rd .podium-block { width:90px;  height:54px;  background:linear-gradient(135deg,#a06030,#c88060,#a06030); border-color:rgba(180,120,80,0.4); }
+.podium-num { position:relative; z-index:1; }
+
+.end-others { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:28px; }
+.end-sc { background:rgba(255,255,255,0.08); border:2px solid rgba(255,255,255,0.15); border-radius:10px; padding:10px 16px; min-width:80px; }
+.end-sc-n { font-size:11px; color:rgba(255,255,255,0.5); margin-bottom:3px; }
+.end-sc-v { font-size:24px; font-weight:900; color:rgba(255,255,255,0.7); }
+.end-sc-l { font-size:9px; color:rgba(255,255,255,0.3); }
+.restart-btn { padding:14px 40px; background:transparent; color:#ffdd44; border:3px solid #ffdd44;
+  font-size:16px; font-weight:900; cursor:pointer; letter-spacing:3px;
+  box-shadow:0 0 20px rgba(255,220,80,0.2); transition:all 0.2s; border-radius:4px; }
+.restart-btn:hover { background:rgba(255,220,80,0.15); box-shadow:0 0 36px rgba(255,220,80,0.4); transform:translateY(-2px); }
+
+.c0{background:#e85050}.c1{background:#2d9e60}.c2{background:#3366cc}.c3{background:#e8a000}.c4{background:#9933cc}.c5{background:#cc3388}
+
+/* ── 規則頁 ── */
+#screen-rules {
+  position:fixed; inset:0; z-index:180;
+  background:#111; display:flex; align-items:flex-start; justify-content:center;
+  overflow-y:auto; padding:16px 16px 32px;
+  -webkit-overflow-scrolling:touch;
+}
+#screen-rules.gone { display:none; }
+.rules-wrap {
+  max-width:720px; width:100%;
+  background:white; border:4px solid #111;
+  box-shadow:10px 10px 0 #e8161c; overflow:hidden;
+}
+.rules-wrap::before {
+  content:''; display:block; height:8px;
+  background:repeating-linear-gradient(90deg,#e8161c 0,#e8161c 24px,#111 24px,#111 48px);
+}
+.rules-header {
+  background:#111; color:white; padding:16px 24px;
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom:4px solid #e8161c;
+}
+.rules-title { font-size:clamp(18px,3vw,26px); font-weight:900; letter-spacing:2px; }
+.rules-title em { color:#e8161c; font-style:normal; }
+.rules-tagline { font-size:11px; color:rgba(255,255,255,0.5); letter-spacing:3px; margin-top:3px; }
+.rules-badge {
+  background:#e8161c; color:white; font-size:11px; font-weight:900;
+  letter-spacing:2px; padding:5px 12px; border:2px solid white; transform:rotate(3deg);
+}
+.rules-body { padding:0; }
+.rule-block {
+  display:flex; align-items:stretch; border-bottom:3px solid #111;
+  min-height:90px; position:relative; overflow:hidden;
+}
+.rule-block:last-child { border-bottom:none; }
+.rule-num {
+  width:70px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:42px; font-weight:900; color:white;
+  border-right:3px solid #111;
+}
+.rule-block:nth-child(1) .rule-num { background:#e8161c; }
+.rule-block:nth-child(2) .rule-num { background:#111; }
+.rule-block:nth-child(3) .rule-num { background:#22aa44; }
+.rule-block:nth-child(4) .rule-num { background:#0055cc; }
+.rule-block:nth-child(5) .rule-num { background:#b8860b; }
+.rule-content { flex:1; padding:16px 20px; display:flex; gap:14px; align-items:flex-start; }
+.rule-icon { font-size:34px; flex-shrink:0; margin-top:2px; }
+.rule-text { flex:1; }
+.rule-title {
+  font-size:clamp(15px,2.2vw,20px); font-weight:900; color:#111;
+  margin-bottom:8px; line-height:1.2;
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+}
+.rule-title .sfx {
+  font-size:13px; font-weight:900; color:#e8161c;
+  transform:rotate(-4deg); display:inline-block;
+  text-shadow:1px 1px 0 #111; letter-spacing:1px;
+}
+.rule-desc { font-size:clamp(12px,1.6vw,14px); color:#333; line-height:1.9; }
+.rule-desc strong { color:#e8161c; font-weight:900; }
+.rule-desc .ok  { color:#22aa44; font-weight:900; }
+.rule-desc .bad { color:#e8161c; font-weight:900; }
+.tag {
+  display:inline-block; padding:2px 8px; font-size:11px; font-weight:900;
+  color:white; border:2px solid #111; letter-spacing:1px;
+  vertical-align:middle; margin:0 2px;
+}
+.tag-red  { background:#e8161c; }
+.tag-gold { background:#b8860b; }
+.score-bar { display:flex; background:#111; border-top:3px solid #111; }
+.score-item { flex:1; padding:12px 8px; text-align:center; border-right:2px solid #333; }
+.score-item:last-child { border-right:none; }
+.s-icon  { font-size:20px; margin-bottom:3px; }
+.s-label { font-size:10px; color:rgba(255,255,255,0.5); letter-spacing:1px; margin-bottom:2px; }
+.s-val   { font-size:18px; font-weight:900; color:white; }
+.s-val em { color:#ffcc00; font-style:normal; }
+/* ── 連線對戰按鈕 ── */
+.online-btn {
+  width:100%; padding:11px; font-size:15px; font-weight:900; letter-spacing:2px;
+  border:2px solid rgba(100,200,255,0.5); border-radius:10px; cursor:pointer;
+  background:rgba(60,140,255,0.12); color:rgba(100,200,255,0.9);
+  transition:all 0.2s;
+}
+.online-btn:hover { background:rgba(60,140,255,0.25); border-color:rgba(100,200,255,0.8); }
+
+/* ── 連線對戰畫面 ── */
+#screen-online {
+  position:fixed; inset:0; z-index:200;
+  background:#0a0614;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  overflow:hidden;
+}
+#screen-online.gone { display:none; }
+.online-content {
+  position:relative; z-index:2; width:100%; max-width:480px;
+  padding:20px 24px; text-align:center;
+}
+.online-content.gone { display:none; }
+.back-btn {
+  display:inline-block; margin-bottom:16px;
+  background:none; border:none; color:rgba(255,220,80,0.6);
+  font-size:14px; font-weight:700; cursor:pointer; letter-spacing:1px;
+  padding:6px 12px; border:1px solid rgba(255,220,80,0.3); border-radius:6px;
+}
+.back-btn:hover { color:#ffdd44; border-color:#ffdd44; }
+.online-title {
+  font-size:clamp(22px,4vw,34px); font-weight:900; color:#ffdd44;
+  text-shadow:3px 3px 0 rgba(232,22,28,0.4); margin-bottom:6px; letter-spacing:2px;
+}
+.online-subtitle { font-size:13px; color:rgba(255,255,255,0.4); letter-spacing:2px; margin-bottom:24px; }
+.online-cards { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+.online-card {
+  flex:1; min-width:140px; max-width:180px;
+  background:rgba(255,255,255,0.06); border:2px solid rgba(255,220,80,0.25);
+  border-radius:14px; padding:24px 16px; cursor:pointer; transition:all 0.2s;
+}
+.online-card:hover { background:rgba(255,220,80,0.1); border-color:rgba(255,220,80,0.6); transform:translateY(-4px); }
+.online-card-icon { font-size:36px; margin-bottom:10px; }
+.online-card-label { font-size:16px; font-weight:900; color:#fff; margin-bottom:6px; }
+.online-card-desc { font-size:12px; color:rgba(255,255,255,0.4); line-height:1.5; }
+.online-form { text-align:left; }
+.online-form-label { font-size:12px; letter-spacing:2px; color:rgba(255,220,80,0.6); margin-bottom:8px; }
+.online-input {
+  width:100%; padding:12px 14px; background:rgba(255,255,255,0.08);
+  border:2px solid rgba(255,220,80,0.25); border-radius:8px;
+  font-family:inherit; font-size:16px; color:#fff; outline:none;
+}
+.online-input:focus { border-color:rgba(255,220,80,0.6); }
+.online-input::placeholder { color:rgba(255,255,255,0.25); }
+.online-code-input { font-size:28px; font-weight:900; text-align:center; letter-spacing:8px; }
+.time-row { display:flex; gap:10px; }
+.time-btn {
+  flex:1; padding:10px; background:rgba(255,255,255,0.06);
+  border:2px solid rgba(255,220,80,0.25); border-radius:8px;
+  color:rgba(255,220,80,0.5); font-size:16px; font-weight:900; cursor:pointer; transition:all 0.18s;
+}
+.time-btn.sel { background:rgba(255,220,80,0.15); border-color:#ffdd44; color:#ffdd44; }
+
+/* 等待室 */
+.room-code-display {
+  background:rgba(255,220,80,0.08); border:2px solid rgba(255,220,80,0.3);
+  border-radius:14px; padding:18px 24px; margin-bottom:20px; text-align:center;
+}
+.room-code-label { font-size:11px; letter-spacing:3px; color:rgba(255,220,80,0.5); margin-bottom:6px; }
+.room-code-num { font-size:52px; font-weight:900; color:#ffdd44; letter-spacing:12px; text-shadow:0 0 20px rgba(255,220,80,0.4); }
+.room-code-hint { font-size:11px; color:rgba(255,255,255,0.3); margin-top:4px; letter-spacing:1px; }
+.waiting-players { display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+.waiting-slot {
+  display:flex; align-items:center; gap:10px;
+  background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
+  border-radius:10px; padding:10px 14px;
+}
+.waiting-slot.filled { border-color:rgba(255,220,80,0.2); background:rgba(255,220,80,0.05); }
+.wp-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.wp-name { flex:1; font-size:15px; font-weight:700; color:#fff; }
+.wp-host { font-size:12px; color:rgba(255,220,80,0.7); }
+.waiting-hint { font-size:12px; color:rgba(255,255,255,0.3); letter-spacing:1px; margin-bottom:16px; }
+
+/* 遊戲中排行榜（右上角）*/
+#online-scoreboard {
+  position:fixed; top:10px; right:10px; z-index:100;
+  background:rgba(10,6,20,0.85); border:2px solid rgba(255,220,80,0.3);
+  border-radius:10px; padding:8px 12px; min-width:130px;
+  display:none;
+}
+#online-scoreboard.show { display:block; }
+.osb-title { font-size:10px; letter-spacing:2px; color:rgba(255,220,80,0.5); margin-bottom:6px; }
+.osb-row { display:flex; align-items:center; gap:6px; margin-bottom:4px; font-size:13px; }
+.osb-rank { color:rgba(255,220,80,0.6); width:18px; text-align:center; font-weight:900; }
+.osb-name { flex:1; color:#fff; font-weight:700; }
+.osb-pts { color:#ffdd44; font-weight:900; }
+
+/* 回合計時器 */
+#turn-timer {
+  position:fixed; top:10px; left:50%; transform:translateX(-50%);
+  z-index:100; display:none;
+  background:#111; border:3px solid #e8161c; border-radius:50%;
+  width:54px; height:54px; align-items:center; justify-content:center;
+  font-size:22px; font-weight:900; color:#fff;
+  box-shadow:0 0 16px rgba(232,22,28,0.5);
+}
+#turn-timer.show { display:flex; }
+#turn-timer.urgent { animation:timer-urgent 0.5s ease infinite alternate; }
+@keyframes timer-urgent { from{border-color:#e8161c;color:#fff} to{border-color:#ff6600;color:#ff6600;box-shadow:0 0 24px rgba(255,100,0,0.8)} }
+
+/* 牌桌總覽 */
+.board-view-btn { background:#ffdd44; color:#111; border:2px solid #111; padding:6px 12px; font-size:13px; font-weight:900;
+  cursor:pointer; letter-spacing:1px; box-shadow:3px 3px 0 #e8161c; position:relative; z-index:2; }
+.board-view-btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #e8161c; }
+.modal-board-box { max-width:560px; max-height:86vh; overflow-y:auto; padding:22px 16px; }
+.bv-col { margin-bottom:12px; text-align:left; }
+.bv-head { display:flex; justify-content:space-between; background:#111; color:#fff; font-weight:900; font-size:14px; padding:6px 10px; letter-spacing:1px; }
+.bv-head span { color:#ffdd44; }
+.bv-empty { color:#aaa; font-size:13px; padding:8px 10px; }
+.bv-item { display:flex; gap:10px; align-items:baseline; padding:6px 10px; border-bottom:1px solid #eee; border-left:5px solid #e8161c; font-size:14px; }
+.bv-item.world { border-left-color:#0055cc; }
+.bv-item.bonus-tw { border-left-color:#b8860b; }
+.bv-year { font-weight:900; color:#e8161c; min-width:44px; }
+.bv-item.world .bv-year { color:#0055cc; }
+.bv-item.bonus-tw .bv-year { color:#b8860b; }
+.bv-name { color:#222; font-weight:700; }
+.bv-foot { font-size:12px; color:#777; margin:6px 0 16px; text-align:center; }
+
+.rules-footer {
+  background:#fafaf5; padding:16px 24px;
+  display:flex; align-items:center; justify-content:space-between;
+  border-top:3px solid #111; gap:12px; flex-wrap:wrap;
+}
+.rules-note { font-size:11px; color:#aaa; letter-spacing:1px; line-height:1.6; }
+.begin-btn {
+  padding:14px 36px; background:#111; color:white; border:3px solid #111;
+  font-size:17px; font-weight:900; cursor:pointer; letter-spacing:3px;
+  box-shadow:5px 5px 0 #e8161c; transition:all 0.18s;
+}
+.begin-btn:hover  { transform:translate(-2px,-2px); box-shadow:7px 7px 0 #e8161c; }
+.begin-btn:active { transform:translate(2px,2px); box-shadow:2px 2px 0 #e8161c; }
+
+/* ══════════ v7 改版：漫畫風統一＋一頁看完（放最後，蓋過舊樣式）══════════ */
+/* 版面：上方一列資訊｜左側手牌＋牌堆｜右側三欄時間軸 */
+:root { --ink:#151313; --paper:#f5f0e8; --red:#e3121b; --yel:#ffd93b; --blue:#1d5bd6; --gold:#b98200; --green:#1f9d4c; }
+body { background:var(--paper) url(img/board_bg.webp) center/cover fixed; color:var(--ink); }
+.speed-bg, .halftone, .splash-stars, .tunnel-lines, .splash-deco, .end-stars { display:none !important; }
+#online-scoreboard { display:none !important; }
+button:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+
+/* ── 上方一列 ── */
+.wrap { max-width:1440px; height:100vh; height:100dvh; display:flex; flex-direction:column; gap:10px; padding:10px 16px 14px; }
+.topbar { display:flex; align-items:center; gap:12px; flex-shrink:0; min-height:56px; }
+.brand { display:flex; align-items:baseline; gap:3px; white-space:nowrap; font-weight:900; }
+.brand-en { font-size:22px; font-style:italic; color:var(--red); letter-spacing:.5px; }
+.brand-en b { color:var(--ink); }
+.brand-tw { font-size:30px; color:var(--ink); text-shadow:2px 2px 0 var(--red); }
+.turn-banner { margin:0; padding:7px 16px 7px 12px; gap:12px; align-items:baseline; justify-content:flex-start;
+  white-space:nowrap; border-left:6px solid var(--red); box-shadow:3px 3px 0 var(--red); overflow:visible; }
+.turn-banner::before { display:none; }
+.turn-who { font-size:19px; }
+.turn-who::before { content:'輪到 '; font-size:12px; font-weight:700; color:rgba(255,255,255,.65); letter-spacing:1px; }
+.turn-phase { font-size:15px; font-weight:900; color:var(--yel); }
+#turn-timer { position:static; transform:none; flex-shrink:0; width:48px; height:48px; font-size:20px; border-width:3px; box-shadow:3px 3px 0 var(--ink); }
+.scoreboard { flex:1; min-width:0; display:flex; gap:8px; margin:0; justify-content:flex-end; overflow-x:auto; padding:4px 6px 8px 2px; }
+.score-card { flex:0 0 auto; min-width:0; display:flex; align-items:center; gap:8px; padding:6px 12px; background:#fff;
+  border:2.5px solid var(--ink); box-shadow:3px 3px 0 var(--ink); clip-path:none; transform:none; }
+.score-card.active { background:var(--yel); border:3px solid var(--ink); box-shadow:4px 4px 0 var(--ink); transform:translateY(-2px); }
+.score-card.active .score-name { color:var(--ink); }
+.score-card.offline { opacity:.45; }
+.score-dot { width:13px; height:13px; border-radius:50%; border:2px solid var(--ink); flex-shrink:0; }
+.score-name { font-size:15px; margin:0; letter-spacing:.5px; }
+.score-pts { font-size:24px; font-variant-numeric:tabular-nums; }
+.off-tag { font-size:11px; color:var(--red); margin-left:4px; }
+.board-view-btn { flex-shrink:0; }
+
+/* ── 左側：手上的牌＋牌堆 ── */
+.game-main { flex:1; min-height:0; display:flex; gap:16px; }
+.rail { width:236px; flex-shrink:0; display:flex; flex-direction:column; gap:12px; min-height:0; }
+.cur-card-area { min-width:0; align-items:stretch; gap:8px; }
+.cur-card { width:auto; padding:18px 16px 14px; text-align:left; box-shadow:5px 5px 0 var(--ink); }
+.cur-card::before { height:8px; }
+.cur-card.taiwan::before { background:var(--red); }
+.cur-card.world::before { background:var(--blue); }
+.cur-card.bonus::before { background:var(--gold); }
+.cur-card.bonus { background:#fffaea; }
+.cur-card-type { font-size:12px; font-weight:900; letter-spacing:2px; margin:0 0 8px; color:var(--red); }
+.cur-card.world .cur-card-type { color:var(--blue); }
+.cur-card.bonus .cur-card-type { color:var(--gold); }
+.cur-card-event { font-size:22px; line-height:1.25; margin-bottom:8px; }
+.cur-card-hint { font-size:14px; color:#555; line-height:1.55; }
+.cur-card-yr { margin-top:12px; font-size:13px; color:#888; border:2px dashed #bbb; }
+.cur-placeholder { width:auto; height:150px; border:3px dashed rgba(21,19,19,.25); background:rgba(255,255,255,.55); font-size:14px; color:#777; }
+.status-msg { max-width:none; font-size:15px; font-weight:900; color:var(--ink); text-align:left; background:#fff; border:2px solid var(--ink); padding:8px 10px; line-height:1.4; }
+.decks { margin-top:auto; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.deck-wrap { text-align:center; min-width:0; }
+.deck-btn { width:100%; height:auto; aspect-ratio:400/560; padding:0; border-radius:10px; border:3px solid var(--ink);
+  background-color:var(--ink); background-position:center; background-size:cover; background-repeat:no-repeat;
+  box-shadow:4px 4px 0 var(--ink); overflow:hidden; justify-content:flex-end; }
+.deck-btn::before { display:none; }
+.deck-draw { background-image:url(img/deck_book.webp); }
+.deck-bonus { background-image:url(img/deck_bonus.webp); box-shadow:4px 4px 0 var(--gold); border-color:var(--ink); }
+.deck-label { display:block; width:100%; padding:6px 0; background:var(--ink); color:#fff; font-size:14px; font-weight:900; letter-spacing:2px; }
+.deck-bonus .deck-label { background:var(--gold); }
+.deck-draw.disabled { opacity:.45; filter:grayscale(.7); }
+.deck-bonus.locked { background-image:url(img/deck_bonus.webp); filter:grayscale(1); opacity:.5; border-color:#888; box-shadow:4px 4px 0 #999; }
+.deck-bonus.locked .deck-label { background:#666; }
+.deck-count { margin-top:6px; font-size:13px; color:var(--ink); }
+.lock-hint { max-width:none; font-size:11px; color:#666; }
+
+/* ── 右側：三欄時間軸 ── */
+.cols-area { flex:1; min-width:0; min-height:0; margin:0; gap:12px; }
+.col { min-height:0; overflow:hidden; border-width:3px; box-shadow:5px 5px 0 var(--ink); }
+.col-header { height:80px; padding:0; display:flex; align-items:flex-end; background:var(--ink) var(--era) center/cover no-repeat; border-bottom:3px solid var(--ink); }
+.col-header::after { display:none; }
+.col-tag { background:var(--ink); color:#fff; padding:5px 12px 6px; box-shadow:4px 0 0 var(--red); max-width:calc(100% - 50px); }
+.col-era { font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.col-years { font-size:12px; font-weight:700; color:var(--yel); margin-top:1px; }
+.col-count { top:8px; right:8px; width:30px; height:30px; font-size:13px; background:var(--red); border:2.5px solid var(--ink); }
+.col-cards, .col.expanded .col-cards { max-height:none; flex:1; min-height:0; overflow-y:auto; gap:6px; padding:10px 10px 14px 0;
+  background:linear-gradient(var(--ink),var(--ink)) 60px 0/3px 100% no-repeat; background-attachment:local; }
+.col-empty { margin-left:70px; text-align:left; color:#999; font-style:normal; }
+.ev-card { display:grid; grid-template-columns:50px minmax(0,1fr); gap:0 20px; align-items:center; padding:0; background:none; border:none; box-shadow:none; }
+.ev-card::before { left:54px; top:50%; bottom:auto; width:15px; height:15px; margin-top:-7.5px; border-radius:50%; background:var(--red); border:2.5px solid var(--ink); box-sizing:border-box; z-index:1; }
+.ev-card.world::before { background:var(--blue); }
+.ev-card.bonus::before { background:var(--gold); }
+.ev-year { text-align:right; font-size:16px; font-weight:900; color:var(--red); font-variant-numeric:tabular-nums; }
+.ev-card.world .ev-year { color:var(--blue); }
+.ev-card.bonus .ev-year { color:var(--gold); }
+.ev-name { display:block; background:#fff; border:2px solid var(--ink); padding:6px 10px; font-size:14px; font-weight:700; line-height:1.35; box-shadow:2px 2px 0 rgba(21,19,19,.15); }
+.ev-card.world .ev-name { background:#f1f5ff; }
+.ev-card.bonus .ev-name { background:#fff7dc; border-color:var(--gold); }
+.ev-tag { display:inline-block; margin-left:6px; padding:0 6px; font-size:11px; font-weight:900; line-height:18px; color:#fff; background:var(--blue); vertical-align:1px; }
+.ev-card.bonus .ev-tag { background:var(--gold); }
+.ev-card.fresh .ev-name { animation:fresh-pop .7s cubic-bezier(.22,1,.36,1); background:var(--yel); }
+.ev-card.fresh::before { animation:fresh-node .7s ease 2; }
+@keyframes fresh-pop { from { transform:scale(1.18) rotate(-2deg); } to { transform:none; } }
+@keyframes fresh-node { 50% { transform:scale(1.6); } }
+.ins-btn { position:relative; margin-left:70px; width:calc(100% - 70px); padding:6px 10px; text-align:left; font-size:13px; letter-spacing:.5px;
+  color:var(--red); background:rgba(227,18,27,.05); border:2px dashed rgba(227,18,27,.5); border-radius:4px; }
+.ins-btn::before { content:''; position:absolute; left:-15px; top:50%; width:9px; height:9px; margin-top:-4.5px; border-radius:50%; background:#fff; border:2px solid var(--red); }
+.ins-btn:hover { transform:none; color:#fff; background:var(--red); border-style:solid; border-color:var(--ink); }
+.col.shrunk { opacity:.5; }
+.col.shrunk .ev-name { font-size:12px; }
+
+/* ── 開場、規則、連線大廳：同一張 Codex 主視覺 ── */
+#screen-splash, #screen-online {
+  background:linear-gradient(90deg, rgba(7,6,15,.94) 0%, rgba(7,6,15,.78) 36%, rgba(7,6,15,0) 62%), #07060f url(img/splash_hero.webp) right center/cover no-repeat;
+  align-items:flex-start; overflow-y:auto; }
+#screen-splash { padding:0 16px 0 max(24px,6vw); }
+.splash-content { max-width:470px; text-align:left; margin:auto 0; padding:20px 0; }
+.splash-eyebrow { color:var(--yel); letter-spacing:4px; margin-bottom:6px; }
+.splash-title-main { font-size:clamp(34px,4.4vw,60px); }
+.splash-title-tw { font-size:clamp(56px,7vw,96px); }
+.splash-tagline { margin:8px 0 18px; color:#f3e3b0; letter-spacing:3px; }
+.splash-setup { margin:0; max-width:440px; padding:18px 22px; background:var(--paper); border:3px solid var(--ink); border-radius:0; box-shadow:8px 8px 0 var(--red); backdrop-filter:none; }
+.splash-label { color:var(--ink); font-weight:900; }
+.count-row { justify-content:flex-start; margin-bottom:14px; }
+.count-btn { background:#fff; border:2.5px solid var(--ink); color:var(--ink); }
+.count-btn.sel { background:var(--yel); border-color:var(--ink); color:var(--ink); box-shadow:3px 3px 0 var(--ink); }
+.player-inputs { margin-bottom:14px; }
+.p-dot { width:14px; height:14px; border:2px solid var(--ink); }
+.p-input, .p-input:focus { background:#fff; border:2px solid var(--ink); border-radius:0; color:var(--ink); }
+.p-input::placeholder { color:#999; }
+.start-btn { background:var(--red); color:#fff; border:3px solid var(--ink); border-radius:0; box-shadow:5px 5px 0 var(--ink); }
+.start-btn:hover { box-shadow:7px 7px 0 var(--ink); }
+.online-btn { background:#fff; color:var(--ink); border:3px solid var(--ink); border-radius:0; box-shadow:4px 4px 0 var(--blue); }
+.online-btn:hover { background:#eef3ff; border-color:var(--ink); }
+#screen-rules { background:linear-gradient(rgba(7,6,15,.82),rgba(7,6,15,.82)), #07060f url(img/splash_hero.webp) center/cover no-repeat; }
+
+#screen-online { align-items:center; justify-content:center; padding:16px; }
+.online-content { max-width:460px; background:var(--paper); border:3px solid var(--ink); box-shadow:8px 8px 0 var(--red); text-align:center; }
+.back-btn { color:var(--ink); background:#fff; border:2px solid var(--ink); border-radius:0; }
+.back-btn:hover { color:var(--ink); border-color:var(--ink); background:var(--yel); }
+.online-title { color:var(--ink); text-shadow:3px 3px 0 var(--yel); }
+.online-subtitle { color:#666; }
+.online-card { background:#fff; border:3px solid var(--ink); border-radius:0; box-shadow:4px 4px 0 var(--ink); }
+.online-card:hover { background:#fffbe6; border-color:var(--ink); }
+.online-card-label { color:var(--ink); }
+.online-card-desc { color:#666; }
+.online-form-label { color:var(--ink); font-weight:900; }
+.online-input, .online-input:focus { background:#fff; border:2px solid var(--ink); border-radius:0; color:var(--ink); }
+.online-input::placeholder { color:#aaa; }
+.time-btn { background:#fff; border:2.5px solid var(--ink); border-radius:0; color:var(--ink); }
+.time-btn.sel { background:var(--yel); border-color:var(--ink); color:var(--ink); box-shadow:3px 3px 0 var(--ink); }
+.room-code-display { background:var(--ink); border:none; border-radius:0; }
+.room-code-label, .room-code-hint { color:rgba(255,255,255,.7); }
+.room-code-num { color:var(--yel); }
+.waiting-slot { background:#fff; border:2px solid #ccc; border-radius:0; }
+.waiting-slot.filled { background:#fff; border-color:var(--ink); }
+.wp-dot { border:2px solid var(--ink); }
+.wp-name { color:var(--ink); }
+.wp-host { color:var(--gold); font-weight:900; }
+.waiting-hint { color:#666; }
+
+/* ── 結算：Codex 舞台背景 ── */
+#screen-end { background:#fff3d6 url(img/end_bg.webp) center/cover no-repeat; overflow-y:auto; }
+.end-lbl { color:var(--ink); font-size:15px; font-weight:900; letter-spacing:4px; }
+.end-winner { color:var(--red); text-shadow:3px 3px 0 var(--ink); margin-bottom:22px; }
+.podium-name { background:#fff; border:2px solid var(--ink); padding:2px 10px; font-size:16px; font-weight:900; }
+.podium-pts { color:var(--ink); text-shadow:none; font-size:24px; }
+.podium-block { border:3px solid var(--ink); border-bottom:none; }
+.end-sc { background:#fff; border:2px solid var(--ink); border-radius:0; }
+.end-sc-n, .end-sc-v, .end-sc-l { color:var(--ink); }
+.restart-btn { background:var(--red); color:#fff; border:3px solid var(--ink); border-radius:0; box-shadow:5px 5px 0 var(--ink); }
+.restart-btn:hover { background:var(--red); box-shadow:7px 7px 0 var(--ink); }
+.solo-rank { text-align:center; padding:4px 0 8px; }
+.rank-img { width:min(230px,34vh); height:auto; display:block; margin:0 auto 6px; filter:drop-shadow(5px 5px 0 rgba(21,19,19,.35)); animation:rank-in .7s cubic-bezier(.22,1,.36,1); }
+@keyframes rank-in { from { transform:scale(.4) rotate(-20deg); opacity:0; } to { transform:none; opacity:1; } }
+.rank-name { font-size:clamp(30px,5vw,48px); font-weight:900; letter-spacing:3px; text-shadow:3px 3px 0 var(--ink); -webkit-text-stroke:1px var(--ink); }
+.rank-score { margin-top:8px; font-size:clamp(28px,4vw,40px); font-weight:900; color:var(--ink); }
+.rank-score small { display:block; font-size:14px; letter-spacing:2px; color:#555; margin-top:2px; }
+
+/* ── 窄螢幕（手機、直放平板）：欄位上下排，手牌與牌堆固定在底部 ── */
+@media (max-width:900px), (max-height:520px) {
+  .wrap { height:auto; min-height:100vh; min-height:100dvh; padding:8px 10px 0; gap:8px; }
+  .topbar { flex-wrap:wrap; gap:8px; min-height:0; }
+  .brand-en { font-size:16px; } .brand-tw { font-size:22px; }
+  .turn-banner { flex:1 1 auto; padding:5px 10px; }
+  .turn-who { font-size:16px; } .turn-phase { font-size:13px; }
+  #turn-timer { width:42px; height:42px; font-size:17px; }
+  .scoreboard { order:5; flex:1 1 100%; justify-content:flex-start; padding-top:0; }
+  .score-card { padding:4px 9px; gap:6px; } .score-name { font-size:13px; } .score-pts { font-size:19px; }
+  .game-main { flex-direction:column; gap:10px; }
+  .cols-area, .cols-area.exp0, .cols-area.exp1, .cols-area.exp2 { order:1; flex:none; grid-template-columns:minmax(0,1fr); }
+  .col.shrunk { display:none; }
+  .col-header { height:64px; }
+  .col-cards, .col.expanded .col-cards { overflow:visible; }
+  .rail { order:2; position:sticky; bottom:0; z-index:20; width:auto; flex-direction:row; align-items:stretch; gap:10px;
+    margin:0 -10px; padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px)); background:var(--paper); border-top:3px solid var(--ink); }
+  .cur-card-area { flex:1; min-width:0; gap:6px; }
+  .cur-card { padding:10px 12px 8px; box-shadow:3px 3px 0 var(--ink); }
+  .cur-card-type { margin-bottom:2px; font-size:11px; }
+  .cur-card-event { font-size:17px; margin-bottom:2px; }
+  .cur-card-hint { font-size:12px; }
+  .cur-card-yr { display:none; }
+  .cur-placeholder { height:64px; }
+  .status-msg { font-size:12px; padding:4px 8px; }
+  .decks { margin:0; display:flex; gap:8px; align-items:flex-start; }
+  .deck-wrap { width:64px; }
+  .deck-label { font-size:11px; letter-spacing:0; padding:3px 0; }
+  .deck-count { font-size:11px; margin-top:2px; }
+  .lock-hint { display:none; }
+  .retry-badge { width:44px; height:44px; font-size:9px; top:-8px; right:-6px; }
+  #screen-splash { padding:0 16px; background:linear-gradient(180deg, rgba(7,6,15,.35) 0%, rgba(7,6,15,.9) 45%), #07060f url(img/splash_hero.webp) 72% top/auto 60vh no-repeat; }
+  .splash-content { margin:0 auto; padding-top:min(34vh,260px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ev-card.fresh .ev-name, .ev-card.fresh::before, .rank-img, .col.selectable { animation:none; }
+}
+
+/* v7 修正 */
+.title-sfx { display:none !important; }
+#screen-splash { justify-content:flex-start; }
+.splash-content { max-width:560px; }
+.splash-title-main { font-size:clamp(30px,3.6vw,52px); white-space:nowrap; }
+.splash-title-tw { font-size:clamp(48px,6vw,84px); }
+.decks { margin-top:2px; }
+.legend { margin-top:auto; background:rgba(255,255,255,.75); border:2px solid var(--ink); padding:8px 10px; font-size:12px; line-height:1.7; }
+.lg-row { display:flex; align-items:center; gap:4px; font-weight:900; margin-bottom:2px; }
+.lg-dot { width:11px; height:11px; border-radius:50%; border:2px solid var(--ink); margin-left:6px; }
+.lg-dot:first-child { margin-left:0; }
+.lg-dot.taiwan { background:var(--red); } .lg-dot.world { background:var(--blue); } .lg-dot.bonus { background:var(--gold); }
+.lg-rule b { color:var(--red); }
+.end-box { padding:12px 20px; }
+.end-winner { margin-bottom:14px; }
+.rank-img { width:min(200px,28vh); }
+.rank-name { -webkit-text-stroke:0; text-shadow:3px 3px 0 var(--ink), -1px -1px 0 #fff; }
+.podium-wrap { margin-bottom:22px; }
+.podium-1st .podium-block { width:150px; height:130px; }
+.podium-2nd .podium-block { width:124px; height:96px; }
+.podium-3rd .podium-block { width:124px; height:72px; }
+.podium-pts { font-size:28px; }
+@media (max-width:900px), (max-height:520px) {
+  .legend { display:none; }
+  .podium-1st .podium-block { width:104px; height:96px; }
+  .podium-2nd .podium-block, .podium-3rd .podium-block { width:88px; }
+  .splash-title-main { white-space:normal; }
+}
+
+/* ══ v8：Codex 標題字、特效畫面、音效鈕 ══ */
+.splash-logo-wrap { margin:0 0 4px; line-height:0; }
+.splash-logo { display:block; width:min(440px,40vw); max-height:36vh; height:auto; object-fit:contain; object-position:left center;
+  filter:drop-shadow(0 6px 18px rgba(0,0,0,.55)); }
+.brand-logo { display:block; height:40px; width:auto; }
+.rules-logo { display:block; height:44px; width:auto; }
+.sound-btn { flex-shrink:0; background:#fff; color:var(--ink); border:2px solid var(--ink); padding:6px 10px; font-size:13px; font-weight:900; cursor:pointer; box-shadow:2px 2px 0 var(--ink); }
+.sound-btn.off { background:#ddd; color:#777; }
+.fx-art { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.fx-wrong { justify-content:flex-start; }
+.fx-wrong .fx-wrong-bg, .fx-wrong .fx-wrong-lines { display:none; }
+.fx-wrong.show { background:#1a0606; }
+.fx-wrong .fx-wrong-text { margin-left:9vw; text-align:left; }
+.fx-wrong-main { color:#fff; font-size:clamp(64px,11vw,150px); text-shadow:6px 6px 0 var(--red),-3px -3px 0 var(--ink); -webkit-text-stroke:3px var(--ink); }
+.fx-wrong-sub { color:var(--yel); font-size:clamp(26px,4vw,52px); text-shadow:3px 3px 0 var(--ink); margin-top:14px; }
+.fx-col-ok.show { background:rgba(21,19,19,.35); }
+.fx-col-ok-burst { position:relative; width:min(520px,70vmin); animation:col-ok-in .35s cubic-bezier(.22,1,.36,1); }
+.fx-col-ok-burst img { display:block; width:100%; height:auto; }
+.fx-col-ok-burst .fx-col-ok-main { position:absolute; left:44%; top:40%; transform:translate(-50%,-50%) rotate(-6deg); white-space:nowrap;
+  font-size:clamp(48px,8vmin,84px); color:var(--red); text-shadow:4px 4px 0 var(--ink); -webkit-text-stroke:2px var(--ink); }
+.fx-seq-ok.show { background:var(--yel); }
+.fx-seq-ok .fx-seq-ok-text { margin-bottom:22vh; }
+.fx-seq-ok-main { color:var(--red); text-shadow:5px 5px 0 var(--ink); -webkit-text-stroke:3px var(--ink); font-size:clamp(64px,11vw,140px); }
+.fx-seq-ok-pts { color:#fff; text-shadow:4px 4px 0 var(--red),-2px -2px 0 var(--ink); -webkit-text-stroke:2px var(--ink); font-size:clamp(40px,7vw,90px); }
+.timeup-img { display:block; width:150px; height:auto; margin:-6px auto 8px; }
+@media (max-width:900px), (max-height:520px) {
+  .splash-logo { width:min(360px,84vw); max-height:none; margin:0 auto; }
+  .brand-logo { height:28px; }
+  .sound-btn { padding:4px 8px; font-size:12px; }
+  .fx-wrong .fx-wrong-text { margin-left:6vw; }
+}
+
+/* 大字改用描邊陰影（中文用文字外框會變空心） */
+.fx-wrong-main, .fx-seq-ok-main, .fx-seq-ok-pts, .fx-col-ok-burst .fx-col-ok-main { -webkit-text-stroke:0; font-weight:900; }
+.fx-wrong-main { color:#fff; text-shadow:-4px -4px 0 var(--ink),4px -4px 0 var(--ink),-4px 4px 0 var(--ink),4px 4px 0 var(--ink),0 5px 0 var(--ink),10px 10px 0 var(--red); }
+.fx-seq-ok-main { color:var(--red); text-shadow:-4px -4px 0 #fff,4px -4px 0 #fff,-4px 4px 0 #fff,4px 4px 0 #fff,0 5px 0 #fff,9px 9px 0 var(--ink); }
+.fx-seq-ok-pts { color:var(--yel); text-shadow:-3px -3px 0 var(--ink),3px -3px 0 var(--ink),-3px 3px 0 var(--ink),3px 3px 0 var(--ink),6px 6px 0 var(--red); }
+.fx-col-ok-burst .fx-col-ok-main { color:var(--red); text-shadow:-3px -3px 0 #fff,3px -3px 0 #fff,-3px 3px 0 #fff,3px 3px 0 #fff,6px 6px 0 var(--ink); }
+
+/* ══ v9：連線共編感 ══ */
+#turn-frame { display:none; position:fixed; inset:0; z-index:90; pointer-events:none; border:7px solid var(--pc,#151313);
+  box-shadow:inset 0 0 28px color-mix(in srgb, var(--pc,#151313) 55%, transparent); }
+#turn-frame.show { display:block; }
+.yourturn { position:fixed; inset:0; z-index:96; display:none; align-items:center; justify-content:center; background:rgba(21,19,19,.22); pointer-events:none; }
+.yourturn.show { display:flex; animation:yt-in .4s cubic-bezier(.22,1,.36,1); }
+.yourturn > div { background:var(--pc); color:#fff; font-size:clamp(48px,7vw,88px); font-weight:900; padding:16px 54px; border:5px solid var(--ink);
+  box-shadow:10px 10px 0 var(--ink); transform:rotate(-3deg); text-align:center;
+  text-shadow:-4px -4px 0 var(--ink),4px -4px 0 var(--ink),-4px 4px 0 var(--ink),4px 4px 0 var(--ink); }
+.yourturn small { display:block; font-size:clamp(16px,2vw,24px); letter-spacing:3px; margin-top:4px; text-shadow:none; }
+@keyframes yt-in { from { opacity:0; transform:scale(1.35); } }
+@keyframes lv-pulse { 50% { transform:scale(1.07); box-shadow:0 0 0 6px var(--pc),4px 4px 0 var(--ink); } }
+.deck-btn.lv-pulse { animation:lv-pulse 1s ease-in-out infinite; }
+.col.lv-hl { outline:5px solid var(--pc); outline-offset:-2px; position:relative; }
+.col.lv-hl .col-cards { background-color:color-mix(in srgb, var(--pc) 12%, #fff); }
+.lv-tag { position:absolute; z-index:30; background:var(--pc); color:#fff; font-weight:900; font-size:13px; padding:3px 10px; border:2px solid var(--ink); box-shadow:2px 2px 0 var(--ink); white-space:nowrap; }
+.lv-tag-col { top:90px; right:12px; }
+.lv-gap { position:relative; margin-left:70px; min-height:34px; display:flex; align-items:center; padding:0 10px; font-size:13px; font-weight:900;
+  color:var(--pc); border:3px solid var(--pc); background:color-mix(in srgb, var(--pc) 18%, #fff); }
+.lv-gap { padding-right:90px; }
+.lv-gap .lv-tag { top:50%; right:6px; transform:translateY(-50%); }
+.lv-back { display:flex; gap:12px; align-items:center; background:#fff; border:3px solid var(--ink); box-shadow:5px 5px 0 var(--pc); padding:12px; font-size:14px; line-height:1.45; }
+.lv-back img { width:72px; border-radius:6px; border:2px solid var(--ink); }
+.lv-back b { display:block; font-size:18px; color:var(--pc); }
+.lv-back span { font-size:12px; color:#666; }
+.lv-reveal { margin-top:14px; display:inline-flex; flex-wrap:wrap; justify-content:center; gap:4px 14px; align-items:baseline; background:#fff; border:4px solid var(--ink);
+  box-shadow:6px 6px 0 var(--ink); padding:10px 22px; font-size:clamp(16px,2.2vw,24px); font-weight:900; color:var(--ink); text-shadow:none; letter-spacing:0; }
+.lv-reveal em { font-style:normal; color:var(--red); font-size:1.25em; }
+.lv-reveal small { font-size:.65em; color:#555; }
+.fx-col-ok-main small { display:block; font-size:.42em; text-align:center; letter-spacing:2px; }
+@media (max-width:900px), (max-height:520px) {
+  #turn-frame { border-width:5px; }
+  .lv-back { padding:8px; gap:8px; } .lv-back img { width:44px; } .lv-back b { font-size:15px; }
+  .lv-tag-col { top:70px; }
+}
+@media (prefers-reduced-motion:reduce) { .deck-btn.lv-pulse, .yourturn.show { animation:none; } }
+
+/* ══ v10：剛放上的牌整條反白快閃 ══ */
+.ev-card.fresh .ev-name { background:color-mix(in srgb, var(--pc) 15%, #fff); border-color:var(--pc); color:var(--ink);
+  box-shadow:0 0 0 3px var(--pc), 3px 3px 0 var(--ink); animation:fresh-flash .34s linear var(--fd,0ms) 9; }
+.ev-card.fresh .ev-year { color:var(--pc); }
+.ev-card.fresh::before { background:var(--pc); animation:fresh-node .34s linear var(--fd,0ms) 9; }
+.ev-card.fresh .ev-tag { background:var(--ink); }
+.ev-new { display:inline-block; margin-left:8px; padding:0 6px; font-size:11px; line-height:18px; font-weight:900; color:#fff; background:var(--pc); vertical-align:1px; }
+@keyframes fresh-flash { 0%,49% { background:var(--pc); color:#fff; transform:scale(1.04); } 50%,100% { background:#fff; color:var(--ink); transform:none; } }
+@keyframes fresh-node { 0%,49% { transform:scale(1.7); } 50%,100% { transform:none; } }
+@media (prefers-reduced-motion:reduce) { .ev-card.fresh .ev-name, .ev-card.fresh::before { animation:none; } }
+
+/* ══ v11：文字方塊美編（Codex 零件）══ */
+.paper-panel { position:relative; background:var(--paper) url(img/paper_texture.webp) center/256px repeat !important; }
+.paper-panel > .pc { position:absolute; width:58px; height:58px; background:url(img/panel_corner.webp) left top/contain no-repeat; pointer-events:none; z-index:1; }
+.pc.tl { top:-6px; left:-6px; } .pc.tr { top:-6px; right:-6px; transform:scaleX(-1); }
+.pc.bl { bottom:-6px; left:-6px; transform:scaleY(-1); } .pc.br { bottom:-6px; right:-6px; transform:scale(-1,-1); }
+.paper-panel > *:not(.pc) { position:relative; z-index:2; }
+.ribbon { display:flex !important; align-items:center; justify-content:center; min-height:64px; padding:0 64px 8px !important; margin:0 auto 6px;
+  background:url(img/ribbon_banner.webp) center/100% 100% no-repeat !important; color:#fff !important; font-weight:900; letter-spacing:3px;
+  text-shadow:-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink),3px 4px 0 var(--ink) !important;
+  border:none !important; box-shadow:none !important; width:fit-content; max-width:100%; }
+.online-title.ribbon { font-size:clamp(22px,3vw,30px); min-width:280px; }
+.rules-badge.ribbon { font-size:24px; min-width:240px; transform:rotate(-2deg); }
+.ui-icon { width:100%; height:100%; object-fit:contain; display:block; }
+.btn-icon { width:30px; height:30px; vertical-align:middle; margin:-6px 8px -4px 0; }
+.online-card-icon { width:84px; height:84px; margin:0 auto 6px; font-size:0; }
+.online-card { transition:transform .15s; }
+.online-card:hover { transform:translate(-2px,-3px) rotate(-1deg); }
+.online-card:hover .online-card-icon img { animation:icon-bob .6s ease-in-out infinite alternate; }
+@keyframes icon-bob { to { transform:translateY(-5px) rotate(-4deg); } }
+.rule-icon { width:64px; height:64px; flex-shrink:0; font-size:0; }
+.s-icon { width:46px; height:46px; margin:0 auto 4px; font-size:0; }
+.rule-num { background:transparent !important; display:flex; align-items:center; justify-content:center; }
+.rule-num span { display:flex; align-items:center; justify-content:center; width:92px; height:92px; color:#fff; font-size:44px; font-weight:900;
+  -webkit-mask:url(img/step_badge.webp) center/contain no-repeat; mask:url(img/step_badge.webp) center/contain no-repeat; background:var(--ink); position:relative; }
+.rule-num { position:relative; }
+.rule-num::before { content:''; position:absolute; width:92px; height:92px; background:url(img/step_badge.webp) center/contain no-repeat; filter:drop-shadow(3px 3px 0 var(--ink)); }
+.rule-num span { -webkit-mask:url(img/step_badge.webp) center/86% no-repeat; mask:url(img/step_badge.webp) center/86% no-repeat;
+  text-shadow:-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink); }
+.rule-block:nth-child(1) .rule-num span { background:var(--red); }
+.rule-block:nth-child(2) .rule-num span { background:var(--ink); }
+.rule-block:nth-child(3) .rule-num span { background:var(--green); }
+.rule-block:nth-child(4) .rule-num span { background:var(--blue); }
+.rule-block:nth-child(5) .rule-num span { background:var(--gold); }
+.rule-block { background:var(--paper) url(img/paper_texture.webp) center/256px repeat !important; }
+.rule-content { background:transparent !important; }
+.wp-avatar { width:30px; height:30px; flex-shrink:0; border-radius:50%; border:2.5px solid var(--ink); position:relative; overflow:hidden; }
+.wp-avatar::after { content:''; position:absolute; inset:3px 3px 0; background:#fff; -webkit-mask:url(img/icon_player.webp) center bottom/contain no-repeat; mask:url(img/icon_player.webp) center bottom/contain no-repeat; }
+.wp-avatar.empty { background:#ccc; border-style:dashed; }
+.wp-avatar.empty::after { background:#999; }
+.wp-host { display:flex; align-items:center; gap:4px; }
+.crown { width:26px; height:26px; }
+.rule-num span, .rule-num::before { width:64px; height:64px; font-size:32px; }
+@media (max-width:900px), (max-height:520px) {
+  .rule-num span, .rule-num::before { width:58px; height:58px; font-size:28px; }
+  .rule-icon { width:44px; height:44px; }
+  .online-card-icon { width:64px; height:64px; }
+  .ribbon { padding:0 44px 6px !important; min-height:52px; }
+  .online-title.ribbon { min-width:0; }
+}
+
+/* ══ v13：手機直放時答錯畫面，字放上方、圖對準男孩 ══ */
+@media (max-aspect-ratio: 4/5) {
+  .fx-wrong.show { background:#160404; }
+  .fx-wrong .fx-art { top:auto; bottom:0; height:66%; object-fit:cover; object-position:86% 40%;
+    -webkit-mask-image:linear-gradient(to bottom, transparent 0%, #000 22%); mask-image:linear-gradient(to bottom, transparent 0%, #000 22%); }
+  .fx-wrong { align-items:flex-start; }
+  .fx-wrong .fx-wrong-text { margin:18vh 0 0 7vw; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="speed-bg">
+  <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#bbb" stroke-width="0.6" opacity="0.45">
+      <line x1="600" y1="400" x2="0" y2="0"/><line x1="600" y1="400" x2="150" y2="0"/>
+      <line x1="600" y1="400" x2="300" y2="0"/><line x1="600" y1="400" x2="450" y2="0"/>
+      <line x1="600" y1="400" x2="600" y2="0"/><line x1="600" y1="400" x2="750" y2="0"/>
+      <line x1="600" y1="400" x2="900" y2="0"/><line x1="600" y1="400" x2="1050" y2="0"/>
+      <line x1="600" y1="400" x2="1200" y2="0"/><line x1="600" y1="400" x2="0" y2="160"/>
+      <line x1="600" y1="400" x2="0" y2="320"/><line x1="600" y1="400" x2="0" y2="480"/>
+      <line x1="600" y1="400" x2="0" y2="640"/><line x1="600" y1="400" x2="0" y2="800"/>
+      <line x1="600" y1="400" x2="1200" y2="160"/><line x1="600" y1="400" x2="1200" y2="320"/>
+      <line x1="600" y1="400" x2="1200" y2="480"/><line x1="600" y1="400" x2="1200" y2="640"/>
+      <line x1="600" y1="400" x2="1200" y2="800"/><line x1="600" y1="400" x2="300" y2="800"/>
+      <line x1="600" y1="400" x2="600" y2="800"/><line x1="600" y1="400" x2="900" y2="800"/>
+    </g>
+    <radialGradient id="vg" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#fafaf5" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#e8e4d8" stop-opacity="0.7"/>
+    </radialGradient>
+    <rect width="1200" height="800" fill="url(#vg)"/>
+  </svg>
+</div>
+<div class="halftone"></div>
+
+<!-- ══ 起始畫面 ══ -->
+<div id="screen-splash">
+  <!-- 星星 -->
+  <div class="splash-stars">
+    <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <defs><radialGradient id="sg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff" stop-opacity="1"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+      <g opacity="0.8">
+        <circle cx="5%"  cy="8%"  r="1.5" fill="white"/><circle cx="15%" cy="3%"  r="1"   fill="white"/>
+        <circle cx="25%" cy="12%" r="2"   fill="white"/><circle cx="40%" cy="5%"  r="1"   fill="white"/>
+        <circle cx="55%" cy="9%"  r="1.5" fill="white"/><circle cx="70%" cy="4%"  r="1"   fill="white"/>
+        <circle cx="82%" cy="14%" r="2"   fill="white"/><circle cx="92%" cy="7%"  r="1.5" fill="white"/>
+        <circle cx="10%" cy="25%" r="1"   fill="white"/><circle cx="88%" cy="30%" r="1"   fill="white"/>
+        <circle cx="3%"  cy="50%" r="1.5" fill="white"/><circle cx="97%" cy="55%" r="1"   fill="white"/>
+        <circle cx="20%" cy="80%" r="1"   fill="white"/><circle cx="75%" cy="85%" r="1.5" fill="white"/>
+        <circle cx="50%" cy="92%" r="1"   fill="white"/><circle cx="35%" cy="70%" r="2"   fill="rgba(255,220,80,0.8)"/>
+        <circle cx="65%" cy="60%" r="1.5" fill="rgba(180,180,255,0.8)"/>
+      </g>
+    </svg>
+  </div>
+  <!-- 時光隧道 -->
+  <div class="tunnel-lines">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="rgba(120,80,220,0.4)" stroke-width="1" fill="none">
+        <ellipse cx="600" cy="400" rx="50"  ry="35"/>
+        <ellipse cx="600" cy="400" rx="120" ry="85"/>
+        <ellipse cx="600" cy="400" rx="210" ry="150"/>
+        <ellipse cx="600" cy="400" rx="330" ry="235"/>
+        <ellipse cx="600" cy="400" rx="480" ry="340"/>
+        <ellipse cx="600" cy="400" rx="660" ry="470"/>
+      </g>
+      <!-- 時光射線 -->
+      <g stroke="rgba(100,160,255,0.15)" stroke-width="1">
+        <line x1="600" y1="400" x2="0" y2="0"/><line x1="600" y1="400" x2="300" y2="0"/>
+        <line x1="600" y1="400" x2="600" y2="0"/><line x1="600" y1="400" x2="900" y2="0"/>
+        <line x1="600" y1="400" x2="1200" y2="0"/><line x1="600" y1="400" x2="0" y2="400"/>
+        <line x1="600" y1="400" x2="1200" y2="400"/><line x1="600" y1="400" x2="0" y2="800"/>
+        <line x1="600" y1="400" x2="600" y2="800"/><line x1="600" y1="400" x2="1200" y2="800"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 左上裝飾：時鐘 -->
+  <div class="splash-deco splash-deco-tl">
+    <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="60" cy="60" r="50" stroke="#ffdd44" stroke-width="3" fill="none"/>
+      <circle cx="60" cy="60" r="44" stroke="#ffdd44" stroke-width="1" fill="none" opacity="0.4"/>
+      <line x1="60" y1="60" x2="60" y2="25" stroke="#ffdd44" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60" y1="60" x2="85" y2="60" stroke="#ffdd44" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="60" cy="60" r="4" fill="#ffdd44"/>
+      <text x="60" y="16" text-anchor="middle" fill="#ffdd44" font-size="10" opacity="0.6">12</text>
+      <text x="104" y="64" text-anchor="middle" fill="#ffdd44" font-size="10" opacity="0.6">3</text>
+      <text x="60" y="110" text-anchor="middle" fill="#ffdd44" font-size="10" opacity="0.6">6</text>
+      <text x="16" y="64" text-anchor="middle" fill="#ffdd44" font-size="10" opacity="0.6">9</text>
+    </svg>
+  </div>
+  <!-- 右下裝飾：齒輪 -->
+  <div class="splash-deco splash-deco-br">
+    <svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="28" stroke="#ffdd44" stroke-width="2.5" fill="none"/>
+      <circle cx="50" cy="50" r="12" stroke="#ffdd44" stroke-width="2" fill="none"/>
+      <line x1="50" y1="14" x2="50" y2="22" stroke="#ffdd44" stroke-width="4" stroke-linecap="round"/>
+      <line x1="50" y1="78" x2="50" y2="86" stroke="#ffdd44" stroke-width="4" stroke-linecap="round"/>
+      <line x1="14" y1="50" x2="22" y2="50" stroke="#ffdd44" stroke-width="4" stroke-linecap="round"/>
+      <line x1="78" y1="50" x2="86" y2="50" stroke="#ffdd44" stroke-width="4" stroke-linecap="round"/>
+      <line x1="24" y1="24" x2="30" y2="30" stroke="#ffdd44" stroke-width="3" stroke-linecap="round"/>
+      <line x1="70" y1="70" x2="76" y2="76" stroke="#ffdd44" stroke-width="3" stroke-linecap="round"/>
+      <line x1="76" y1="24" x2="70" y2="30" stroke="#ffdd44" stroke-width="3" stroke-linecap="round"/>
+      <line x1="30" y1="70" x2="24" y2="76" stroke="#ffdd44" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <div class="splash-content">
+    <div class="splash-eyebrow">✦ 歷史時間線遊戲 ✦</div>
+    <h1 class="splash-logo-wrap"><img class="splash-logo" src="img/logo_main.webp" alt="Once upon a Time灣"></h1>
+    <div class="splash-tagline">每一張卡，都是一段過去</div>
+    <div class="splash-setup paper-panel"><i class="pc tl"></i><i class="pc tr"></i><i class="pc bl"></i><i class="pc br"></i>
+      <div class="splash-label">玩家人數</div>
+      <div class="count-row">
+        <button class="count-btn" onclick="setCount(1)">1</button>
+        <button class="count-btn" onclick="setCount(2)">2</button>
+        <button class="count-btn sel" onclick="setCount(3)">3</button>
+        <button class="count-btn" onclick="setCount(4)">4</button>
+        <button class="count-btn" onclick="setCount(5)">5</button>
+        <button class="count-btn" onclick="setCount(6)">6</button>
+      </div>
+      <div class="player-inputs" id="player-inputs"></div>
+      <button class="start-btn" onclick="startGame()">✦ 穿越時空，出發！ ✦</button>
+      <div style="margin-top:12px;">
+        <button class="online-btn" onclick="showOnlineScreen()"><img class="btn-icon" src="img/icon_online.webp" alt="">連線對戰</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 連線對戰畫面 ══ -->
+<div id="screen-online" class="gone">
+  <div class="splash-stars">
+    <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <g opacity="0.8">
+        <circle cx="5%"  cy="8%"  r="1.5" fill="white"/><circle cx="15%" cy="3%"  r="1"   fill="white"/>
+        <circle cx="25%" cy="12%" r="2"   fill="white"/><circle cx="40%" cy="5%"  r="1"   fill="white"/>
+        <circle cx="55%" cy="9%"  r="1.5" fill="white"/><circle cx="70%" cy="4%"  r="1"   fill="white"/>
+        <circle cx="82%" cy="14%" r="2"   fill="white"/><circle cx="92%" cy="7%"  r="1.5" fill="white"/>
+        <circle cx="10%" cy="25%" r="1"   fill="white"/><circle cx="88%" cy="30%" r="1"   fill="white"/>
+        <circle cx="3%"  cy="50%" r="1.5" fill="white"/><circle cx="97%" cy="55%" r="1"   fill="white"/>
+        <circle cx="20%" cy="80%" r="1"   fill="white"/><circle cx="75%" cy="85%" r="1.5" fill="white"/>
+      </g>
+    </svg>
+  </div>
+  <div class="online-content paper-panel" id="online-panel-lobby"><i class="pc tl"></i><i class="pc tr"></i><i class="pc bl"></i><i class="pc br"></i>
+    <button class="back-btn" onclick="hideOnlineScreen()">← 返回</button>
+    <div class="online-title ribbon">連線對戰</div>
+    <div class="online-subtitle">最多 4 人，各用自己的裝置</div>
+    <div class="online-cards">
+      <div class="online-card" onclick="showCreateRoom()">
+        <div class="online-card-icon"><img class="ui-icon" src="img/icon_create.webp" alt=""></div>
+        <div class="online-card-label">建立新房間</div>
+        <div class="online-card-desc">產生房間碼，等朋友加入</div>
+      </div>
+      <div class="online-card" onclick="showJoinRoom()">
+        <div class="online-card-icon"><img class="ui-icon" src="img/icon_join.webp" alt=""></div>
+        <div class="online-card-label">加入房間</div>
+        <div class="online-card-desc">輸入房間碼，加入遊戲</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 建立房間面板 -->
+  <div class="online-content paper-panel gone" id="online-panel-create"><i class="pc tl"></i><i class="pc tr"></i><i class="pc bl"></i><i class="pc br"></i>
+    <button class="back-btn" onclick="backToLobby()">← 返回</button>
+    <div class="online-title ribbon">建立新房間</div>
+    <div class="online-form">
+      <div class="online-form-label">你的名字</div>
+      <input class="online-input" id="create-name" placeholder="輸入名字" maxlength="8"/>
+      <div class="online-form-label" style="margin-top:14px;">每回合時間</div>
+      <div class="time-row">
+        <button class="time-btn sel" onclick="selectTime(15,this)">15 秒</button>
+        <button class="time-btn" onclick="selectTime(20,this)">20 秒</button>
+      </div>
+      <button class="start-btn" style="margin-top:20px;" onclick="showWaitingRoom()">建立房間</button>
+    </div>
+  </div>
+
+  <!-- 加入房間面板 -->
+  <div class="online-content paper-panel gone" id="online-panel-join"><i class="pc tl"></i><i class="pc tr"></i><i class="pc bl"></i><i class="pc br"></i>
+    <button class="back-btn" onclick="backToLobby()">← 返回</button>
+    <div class="online-title ribbon">加入房間</div>
+    <div class="online-form">
+      <div class="online-form-label">你的名字</div>
+      <input class="online-input" id="join-name" placeholder="輸入名字" maxlength="8"/>
+      <div class="online-form-label" style="margin-top:14px;">房間碼</div>
+      <input class="online-input online-code-input" id="join-code" placeholder="4 位數字" maxlength="4"/>
+      <button class="start-btn" style="margin-top:20px;" onclick="showWaitingRoom(true)">加入房間</button>
+    </div>
+  </div>
+
+  <!-- 等待室 -->
+  <div class="online-content paper-panel gone" id="online-panel-waiting"><i class="pc tl"></i><i class="pc tr"></i><i class="pc bl"></i><i class="pc br"></i>
+    <div class="online-title ribbon">等待玩家加入</div>
+    <div class="room-code-display">
+      <div class="room-code-label">房間碼</div>
+      <div class="room-code-num" id="room-code-num">7823</div>
+      <div class="room-code-hint">分享這個號碼給朋友</div>
+    </div>
+    <div class="waiting-players" id="waiting-players">
+      <div class="waiting-slot filled"><span class="wp-avatar" style="background:#e85050"></span><span class="wp-name">小明（你）</span><span class="wp-host"><img class="crown" src="img/icon_crown.webp" alt="">房主</span></div>
+      <div class="waiting-slot filled"><span class="wp-avatar" style="background:#2d9e60"></span><span class="wp-name">小花</span><span class="wp-host"></span></div>
+      <div class="waiting-slot empty"><span class="wp-avatar empty"></span><span class="wp-name" style="color:#555">等待中…</span><span class="wp-host"></span></div>
+      <div class="waiting-slot empty"><span class="wp-avatar empty"></span><span class="wp-name" style="color:#555">等待中…</span><span class="wp-host"></span></div>
+    </div>
+    <div class="waiting-hint">2～4 人即可開始</div>
+    <button class="start-btn" id="online-start-btn" style="display:none;" onclick="window.fbStartGame&&window.fbStartGame()">✦ 開始遊戲 ✦</button>
+  </div>
+</div>
+
+<!-- ══ 規則頁 ══ -->
+<div id="screen-rules" class="gone">
+  <div class="rules-wrap">
+
+    <div class="rules-header">
+      <div>
+        <div class="rules-title"><img class="rules-logo" src="img/logo_bar.webp" alt="Once upon a Time灣"></div>
+        <div class="rules-tagline">穿越時空前，先看這裡！</div>
+      </div>
+      <div class="rules-badge ribbon">遊戲規則</div>
+    </div>
+
+    <div class="rules-body">
+
+      <div class="rule-block">
+        <div class="rule-num"><span>1</span></div>
+        <div class="rule-content">
+          <div class="rule-icon"><img class="ui-icon" src="img/icon_draw.webp" alt=""></div>
+          <div class="rule-text">
+            <div class="rule-title">輪到你，選牌堆抽牌！<span class="sfx">ドロー！</span></div>
+            <div class="rule-desc">
+              <span class="tag tag-red">課本牌</span> 台灣歷史事件，放對欄位 <strong>+1分</strong><br>
+              <span class="tag tag-gold">機會牌</span> 沒上過課的有趣歷史，放對欄位 <strong>+5分</strong><br>
+              機會牌需等三個欄位<strong>各有3張</strong>才會解鎖！
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule-block">
+        <div class="rule-num"><span>2</span></div>
+        <div class="rule-content">
+          <div class="rule-icon"><img class="ui-icon" src="img/icon_era.webp" alt=""></div>
+          <div class="rule-text">
+            <div class="rule-title">點欄位，猜是哪個時代！<span class="sfx">どこだ！？</span></div>
+            <div class="rule-desc">
+              <span class="ok">✔ 猜對</span> → 加欄位分，進入時序挑戰<br>
+              <span class="bad">✘ 猜錯</span> → 0分，牌丟回牌堆，<strong>換下一位</strong>重新抽牌<br>
+              同一張牌只有 <strong>2次機會</strong>，第2次猜錯直接公布答案
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule-block">
+        <div class="rule-num"><span>3</span></div>
+        <div class="rule-content">
+          <div class="rule-icon"><img class="ui-icon" src="img/icon_timeline.webp" alt=""></div>
+          <div class="rule-text">
+            <div class="rule-title">插對時間位置，加更多分！<span class="sfx">正確！！</span></div>
+            <div class="rule-desc">
+              欄位確認後，欄位放大，選正確的插入位置！<br>
+              <span class="ok">✔ 插對</span> → 欄位裡<strong>已有N張</strong>，就加N分（第一張得0分）<br>
+              <span class="bad">✘ 插錯</span> → 0分，牌丟回牌堆，<strong>換下一位</strong>重新抽牌
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule-block">
+        <div class="rule-num"><span>4</span></div>
+        <div class="rule-content">
+          <div class="rule-icon"><img class="ui-icon" src="img/icon_oops.webp" alt=""></div>
+          <div class="rule-text">
+            <div class="rule-title">猜錯怎麼辦？<span class="sfx">ドンマイ！</span></div>
+            <div class="rule-desc">
+              <strong>多人模式</strong>：猜錯的牌丟回牌堆，換下一位重新抽牌<br>
+              牌再次出現時顯示 <strong>「再來一次！」</strong>——第2次猜錯直接公布答案<br>
+              <strong>單人模式</strong>：猜錯直接公布答案，繼續抽下一張
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule-block">
+        <div class="rule-num"><span>5</span></div>
+        <div class="rule-content">
+          <div class="rule-icon"><img class="ui-icon" src="img/icon_trophy.webp" alt=""></div>
+          <div class="rule-text">
+            <div class="rule-title">牌堆用完，看結果！<span class="sfx">勝者！</span></div>
+            <div class="rule-desc">
+              課本牌與機會牌全部用完後遊戲結束<br>
+              <strong>多人</strong>：積分最高者獲勝！同分時共同勝出<br>
+              <strong>單人</strong>：依得分率獲得稱號——挑戰看看能不能成為時光機發明家！
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="score-bar">
+      <div class="score-item">
+        <div class="s-icon"><img class="ui-icon" src="img/icon_era.webp" alt=""></div>
+        <div class="s-label">課本牌欄位</div>
+        <div class="s-val"><em>+1</em> 分</div>
+      </div>
+      <div class="score-item">
+        <div class="s-icon"><img class="ui-icon" src="img/icon_star.webp" alt=""></div>
+        <div class="s-label">機會牌欄位</div>
+        <div class="s-val"><em>+5</em> 分</div>
+      </div>
+      <div class="score-item">
+        <div class="s-icon"><img class="ui-icon" src="img/icon_timeline.webp" alt=""></div>
+        <div class="s-label">時序正確</div>
+        <div class="s-val">+<em>N</em> 分</div>
+      </div>
+      <div class="score-item">
+        <div class="s-icon"><img class="ui-icon" src="img/icon_cross.webp" alt=""></div>
+        <div class="s-label">任何猜錯</div>
+        <div class="s-val"><em>0</em> 分</div>
+      </div>
+    </div>
+
+    <div class="rules-footer">
+      <div class="rules-note">N = 放入時，該欄位已有幾張牌　第一張放入時序得 0 分</div>
+      <button class="begin-btn" onclick="beginGame()">穿越時空，出發！▶▶</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ 主遊戲 ══ -->
+<div class="wrap" id="game-wrap">
+  <header class="topbar">
+    <div class="brand"><img class="brand-logo" src="img/logo_bar.webp" alt="Once upon a Time灣"></div>
+    <div class="turn-banner">
+      <div class="turn-who" id="turn-who">—</div>
+      <div class="turn-phase" id="turn-phase">抽一張牌</div>
+    </div>
+    <div id="turn-timer"><span id="timer-num">15</span></div>
+    <div class="scoreboard" id="scoreboard"></div>
+    <button class="sound-btn" id="sound-btn" onclick="toggleSound()" aria-label="音效開關">音效 開</button>
+    <button class="board-view-btn" id="board-view-btn" style="display:none" onclick="openBoardView()">牌桌總覽</button>
+    <div class="title-sfx" id="title-sfx" hidden>歷史！</div>
+  </header>
+  <div class="game-main">
+    <aside class="rail">
+      <div class="cur-card-area">
+        <div id="cur-card-wrap"><div class="cur-placeholder">等待抽牌</div></div>
+        <div class="status-msg" id="status-msg">點下方牌堆抽牌</div>
+      </div>
+      <div class="decks">
+        <div class="deck-wrap">
+          <button class="deck-btn deck-draw" id="draw-btn" onclick="doDraw()" aria-label="抽課本牌"><span class="deck-label">抽課本牌</span></button>
+          <div class="deck-count" id="draw-count">— 張</div>
+        </div>
+        <div class="deck-wrap">
+          <button class="deck-btn deck-bonus locked" id="bonus-btn" onclick="doBonus()" aria-label="抽機會牌"><span class="deck-label">抽機會牌</span></button>
+          <div class="deck-count" id="bonus-count" style="color:#999">— 張</div>
+          <div class="lock-hint" id="lock-hint">各欄≥3張後解鎖</div>
+        </div>
+      </div>
+      <div class="legend">
+        <div class="lg-row"><span class="lg-dot taiwan"></span>臺灣史<span class="lg-dot world"></span>世界史<span class="lg-dot bonus"></span>機會牌</div>
+        <div class="lg-rule"><b>時代對</b>　課本牌 +1・機會牌 +5</div>
+        <div class="lg-rule"><b>位置對</b>　這欄已有幾張就 +幾分</div>
+      </div>
+    </aside>
+    <section class="cols-area" id="cols-area">
+      <div class="col" id="col0" onclick="colClick(0)">
+        <div class="col-header" style="--era:url(img/era_1.webp)"><div class="col-tag"><div class="col-era">日治時期</div><div class="col-years">1895–1945</div></div><div class="col-count" id="cnt0">0</div></div>
+        <div class="col-cards" id="cards0"><div class="col-empty">尚無事件</div></div>
+      </div>
+      <div class="col" id="col1" onclick="colClick(1)">
+        <div class="col-header" style="--era:url(img/era_2.webp)"><div class="col-tag"><div class="col-era">中華民國解嚴前</div><div class="col-years">1945–1987</div></div><div class="col-count" id="cnt1">0</div></div>
+        <div class="col-cards" id="cards1"><div class="col-empty">尚無事件</div></div>
+      </div>
+      <div class="col" id="col2" onclick="colClick(2)">
+        <div class="col-header" style="--era:url(img/era_3.webp)"><div class="col-tag"><div class="col-era">中華民國解嚴後</div><div class="col-years">1987–</div></div><div class="col-count" id="cnt2">0</div></div>
+        <div class="col-cards" id="cards2"><div class="col-empty">尚無事件</div></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 連線：輪到誰的外框、輪到你了 -->
+<div id="turn-frame"></div>
+<div class="yourturn" id="yourturn"><div>輪到你了！<small></small></div></div>
+
+<!-- 答錯特效 -->
+<div class="fx-overlay fx-wrong" id="fx-wrong">
+  <div class="fx-wrong-bg"></div>
+  <div class="fx-wrong-lines">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#e8161c" stroke-width="2.5" opacity="0.2">
+        <line x1="600" y1="400" x2="0" y2="0"/><line x1="600" y1="400" x2="150" y2="0"/>
+        <line x1="600" y1="400" x2="300" y2="0"/><line x1="600" y1="400" x2="450" y2="0"/>
+        <line x1="600" y1="400" x2="600" y2="0"/><line x1="600" y1="400" x2="750" y2="0"/>
+        <line x1="600" y1="400" x2="900" y2="0"/><line x1="600" y1="400" x2="1050" y2="0"/>
+        <line x1="600" y1="400" x2="1200" y2="0"/><line x1="600" y1="400" x2="0" y2="200"/>
+        <line x1="600" y1="400" x2="0" y2="400"/><line x1="600" y1="400" x2="0" y2="600"/>
+        <line x1="600" y1="400" x2="0" y2="800"/><line x1="600" y1="400" x2="1200" y2="200"/>
+        <line x1="600" y1="400" x2="1200" y2="400"/><line x1="600" y1="400" x2="1200" y2="600"/>
+        <line x1="600" y1="400" x2="1200" y2="800"/><line x1="600" y1="400" x2="300" y2="800"/>
+        <line x1="600" y1="400" x2="600" y2="800"/><line x1="600" y1="400" x2="900" y2="800"/>
+      </g>
+      <line x1="-100" y1="320" x2="1400" y2="360" stroke="#e8161c" stroke-width="6" opacity="0.5"/>
+      <line x1="-100" y1="400" x2="1400" y2="400" stroke="#111"    stroke-width="10" opacity="0.6"/>
+      <line x1="-100" y1="460" x2="1400" y2="440" stroke="#e8161c" stroke-width="6" opacity="0.5"/>
+    </svg>
+  </div>
+  <img class="fx-art" src="img/fx_wrong.webp" alt="">
+  <div class="fx-wrong-text">
+    <span class="fx-wrong-main">答錯！！</span>
+    <span class="fx-wrong-sub" id="fx-wrong-sub">下面一位！</span>
+  </div>
+</div>
+
+<!-- 欄位答對 -->
+<div class="fx-overlay fx-col-ok" id="fx-col-ok">
+  <div class="fx-col-ok-burst"><img src="img/fx_correct.webp" alt=""><span class="fx-col-ok-main">正確！</span></div>
+</div>
+
+<!-- 時序答對 -->
+<div class="fx-overlay fx-seq-ok" id="fx-seq-ok">
+  <img class="fx-art" src="img/fx_perfect.webp" alt="">
+  <div class="confetti-wrap" id="confetti-wrap"></div>
+  <div class="fx-seq-ok-text">
+    <span class="fx-seq-ok-main">正確！！</span>
+    <span class="fx-seq-ok-pts" id="fx-seq-pts">+3分</span>
+  </div>
+</div>
+
+<!-- 解鎖彈窗 -->
+<div class="modal-bg" id="modal-unlock">
+  <div class="modal-box">
+    <div class="modal-sfx">UNLOCK！！</div>
+    <div class="modal-title">🔓 機會牌解鎖！</div>
+    <div class="modal-body">三個時期各累積 <strong>3張</strong>後，機會牌可以抽了！<br><br>⭐ 放對欄位：<strong>+5分</strong><br>⭐ 放對時序：額外加分<br><br>⚠️ 課本沒教過，靠推理與直覺！</div>
+    <button class="modal-btn" onclick="closeModal('modal-unlock')">了解！衝！</button>
+  </div>
+</div>
+
+<!-- 牌桌總覽（連線對戰用）-->
+<div class="modal-bg" id="modal-board">
+  <div class="modal-box modal-board-box">
+    <div class="modal-title">📋 牌桌總覽</div>
+    <div id="board-body"></div>
+    <button class="modal-btn" onclick="closeModal('modal-board')">關閉</button>
+  </div>
+</div>
+
+<!-- 答案彈窗 -->
+<div class="modal-bg" id="modal-reveal">
+  <div class="modal-box">
+    <div class="modal-sfx" id="rev-sfx">公布！</div>
+    <div class="modal-title">正確答案</div>
+    <div class="modal-body" id="rev-body"></div>
+    <button class="modal-btn" onclick="closeReveal()">繼續 ▶</button>
+  </div>
+</div>
+
+<!-- ══ 結算畫面 ══ -->
+<div id="screen-end">
+  <div class="end-stars">
+    <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <g opacity="0.6">
+        <circle cx="5%"  cy="5%"  r="2" fill="white"/><circle cx="20%" cy="10%" r="1.5" fill="white"/>
+        <circle cx="40%" cy="3%"  r="1" fill="white"/> <circle cx="65%" cy="8%"  r="2"   fill="white"/>
+        <circle cx="85%" cy="4%"  r="1.5" fill="white"/><circle cx="95%" cy="15%" r="1"  fill="white"/>
+        <circle cx="8%"  cy="90%" r="1.5" fill="white"/><circle cx="30%" cy="95%" r="1"  fill="white"/>
+        <circle cx="60%" cy="92%" r="2"   fill="white"/><circle cx="88%" cy="88%" r="1.5" fill="white"/>
+        <circle cx="15%" cy="50%" r="1"   fill="rgba(255,220,80,0.8)"/>
+        <circle cx="90%" cy="45%" r="1.5" fill="rgba(180,180,255,0.8)"/>
+      </g>
+    </svg>
+  </div>
+  <div class="end-box">
+    <div class="end-lbl" id="end-lbl">🏆 獲勝者</div>
+    <div class="end-winner" id="end-winner">—</div>
+    <div class="podium-wrap" id="podium-wrap"></div>
+    <div class="end-others" id="end-others"></div>
+    <button class="restart-btn" onclick="location.reload()">再來一次！</button>
+  </div>
+</div>
+
+<script>
+// ══ Web Audio ══
+var AC=null;
+function getAC(){ if(!AC) try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){} return AC; }
+// 音檔對應：遊戲時機 → sfx/ 資料夾裡的檔名
+var SFX_FILES={draw:'swish',colOk:'ding',seqOk:'good',stamp:'down',wrong:'bad',unlock:'sparkle',win:'title',tick:'type',timeup:'alarm',turn:'pop'};
+var sfxBuf={}, sfxLoading=false, sfxMuted=false;
+try{ sfxMuted=localStorage.getItem('timewan-mute')==='1'; }catch(e){}
+function loadSfx(){
+  if(sfxLoading) return; var ac=getAC(); if(!ac) return; sfxLoading=true;
+  Object.keys(SFX_FILES).forEach(function(k){
+    fetch('sfx/'+SFX_FILES[k]+'.mp3').then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(function(a){ return new Promise(function(res,rej){ ac.decodeAudioData(a,res,rej); }); })
+      .then(function(b){ sfxBuf[k]=b; }).catch(function(){});
+  });
+}
+function playSfx(k,vol){
+  if(sfxMuted) return true;
+  var ac=getAC(), b=sfxBuf[k]; if(!ac||!b) return false;
+  try{ if(ac.state==='suspended') ac.resume();
+    var s=ac.createBufferSource(), g=ac.createGain(); g.gain.value=vol||0.9;
+    s.buffer=b; s.connect(g); g.connect(ac.destination); s.start(); return true;
+  }catch(e){ return false; }
+}
+function toggleSound(){
+  sfxMuted=!sfxMuted;
+  try{ localStorage.setItem('timewan-mute',sfxMuted?'1':'0'); }catch(e){}
+  renderSoundBtn();
+}
+function renderSoundBtn(){ var b=document.getElementById('sound-btn'); if(b){ b.textContent=sfxMuted?'音效 關':'音效 開'; b.classList.toggle('off',sfxMuted); } }
+document.addEventListener('pointerdown',function(){ var ac=getAC(); if(ac&&ac.state==='suspended') ac.resume(); loadSfx(); });
+function sfxTick(){ if(playSfx('tick',0.7)) return; playTone(1400,'square',0.04,0.12,0); }
+function sfxCountdown(left){
+  if(sfxMuted) return;
+  if(left>3){ playTone(660,'square',0.07,0.16,0); return; }            // 5、4：低沉一聲
+  var f=880+(3-left)*220;                                              // 3、2、1：音越來越高
+  playTone(f,'square',0.06,0.2,0); playTone(f,'square',0.06,0.2,0.22); // 每秒兩聲＝加速
+}
+function sfxTimeup(){ if(playSfx('timeup')) return; playTone(880,'square',0.25,0.25,0); playTone(660,'square',0.35,0.25,0.25); }
+function sfxYourTurn(){ if(playSfx('turn')) return; playTone(660,'sine',0.12,0.3,0); playTone(990,'sine',0.18,0.3,0.12); }
+function playTone(freq,type,dur,vol,delay){
+  if(sfxMuted) return;
+  var ac=getAC(); if(!ac) return;
+  try{
+    var o=ac.createOscillator(),g=ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.type=type||'sine'; o.frequency.value=freq||440;
+    g.gain.setValueAtTime(vol||0.3,ac.currentTime+(delay||0));
+    g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+(delay||0)+(dur||0.3));
+    o.start(ac.currentTime+(delay||0)); o.stop(ac.currentTime+(delay||0)+(dur||0.3)+0.05);
+  }catch(e){}
+}
+function sfxWrong(){ if(playSfx('wrong')) return; playTone(180,'sawtooth',0.6,0.4,0); playTone(120,'sawtooth',0.8,0.3,0.1); playTone(80,'square',1.0,0.25,0.25); }
+function sfxColOk(){ if(playSfx('colOk')) return; playTone(520,'sine',0.18,0.3,0); playTone(660,'sine',0.22,0.3,0.12); playTone(880,'sine',0.18,0.2,0.26); }
+function sfxSeqOk(){ if(playSfx('seqOk')) return; [523,659,784,1047,1319].forEach(function(f,i){playTone(f,'sine',0.18,0.35,i*0.08);}); playTone(1568,'sine',0.3,0.4,0.5); playTone(2093,'sine',0.25,0.3,0.65); }
+function sfxStamp(){ if(playSfx('stamp')) return; playTone(300,'square',0.12,0.3,0); playTone(200,'square',0.15,0.25,0.06); }
+function sfxDraw(){ if(playSfx('draw')) return;
+  var ac=getAC(); if(!ac) return;
+  try{
+    // 白噪音短促刷卡聲
+    var bufSize=ac.sampleRate*0.18;
+    var buf=ac.createBuffer(1,bufSize,ac.sampleRate);
+    var data=buf.getChannelData(0);
+    for(var i=0;i<bufSize;i++) data[i]=(Math.random()*2-1);
+    var src=ac.createBufferSource();
+    src.buffer=buf;
+    // 帶通濾波，讓聲音有「紙感」
+    var bp=ac.createBiquadFilter();
+    bp.type='bandpass'; bp.frequency.value=3800; bp.Q.value=0.8;
+    var g=ac.createGain();
+    g.gain.setValueAtTime(0.55,ac.currentTime);
+    g.gain.linearRampToValueAtTime(0.3,ac.currentTime+0.04);
+    g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.18);
+    src.connect(bp); bp.connect(g); g.connect(ac.destination);
+    src.start(); src.stop(ac.currentTime+0.19);
+  }catch(e){}
+}
+function sfxUnlock(){ if(playSfx('unlock')) return; [440,550,660,880,1100].forEach(function(f,i){playTone(f,'sine',0.2,0.3,i*0.1);}); }
+function sfxWin(){ if(playSfx('win')) return;
+  [523,659,784,1047,1319,1568,2093].forEach(function(f,i){playTone(f,'sine',0.3,0.4,i*0.1);});
+  setTimeout(function(){ [784,1047,1319,1047,784,1047,1319,1568].forEach(function(f,i){playTone(f,'sine',0.25,0.35,i*0.12);}); },900);
+}
+
+// ══ 牌庫 ══
+var BOOK=[
+  {id:1, type:'taiwan',cat:'book',col:0,event:'臺灣民主國',        year:1895,hint:'乙未戰爭後短暫建立的政權'},
+  {id:2, type:'taiwan',cat:'book',col:0,event:'設自來水系統',      year:1896,hint:'現代化基礎建設的開端'},
+  {id:3, type:'taiwan',cat:'book',col:0,event:'橋仔頭糖廠',        year:1901,hint:'第一座現代化製糖廠'},
+  {id:4, type:'taiwan',cat:'book',col:0,event:'第一次人口普查',    year:1905,hint:'現代化行政管理的開始'},
+  {id:5, type:'taiwan',cat:'book',col:0,event:'縱貫鐵路完工',      year:1908,hint:'基隆到高雄全線通車'},
+  {id:6, type:'taiwan',cat:'book',col:0,event:'苗栗事件',          year:1913,hint:'羅福星領導的武裝起義'},
+  {id:7, type:'taiwan',cat:'book',col:0,event:'西來庵事件',        year:1915,hint:'余清芳領導的武裝起義'},
+  {id:8, type:'taiwan',cat:'book',col:0,event:'臺灣文化協會',      year:1921,hint:'蔣渭水推動的文化啟蒙運動'},
+  {id:9, type:'taiwan',cat:'book',col:0,event:'臺灣議會請願運動',  year:1921,hint:'爭取自治的民主運動'},
+  {id:10,type:'taiwan',cat:'book',col:0,event:'蓬萊米栽培成功',    year:1926,hint:'磯永吉研發的農業突破'},
+  {id:11,type:'taiwan',cat:'book',col:0,event:'臺北帝國大學',      year:1928,hint:'今臺灣大學的前身'},
+  {id:12,type:'taiwan',cat:'book',col:0,event:'霧社事件',          year:1930,hint:'賽德克族的武裝起義'},
+  {id:13,type:'taiwan',cat:'book',col:0,event:'望春風歌曲發表',    year:1933,hint:'鄧雨賢創作的經典名曲'},
+  {id:14,type:'taiwan',cat:'book',col:0,event:'日月潭發電所',      year:1934,hint:'東亞規模最大的水力發電工程'},
+  {id:15,type:'taiwan',cat:'book',col:0,event:'皇民化運動',        year:1937,hint:'強制推行的文化同化政策'},
+  {id:16,type:'taiwan',cat:'book',col:1,event:'國民政府來臺灣',    year:1945,hint:'二戰結束後的政權移交'},
+  {id:17,type:'taiwan',cat:'book',col:1,event:'二二八事件',        year:1947,hint:'造成深遠影響的歷史傷痛'},
+  {id:18,type:'taiwan',cat:'book',col:1,event:'中華民國遷台',      year:1949,hint:'國共內戰後的政府撤退'},
+  {id:19,type:'taiwan',cat:'book',col:1,event:'發行新台幣',        year:1949,hint:'四萬換一元的幣制改革'},
+  {id:20,type:'taiwan',cat:'book',col:1,event:'土地改革',          year:1953,hint:'耕者有其田的農業政策'},
+  {id:21,type:'taiwan',cat:'book',col:1,event:'高雄加工出口區',    year:1966,hint:'帶動出口導向工業化的政策'},
+  {id:22,type:'taiwan',cat:'book',col:1,event:'推動十大建設',      year:1974,hint:'蔣經國推動的重大工程計畫'},
+  {id:23,type:'taiwan',cat:'book',col:1,event:'美麗島事件',        year:1979,hint:'民主運動的重要歷史轉折'},
+  {id:24,type:'taiwan',cat:'book',col:1,event:'新竹科學工業園區',  year:1980,hint:'科技產業發展的重要基地'},
+  {id:25,type:'taiwan',cat:'book',col:1,event:'民主進步黨成立',    year:1986,hint:'黨外運動走向正式組黨'},
+  {id:26,type:'taiwan',cat:'book',col:2,event:'解除戒嚴',          year:1987,hint:'長達38年的管制正式結束'},
+  {id:27,type:'taiwan',cat:'book',col:2,event:'解除報禁',          year:1988,hint:'言論自由開放的里程碑'},
+  {id:28,type:'taiwan',cat:'book',col:2,event:'解除黨禁',          year:1989,hint:'多黨政治時代正式開始'},
+  {id:29,type:'taiwan',cat:'book',col:2,event:'野百合學運',        year:1990,hint:'學生走上廣場爭取民主改革'},
+  {id:30,type:'taiwan',cat:'book',col:2,event:'人民直選總統',      year:1996,hint:'史上第一次總統直接選舉'},
+  {id:31,type:'taiwan',cat:'book',col:2,event:'第一次政黨輪替',    year:2000,hint:'陳水扁當選總統'},
+];
+var BONUS=[
+  {id:101,type:'world',   cat:'bonus',col:0,event:'貝多芬完成命運交響曲',year:1808,hint:'第五號交響曲，最著名的四個音符'},
+  {id:102,type:'world',   cat:'bonus',col:0,event:'第一次世界大戰爆發',  year:1914,hint:'塞拉耶佛事件引爆的全球衝突'},
+  {id:103,type:'world',   cat:'bonus',col:1,event:'第一座迪士尼樂園開幕',year:1955,hint:'加州安納罕，米奇的夢幻王國'},
+  {id:104,type:'world',   cat:'bonus',col:1,event:'合歡山滑雪場創立',    year:1966,hint:'台灣高山上的冬季樂園'},
+  {id:105,type:'world',   cat:'bonus',col:1,event:'任天堂紅白機發售',    year:1983,hint:'超級瑪利歐的誕生平台'},
+  {id:106,type:'world',   cat:'bonus',col:1,event:'台積電成立',          year:1987,hint:'護國神山的起點'},
+  {id:107,type:'world',   cat:'bonus',col:2,event:'網際網路公開使用',    year:1991,hint:'全球資訊網改變了世界'},
+  {id:108,type:'world',   cat:'bonus',col:2,event:'哈利波特出版',        year:1997,hint:'霍格華茲魔法學校的故事誕生'},
+  {id:109,type:'world',   cat:'bonus',col:2,event:'蘋果iPhone發表',      year:2007,hint:'賈伯斯改變了手機的樣貌'},
+  {id:110,type:'world',   cat:'bonus',col:2,event:'ChatGPT發布',        year:2022,hint:'AI對話時代的開始'},
+];
+
+var CARD_BY_ID={}; BOOK.concat(BONUS).forEach(function(cd){ CARD_BY_ID[cd.id]=cd; });
+
+var COLORS=['#e85050','#2d9e60','#3366cc','#e8a000','#9933cc','#cc3388'];
+var COL_NAMES=['日治時期','中華民國解嚴前','中華民國解嚴後'];
+var CONFETTI_COLORS=['#e8161c','#ffcc00','#22aa44','#0055cc','#ff6600','#cc00cc','#00ccaa'];
+
+// ══ 狀態 ══
+var players=[],selectedCount=3,soloMode=false,onlineMode=false;
+var bookDeck=[],bonusDeck=[];
+var placed=[[],[],[]];
+var bonusUnlocked=false,currentPlayer=0;
+var cur=null,curPhase='idle',curColConfirmed=-1;
+var curIsRetry=false,curColScoredBefore=false;
+var cardHistory={},revealCB=null;
+
+// ══ 設定 ══
+function setCount(n){
+  selectedCount=n;
+  document.querySelectorAll('.count-btn').forEach(function(b){b.classList.toggle('sel',parseInt(b.textContent)===n);});
+  // 單人模式：更改按鈕文字
+  var startBtn=document.querySelector('.start-btn');
+  if(startBtn) startBtn.textContent=(n===1?'✦ 單人挑戰，出發！ ✦':'✦ 穿越時空，出發！ ✦');
+  renderInputs();
+}
+function renderInputs(){
+  var defs=['玩家一','玩家二','玩家三','玩家四','玩家五','玩家六'];
+  var html='';
+  if(selectedCount===1){
+    html='<div class="player-row"><div class="p-dot c0"></div><input class="p-input" id="pn0" placeholder="輸入你的名字"></div>';
+  } else {
+    for(var i=0;i<selectedCount;i++){
+      html+='<div class="player-row"><div class="p-dot c'+i+'"></div><input class="p-input" id="pn'+i+'" placeholder="'+defs[i]+'"></div>';
+    }
+  }
+  document.getElementById('player-inputs').innerHTML=html;
+}
+function startGame(){
+  if(window.onlineMode){
+    // 線上模式：players 與共用牌堆已由 Firebase 設好
+    currentPlayer=0; curPhase='idle'; cur=null;
+    document.getElementById('screen-splash').classList.add('gone');
+    beginGame(); return;
+  }
+  var names=[];
+  for(var i=0;i<selectedCount;i++){
+    var el=document.getElementById('pn'+i);
+    names.push(el&&el.value.trim()||'玩家'+(i+1));
+  }
+  soloMode=(selectedCount===1);
+  players=names.map(function(n,i){return{name:n,color:COLORS[i],score:0};});
+  bookDeck=shuffle(BOOK.slice()); bonusDeck=shuffle(BONUS.slice());
+  placed=[[],[],[]]; bonusUnlocked=false; cardHistory={};
+  currentPlayer=0; curPhase='idle'; cur=null;
+  document.getElementById('screen-splash').classList.add('gone');
+  document.getElementById('screen-rules').classList.remove('gone');
+}
+function beginGame(){
+  renderSoundBtn();
+  document.getElementById('screen-rules').classList.add('gone');
+  renderAll();
+  updateDeckCounts();
+}
+
+// ══ 渲染 ══
+function renderAll(){ renderScoreboard(); renderTurnBanner(); renderCols(); if(window.onlineMode) applyLiveView(); }
+
+function esc(s){ return String(s).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];}); }
+function renderScoreboard(){
+  var html='';
+  players.forEach(function(p,i){
+    html+='<div class="score-card'+(i===currentPlayer?' active':'')+(p.offline?' offline':'')+'">'
+      +'<span class="score-dot" style="background:'+p.color+'"></span>'
+      +'<span class="score-name">'+esc(p.name)+(p.offline?'<small class="off-tag">離線</small>':'')+'</span>'
+      +'<span class="score-pts" id="pts'+i+'">'+p.score+'</span></div>';
+  });
+  document.getElementById('scoreboard').innerHTML=html;
+}
+
+function renderTurnBanner(){
+  document.getElementById('turn-who').textContent=players[currentPlayer].name;
+  var phases={idle:'抽一張牌','pick-col':'① 選時代','pick-seq':'② 選位置'};
+  document.getElementById('turn-phase').textContent=phases[curPhase]||'';
+  document.getElementById('draw-btn').classList.toggle('disabled',curPhase!=='idle');
+}
+
+function renderCols(){
+  var area=document.getElementById('cols-area');
+  area.className='cols-area';
+  if(curPhase==='pick-seq') area.classList.add('exp'+curColConfirmed);
+  for(var c=0;c<3;c++){
+    var col=document.getElementById('col'+c);
+    var cards=document.getElementById('cards'+c);
+    document.getElementById('cnt'+c).textContent=placed[c].length;
+    col.classList.remove('selectable','expanded','shrunk');
+    if(curPhase==='pick-col') col.classList.add('selectable');
+    else if(curPhase==='pick-seq'){
+      if(c===curColConfirmed) col.classList.add('expanded');
+      else col.classList.add('shrunk');
+    }
+    var sorted=placed[c].slice().sort(function(a,b){return a.year-b.year;});
+    var html='';
+    if(curPhase==='pick-seq'&&c===curColConfirmed){
+      html+=insBtnHTML(c,0,sorted);
+      sorted.forEach(function(card,i){html+=evCardHTML(card)+insBtnHTML(c,i+1,sorted);});
+    } else {
+      if(sorted.length===0) html='<div class="col-empty">尚無事件</div>';
+      else sorted.forEach(function(card){html+=evCardHTML(card);});
+    }
+    cards.innerHTML=html;
+  }
+  var fe=document.querySelector('.ev-card.fresh');            // 牌多需要捲動時，捲到剛放上的那張
+  if(fe && fe.scrollIntoView) fe.scrollIntoView({block:'nearest'});
+}
+
+// 牌的種類：機會牌一律金色，其餘依臺灣史／世界史
+function cardKind(card){ return card.cat==='bonus'?'bonus':(card.type==='world'?'world':'taiwan'); }
+var lastPlacedId=null, lastPlacedTimer=null, lastPlacedColor='#e3121b', lastPlacedAt=0;
+// 標記剛放上的牌：放牌者顏色反白快閃，之後淡色底保持幾秒（delay 用負值，重畫時動畫不會從頭再來）
+function markFresh(id,color,startDelay){
+  lastPlacedId=id; lastPlacedColor=color||'#e3121b'; lastPlacedAt=Date.now()+(startDelay||0);
+  clearTimeout(lastPlacedTimer);
+  lastPlacedTimer=setTimeout(function(){ lastPlacedId=null; renderCols(); },(startDelay||0)+6500);
+}
+function evCardHTML(card){
+  var k=cardKind(card), isFresh=(card.id===lastPlacedId);
+  var tag=k==='bonus'?'<span class="ev-tag">機會</span>':(k==='world'?'<span class="ev-tag">世界</span>':'');
+  var attr=isFresh?' style="--pc:'+lastPlacedColor+';--fd:'+(lastPlacedAt-Date.now())+'ms"':'';
+  return '<div class="ev-card '+k+(isFresh?' fresh':'')+'"'+attr+'><span class="ev-year">'+(card.stampRevealed?card.year:'？')+'</span>'
+    +'<span class="ev-name">'+card.event+tag+'</span></div>';
+}
+// 插入縫：直接標出前後兩張牌的年份，學生一看就知道在比哪兩年
+function insBtnHTML(c,pos,sorted){
+  var a=sorted&&sorted[pos-1], b=sorted&&sorted[pos], lbl;
+  if(!a&&!b) lbl='放在這裡（這欄第一張）';
+  else if(!a) lbl='放在 '+b.year+' 之前';
+  else if(!b) lbl='放在 '+a.year+' 之後';
+  else lbl='放在 '+a.year+' ～ '+b.year+' 之間';
+  return '<button class="ins-btn" data-pos="'+pos+'" onclick="seqClick('+c+','+pos+',event)">'+lbl+'</button>';
+}
+
+function updateDeckCounts(){
+  document.getElementById('draw-count').textContent=bookDeck.length+' 張';
+  document.getElementById('bonus-count').textContent=bonusDeck.length+' 張';
+}
+
+// ══ 抽牌 ══
+function doDraw(){
+  if(curPhase!=='idle') return;
+  if(window.onlineMode){ onlineDraw('book'); return; }
+  if(bookDeck.length===0){checkEnd();return;}
+  sfxDraw();
+  startCard(bookDeck.pop());
+  updateDeckCounts();
+}
+function doBonus(){
+  if(!bonusUnlocked||curPhase!=='idle') return;
+  if(window.onlineMode){ onlineDraw('bonus'); return; }
+  if(bonusDeck.length===0) return;
+  sfxDraw();
+  startCard(bonusDeck.pop());
+  updateDeckCounts();
+}
+// 線上抽牌：從 Firebase 共用牌堆拿，確保不會跟別人抽到同一張
+function onlineDraw(kind){
+  if(window._ended || window._turnBusy) return;
+  if(window._onlineCurrentPlayer!==window._uid) return;          // 還沒輪到我
+  var deck=(kind==='bonus')?bonusDeck:bookDeck;
+  if(deck.length===0){ if(kind==='book') checkEnd(); return; }
+  window._turnBusy=true;
+  document.querySelectorAll('.deck-btn.lv-pulse').forEach(function(b){ b.classList.remove('lv-pulse'); });
+  window.fbDraw(kind).then(function(id){
+    if(id==null){ window._turnBusy=false; return; }
+    sfxDraw();
+    startCard(CARD_BY_ID[id]);
+  }).catch(function(){ window._turnBusy=false; });
+}
+function startCard(card){
+  window._curResolved=false;
+  cur=card;
+  curColConfirmed=-1;
+  curIsRetry=(cardHistory[card.id]!==undefined);
+  curColScoredBefore=curIsRetry&&cardHistory[card.id]&&cardHistory[card.id].colScored;
+  curPhase='pick-col';
+  sendLive('pick-col',null,null);
+  showCurCard(card,curIsRetry);
+  document.getElementById('status-msg').textContent=curIsRetry?'⚡ 再來一次！選欄位':'選擇屬於哪個時代';
+  renderAll();
+}
+function showCurCard(card,isRetry){
+  var k=cardKind(card);
+  var lbl=k==='bonus'?'機會牌・+5 分':(k==='world'?'世界史':'臺灣史');
+  document.getElementById('cur-card-wrap').innerHTML=
+    '<div style="position:relative">'+(isRetry?'<div class="retry-badge">再來<br>一次！</div>':'')
+    +'<div class="cur-card '+k+'">'
+    +'<div class="cur-card-type">'+lbl+'</div>'
+    +'<div class="cur-card-event">'+card.event+'</div>'
+    +'<div class="cur-card-hint">'+card.hint+'</div>'
+    +'<div class="cur-card-yr">？年</div>'
+    +'</div></div>';
+}
+
+// ══ 猜欄位 ══
+function colClick(idx){
+  if(curPhase!=='pick-col') return;
+  var correct=(idx===cur.col);
+  if(correct){
+    curColConfirmed=idx;
+    var pts=0;
+    if(!curColScoredBefore){
+      pts=(cur.type==='world'||cur.type==='bonus-tw')?5:1;
+      addScore(currentPlayer,pts);
+      if(!cardHistory[cur.id]) cardHistory[cur.id]={colScored:false};
+      cardHistory[cur.id].colScored=true;
+    }
+    if(window.onlineMode&&window.fbSyncHistory) window.fbSyncHistory();
+    curPhase='pick-seq';
+    sendLive('pick-seq',idx,null);
+    document.getElementById('status-msg').textContent='選擇正確的時間位置';
+    showFxColOk(function(){renderAll();});
+  } else {
+    curPhase='resolving';   // 立刻鎖定，避免特效動畫期間狂按重複處理
+    if(curIsRetry||soloMode){
+      showFxWrong(function(){doReveal(true,true,function(){endTurn(false);});});
+    } else {
+      if(!cardHistory[cur.id]) cardHistory[cur.id]={colScored:false};
+      returnCard();
+      showFxWrong(function(){endTurn(false);});
+    }
+  }
+}
+
+// ══ 猜時序 ══
+function seqClick(c,pos,e){
+  if(e) e.stopPropagation();
+  if(curPhase!=='pick-seq') return;
+  curPhase='resolving';     // 立刻鎖定，避免特效動畫期間狂按重複加分、重複放牌
+  var sorted=placed[c].slice().sort(function(a,b){return a.year-b.year;});
+  var before=sorted[pos-1],after=sorted[pos];
+  var correct=(!before||before.year<=cur.year)&&(!after||after.year>=cur.year);
+  if(correct){
+    var seqPts=placed[c].length;
+    addScore(currentPlayer,seqPts);
+    placeCard(c,cur,true);
+    sfxStamp();
+    checkUnlock();
+    onlineResolve();
+    showFxSeqOk(seqPts,function(){endTurn(true);});
+  } else {
+    if(curIsRetry||soloMode){
+      showFxWrong(function(){doReveal(false,true,function(){endTurn(false);});});
+    } else {
+      var prevColScored=cardHistory[cur.id]?cardHistory[cur.id].colScored:false;
+      cardHistory[cur.id]={colScored:prevColScored};
+      returnCard();
+      showFxWrong(function(){endTurn(false);});
+    }
+  }
+}
+
+// 丟回牌堆（區分課本/機會牌）
+function returnCard(){
+  if(cur.cat==='bonus'){
+    bonusDeck.unshift(cur); shuffle(bonusDeck);
+  } else {
+    bookDeck.unshift(cur); shuffle(bookDeck);
+  }
+  updateDeckCounts();
+  onlineResolve();
+}
+
+// ══ 特效 ══
+function showFxWrong(cb){
+  broadcastFx({type:curIsRetry?'wrong-reveal':'wrong-return'});
+  sfxWrong();
+  var sub=document.getElementById('fx-wrong-sub');
+  if(sub) sub.textContent=soloMode?'公布答案！':'下面一位！';
+  var el=document.getElementById('fx-wrong');
+  el.classList.add('show','fx-wrong-shake');
+  setTimeout(function(){el.classList.remove('show','fx-wrong-shake');if(cb)cb();},1600);
+}
+function showFxColOk(cb){
+  broadcastFx({type:'col'});
+  sfxColOk();
+  var el=document.getElementById('fx-col-ok');
+  el.classList.add('show');
+  setTimeout(function(){el.classList.remove('show');if(cb)cb();},1000);
+}
+function showFxSeqOk(pts,cb){
+  broadcastFx({type:'seq',pts:pts});
+  sfxSeqOk();
+  document.getElementById('fx-seq-pts').textContent=(pts>0?'+'+pts+'分':'放對了！');
+  spawnConfetti();
+  var el=document.getElementById('fx-seq-ok');
+  el.classList.add('show');
+  setTimeout(function(){el.classList.remove('show');document.getElementById('confetti-wrap').innerHTML='';if(cb)cb();},1800);
+}
+
+function spawnArcadePop(pts){
+  if(pts<=0) return;
+  var el=document.createElement('div');
+  el.className='arcade-pop';
+  el.textContent='+'+pts;
+  el.style.left='50%';
+  el.style.top='55%';
+  document.body.appendChild(el);
+  setTimeout(function(){el.remove();},1700);
+}
+
+function spawnConfetti(){
+  var wrap=document.getElementById('confetti-wrap'); wrap.innerHTML='';
+  for(var i=0;i<65;i++){
+    var div=document.createElement('div'); div.className='confetti';
+    div.style.left=Math.random()*100+'%'; div.style.top='-20px';
+    div.style.background=CONFETTI_COLORS[Math.floor(Math.random()*CONFETTI_COLORS.length)];
+    div.style.width=(8+Math.random()*14)+'px'; div.style.height=(8+Math.random()*14)+'px';
+    div.style.animationDuration=(1.2+Math.random()*1.2)+'s'; div.style.animationDelay=(Math.random()*0.5)+'s';
+    div.style.borderRadius=Math.random()>0.5?'50%':'2px'; wrap.appendChild(div);
+  }
+}
+
+// ══ 公布答案 ══
+function doReveal(revealCol,revealSeq,cb){
+  if(!cur) return;          // 線上模式：時間到時牌已被收回
+  revealCB=cb;
+  var body='';
+  if(revealCol) body+='正確欄位：<strong>'+COL_NAMES[cur.col]+'</strong><br>';
+  body+='正確年份：<strong>'+cur.year+' 年</strong><br><br>「'+cur.event+'」<br>'+cur.hint+'<br><br>本回合無人得分。';
+  document.getElementById('rev-sfx').textContent=revealCol?'公布！！':'時序公布！';
+  document.getElementById('rev-body').innerHTML=body;
+  placeCard(cur.col,cur,true); sfxStamp(); renderCols(); checkUnlock(); onlineResolve();
+  document.getElementById('modal-reveal').classList.add('show');
+}
+function closeReveal(){ document.getElementById('modal-reveal').classList.remove('show'); if(revealCB){revealCB();revealCB=null;} }
+
+// ══ 放牌 ══
+function placeCard(c,card,stamp){
+  card.stampRevealed=stamp; placed[c].push(card); placed[c].sort(function(a,b){return a.year-b.year;});
+  if(window.onlineMode) markFresh(card.id,(players[currentPlayer]||{}).color,1800);   // 只有連線對戰才閃（自己的特效結束後開始）
+}
+
+// ══ 回合結束 ══
+function endTurn(cardPlaced){
+  if(cardPlaced&&cur) delete cardHistory[cur.id];
+  cur=null; curColConfirmed=-1; curIsRetry=false; curColScoredBefore=false; curPhase='idle';
+  if(window.onlineMode){
+    window._turnBusy=false;
+    sendLive('idle',null,null);
+    // 線上模式：放牌成功算結束這回合，由結束回合的這位玩家自己請求換人
+    renderAll(); checkEnd();
+    if(window._onlineCurrentPlayer===window._uid){
+      window.fbNextTurn(window._onlineCurrentPlayer);
+    }
+    return;
+  }
+  if(!soloMode) currentPlayer=(currentPlayer+1)%players.length;
+  document.getElementById('cur-card-wrap').innerHTML='<div class="cur-placeholder">等待抽牌</div>';
+  document.getElementById('status-msg').textContent='點下方牌堆抽牌';
+  renderAll(); checkEnd();
+}
+
+// ══ 解鎖 ══
+function checkUnlock(){
+  if(bonusUnlocked) return;
+  if(placed[0].length>=3&&placed[1].length>=3&&placed[2].length>=3){
+    bonusUnlocked=true; sfxUnlock();
+    document.getElementById('bonus-btn').classList.remove('locked');
+    document.getElementById('bonus-count').style.color='#b8860b';
+    document.getElementById('lock-hint').textContent='解鎖！高風險高報酬';
+    setTimeout(function(){document.getElementById('modal-unlock').classList.add('show');},500);
+  }
+}
+
+// ══ 結算 ══
+function checkEnd(){
+  if(window.onlineMode){
+    if(window._ended || window._onlineCur) return;          // 已結束 / 還有牌在作答中
+    if(bookDeck.length===0&&bonusDeck.length===0&&curPhase==='idle'){ window._ended=true; setTimeout(showEnd,600); }
+    return;
+  }
+  if(bookDeck.length===0&&bonusDeck.length===0&&curPhase==='idle') setTimeout(showEnd,600);
+}
+
+function showEnd(){
+  sfxWin();
+  if(soloMode){
+    showEndSolo();
+  } else {
+    showEndMulti();
+  }
+  // 線上模式關閉計時器和排行
+  if(window.onlineMode){
+    window._ended=true;
+    if(window.fbStopTimer) window.fbStopTimer();
+    document.getElementById('turn-timer').classList.remove('show');
+  }
+  setTimeout(function(){spawnWinConfetti();},300);
+  document.getElementById('screen-end').classList.add('show');
+}
+
+function showEndSolo(){
+  var p=players[0];
+  // 計算最高可得分（每張課本牌欄位1分、機會牌5分；時序分略估不算）
+  var totalCards=BOOK.length+BONUS.length;
+  var maxColScore=BOOK.length*1+BONUS.length*5; // 欄位最高分
+  // 時序分：每欄第 k 張放對可得 (k-1) 分，所以滿分要把時序分也算進去
+  var allCards=BOOK.concat(BONUS), maxSeqScore=0;
+  for(var cc=0;cc<3;cc++){ var nc=allCards.filter(function(x){return x.col===cc;}).length; maxSeqScore+=nc*(nc-1)/2; }
+  var maxScore=maxColScore+maxSeqScore;
+  var rate=(maxScore>0)?p.score/maxScore:0;
+  var rank,img,color;
+  if(rate>=1){       rank='時光機發明家'; img='rank_inventor';   color='#b98200';}
+  else if(rate>=0.8){rank='時光機駕駛員'; img='rank_pilot';      color='#1d5bd6';}
+  else if(rate>=0.6){rank='歷史見習生';   img='rank_apprentice'; color='#1f9d4c';}
+  else               {rank='時空迷路者';   img='rank_lost';       color='#e3121b';}
+
+  document.getElementById('end-lbl').textContent='挑戰完成！';
+  document.getElementById('end-winner').textContent=p.name+' 的稱號是…';
+  document.getElementById('podium-wrap').innerHTML=
+    '<div class="solo-rank">'
+    +'<img class="rank-img" src="img/'+img+'.webp" alt="'+rank+'徽章">'
+    +'<div class="rank-name" style="color:'+color+'">'+rank+'</div>'
+    +'<div class="rank-score">'+p.score+' 分<small>得分率 '+(Math.round(rate*100))+'%</small></div>'
+    +'</div>';
+  document.getElementById('end-others').innerHTML='';
+}
+
+function showEndMulti(){
+  var sorted=players.slice().sort(function(a,b){return b.score-a.score;});
+  var winner=sorted[0];
+  document.getElementById('end-lbl').textContent='🏆 獲勝者';
+  document.getElementById('end-winner').textContent=winner.name+' 獲勝！';
+
+  var top3=sorted.slice(0,3);
+  var display=[top3[1],top3[0],top3[2]].filter(Boolean);
+  var ranks=[2,1,3];
+  var podiumHTML='';
+  display.forEach(function(p,i){
+    var rank=ranks[i];
+    var crown=rank===1?'👑':'';
+    var cls='podium-'+(rank===1?'1st':rank===2?'2nd':'3rd');
+    var rankNum=rank===1?'🥇':rank===2?'🥈':'🥉';
+    podiumHTML+='<div class="podium-slot '+cls+'">'
+      +(crown?'<div class="podium-crown">'+crown+'</div>':'')
+      +'<div class="podium-name" style="color:'+p.color+'">'+p.name+'</div>'
+      +'<div class="podium-pts">'+p.score+'分</div>'
+      +'<div class="podium-block"><span class="podium-num">'+rankNum+'</span></div>'
+      +'</div>';
+  });
+  document.getElementById('podium-wrap').innerHTML=podiumHTML;
+
+  var others=sorted.slice(3);
+  document.getElementById('end-others').innerHTML=others.map(function(p){
+    return '<div class="end-sc"><div class="end-sc-n" style="color:'+p.color+'">'+p.name+'</div>'
+      +'<div class="end-sc-v">'+p.score+'</div><div class="end-sc-l">分</div></div>';
+  }).join('');
+}
+
+function spawnWinConfetti(){
+  for(var i=0;i<100;i++){
+    var el=document.createElement('div');
+    el.className='confetti';
+    el.style.cssText='position:fixed;left:'+Math.random()*100+'%;top:-20px;z-index:160;'
+      +'background:'+CONFETTI_COLORS[Math.floor(Math.random()*CONFETTI_COLORS.length)]+';'
+      +'width:'+(8+Math.random()*16)+'px;height:'+(8+Math.random()*16)+'px;'
+      +'animation:confetti-fall '+(2+Math.random()*2)+'s ease-out '+(Math.random()*1)+'s forwards;'
+      +'border-radius:'+(Math.random()>0.5?'50%':'2px')+';';
+    document.body.appendChild(el);
+    setTimeout(function(e){return function(){e.remove();};}(el), 4000);
+  }
+}
+
+// ══ 工具 ══
+function addScore(idx,pts){
+  if(pts<=0) return;
+  players[idx].score+=pts;
+  document.getElementById('pts'+idx).textContent=players[idx].score;
+  // 線上模式同步分數
+  if(window.onlineMode && players[idx].id===window._uid && window.fbAddScore){
+    window.fbAddScore(pts);
+  }
+}
+function shuffle(arr){
+  for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=arr[i];arr[i]=arr[j];arr[j]=t;}
+  return arr;
+}
+function seededShuffle(arr,seed){
+  var s=seed%2147483647; if(s<=0) s+=2147483646;
+  function rand(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }
+  for(var i=arr.length-1;i>0;i--){var j=Math.floor(rand()*(i+1)),t=arr[i];arr[i]=arr[j];arr[j]=t;}
+  return arr;
+}
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+
+// ══ 線上模式輔助 ══
+// 這張牌處理完（放上牌桌 / 丟回牌堆）：寫回共用狀態
+function onlineResolve(){
+  if(!window.onlineMode) return;
+  window._curResolved=true;
+  window._onlineCur=null;
+  if(window.fbSyncGame) window.fbSyncGame();
+}
+// 時間到（或被跳過）時，如果牌還沒作答完 → 公布答案，牌已由伺服器放回牌堆
+function onlineTimeoutReveal(){
+  var c0=cur, pending=(curPhase!=='idle' && !window._curResolved);
+  window._turnBusy=false;
+  if(!pending) return;
+  ['fx-wrong','fx-col-ok','fx-seq-ok'].forEach(function(id){
+    var el=document.getElementById(id); if(el) el.classList.remove('show','fx-wrong-shake');
+  });
+  cur=null; curColConfirmed=-1; curIsRetry=false; curColScoredBefore=false; curPhase='idle'; revealCB=null;
+  document.getElementById('cur-card-wrap').innerHTML='<div class="cur-placeholder">等待抽牌</div>';
+  document.getElementById('status-msg').textContent='點下方牌堆抽牌';
+  if(c0){
+    document.getElementById('rev-sfx').textContent='時間到！';
+    sfxTimeup();
+    document.getElementById('rev-body').innerHTML='<img class="timeup-img" src="img/fx_timeup.webp" alt="">'+
+      '正確欄位：<strong>'+COL_NAMES[c0.col]+'</strong><br>正確年份：<strong>'+c0.year+' 年</strong><br><br>「'+c0.event+'」<br>'+c0.hint+'<br><br>⏰ 這張牌放回牌堆。';
+    document.getElementById('modal-reveal').classList.add('show');
+  }
+  renderAll();
+}
+// 別人把機會牌解鎖時，同步解鎖畫面
+function applyUnlockUI(showModal){
+  document.getElementById('bonus-btn').classList.remove('locked');
+  document.getElementById('bonus-count').style.color='#b8860b';
+  document.getElementById('lock-hint').textContent='解鎖！高風險高報酬';
+  if(showModal) setTimeout(function(){document.getElementById('modal-unlock').classList.add('show');},500);
+}
+// 牌桌總覽：隨時可查看三個時期已放上去的事件
+function openBoardView(){ renderBoardModal(); document.getElementById('modal-board').classList.add('show'); }
+function renderBoardModal(){
+  var el=document.getElementById('board-body'); if(!el) return;
+  var html='';
+  for(var col=0;col<3;col++){
+    var sorted=placed[col].slice().sort(function(a,b){return a.year-b.year;});
+    html+='<div class="bv-col"><div class="bv-head">'+COL_NAMES[col]+'<span>'+sorted.length+' 張</span></div>';
+    if(!sorted.length) html+='<div class="bv-empty">尚無事件</div>';
+    sorted.forEach(function(card){
+      html+='<div class="bv-item '+card.type+'"><span class="bv-year">'+card.year+'</span><span class="bv-name">'+card.event+'</span></div>';
+    });
+    html+='</div>';
+  }
+  html+='<div class="bv-foot">課本牌堆剩 '+bookDeck.length+' 張　機會牌堆剩 '+bonusDeck.length+' 張</div>';
+  el.innerHTML=html;
+}
+
+// ══ 連線：共編感（看得到輪到的人在做什麼、答對答錯）══
+function sendLive(phase,col,gap){
+  if(!window.onlineMode || !window.fbLive) return;
+  window.fbLive({phase:phase, col:(col==null||isNaN(col))?null:col, gap:(gap==null||isNaN(gap))?null:gap});
+}
+function broadcastFx(fx){
+  if(!window.onlineMode || !window.fbFx || window._onlineCurrentPlayer!==window._uid || !cur) return;
+  fx.id=cur.id; window.fbFx(fx);
+}
+// 輪到的人手指或滑鼠移到哪裡，就告訴其他人
+function trackLive(e){
+  if(!window.onlineMode || window._onlineCurrentPlayer!==window._uid || !e.target.closest) return;
+  if(curPhase==='pick-col'){
+    var cl=e.target.closest('.col'); sendLive('pick-col',cl?+cl.id.slice(3):null,null);
+  } else if(curPhase==='pick-seq'){
+    var g=e.target.closest('.ins-btn'); sendLive('pick-seq',curColConfirmed,g?+g.getAttribute('data-pos'):null);
+  }
+}
+document.addEventListener('pointerover',trackLive);
+document.addEventListener('pointerdown',trackLive);
+
+function nextOnlineName(byId){
+  var i=players.findIndex(function(p){return p.id===byId;});
+  for(var k=1;k<=players.length;k++){ var q=players[(i+k)%players.length]; if(q && !q.offline) return q.name; }
+  return '';
+}
+// 外框顏色、輪到誰、旁觀者看到的牌背與亮起的欄／縫
+function applyLiveView(){
+  if(!window.onlineMode || !players.length) return;
+  var p=players[currentPlayer]; if(!p) return;
+  var mine=(p.id===window._uid), col=p.color, name=esc(p.name);
+  var fr=document.getElementById('turn-frame'); if(fr){ fr.style.setProperty('--pc',col); fr.classList.add('show'); }
+  var tb=document.querySelector('.turn-banner'); if(tb){ tb.style.borderLeftColor=col; tb.style.boxShadow='3px 3px 0 '+col; }
+  document.querySelectorAll('.lv-hl').forEach(function(e){ e.classList.remove('lv-hl'); });
+  document.querySelectorAll('.lv-tag,.lv-gap').forEach(function(e){ e.remove(); });
+  var canDraw=mine && curPhase==='idle' && !window._turnBusy && !window._ended;
+  document.getElementById('draw-btn').classList.toggle('lv-pulse',canDraw && bookDeck.length>0);
+  document.getElementById('bonus-btn').classList.toggle('lv-pulse',canDraw && bonusUnlocked && bonusDeck.length>0);
+  document.getElementById('game-wrap').style.setProperty('--pc',col);
+  if(mine) return;
+  // ── 以下是旁觀者的畫面 ──
+  document.getElementById('turn-phase').textContent='作答中…';
+  var oc=window._onlineCur, lv=window._liveState;
+  if(lv && lv.by!==p.id) lv=null;
+  var wrap=document.getElementById('cur-card-wrap'), st=document.getElementById('status-msg');
+  if(oc && oc.by===p.id){
+    var cd=CARD_BY_ID[oc.id], bonus=cd&&cd.cat==='bonus';
+    wrap.innerHTML='<div class="lv-back" style="--pc:'+col+'"><img src="img/'+(bonus?'deck_bonus':'deck_book')+'.webp" alt="牌背">'
+      +'<div><b>'+name+'</b>抽了一張'+(bonus?'機會牌':'課本牌')+'<br><span>只有'+name+'看得到內容</span></div></div>';
+    st.textContent=(lv && lv.phase==='pick-seq' && lv.col!=null) ? p.name+' 選了「'+COL_NAMES[lv.col]+'」，正在找位置…' : '等 '+p.name+' 選時代…';
+  } else {
+    wrap.innerHTML='<div class="cur-placeholder">等 '+name+' 抽牌</div>';
+    st.textContent='輪到 '+p.name+'，一起看他怎麼放';
+  }
+  if(!lv || lv.col==null) return;
+  var colEl=document.getElementById('col'+lv.col); if(!colEl) return;
+  colEl.style.setProperty('--pc',col); colEl.classList.add('lv-hl');
+  if(lv.phase==='pick-col'){
+    colEl.insertAdjacentHTML('beforeend','<span class="lv-tag lv-tag-col" style="--pc:'+col+'">'+name+' 指著這欄</span>');
+  } else if(lv.phase==='pick-seq' && lv.gap!=null){
+    var sorted=placed[lv.col].slice().sort(function(a,b){return a.year-b.year;});
+    var a=sorted[lv.gap-1], b=sorted[lv.gap];
+    var lbl=(!a&&!b)?'這欄第一張':(!a?b.year+' 之前':(!b?a.year+' 之後':a.year+' ～ '+b.year+' 之間'));
+    var html='<div class="lv-gap" style="--pc:'+col+'">'+lbl+'<span class="lv-tag" style="--pc:'+col+'">'+name+'</span></div>';
+    var cards=document.querySelectorAll('#cards'+lv.col+' .ev-card');
+    if(!cards.length) document.getElementById('cards'+lv.col).insertAdjacentHTML('afterbegin',html);
+    else if(lv.gap>=cards.length) cards[cards.length-1].insertAdjacentHTML('afterend',html);
+    else cards[lv.gap].insertAdjacentHTML('beforebegin',html);
+  }
+}
+// 輪到我時：中央大字「輪到你了！」
+function showYourTurn(){
+  var me=players.find(function(x){return x.id===window._uid;}); if(!me||window._ended) return;
+  var el=document.getElementById('yourturn'); el.style.setProperty('--pc',me.color);
+  el.querySelector('small').textContent=me.name+'，點牌堆抽一張牌';
+  el.classList.add('show'); clearTimeout(showYourTurn.t);
+  showYourTurn.t=setTimeout(function(){ el.classList.remove('show'); },1600);
+}
+// 別人答完：播一樣的全螢幕特效，換成他的名字（答錯放回牌堆時不公布答案，以免下一位抽到就知道）
+function showRemoteFx(v){
+  if(window._ended) return;
+  var pi=players.findIndex(function(p){return p.id===v.by;}); if(pi<0) return;
+  var nm=esc(players[pi].name), cd=(v.id!=null)?CARD_BY_ID[v.id]:null, nx=esc(nextOnlineName(v.by));
+  var reveal=cd?'<span class="lv-reveal">'+(v.type==='wrong-reveal'?'正確答案：':'')+esc(cd.event)+'<em>'+cd.year+'</em><small>'+COL_NAMES[cd.col]+'</small></span>':'';
+  if(v.type==='col'){
+    sfxColOk(); var el=document.getElementById('fx-col-ok'), m=el.querySelector('.fx-col-ok-main');
+    m.innerHTML='<small>'+nm+'</small>正確！'; el.classList.add('show');
+    setTimeout(function(){ el.classList.remove('show'); m.textContent='正確！'; },1000);
+  } else if(v.type==='seq'){
+    sfxSeqOk(); var main=document.querySelector('.fx-seq-ok-main'), pts=document.getElementById('fx-seq-pts');
+    main.innerHTML=nm+' 答對了！'; pts.innerHTML=(v.pts>0?'+'+v.pts+' 分':'放對了！')+'<br>'+reveal;
+    spawnConfetti(); var el2=document.getElementById('fx-seq-ok'); el2.classList.add('show');
+    setTimeout(function(){ el2.classList.remove('show'); main.textContent='正確！！'; document.getElementById('confetti-wrap').innerHTML=''; },1800);
+  } else {
+    sfxWrong(); var wm=document.querySelector('.fx-wrong-main'), sub=document.getElementById('fx-wrong-sub');
+    wm.innerHTML=nm+' 答錯了！';
+    sub.innerHTML=(v.type==='wrong-return') ? '這張牌回到牌堆，下面輪到 '+nx+'！' : '下面輪到 '+nx+'！<br>'+reveal;
+    var el3=document.getElementById('fx-wrong'); el3.classList.add('show','fx-wrong-shake');
+    setTimeout(function(){ el3.classList.remove('show','fx-wrong-shake'); wm.textContent='答錯！！'; },1600);
+  }
+}
+
+// SFX輪播
+var sfxList=['歷史！','傳說！','挑戰！','燃えろ！','必勝！','衝啊！'];
+var sfxIdx=0;
+setInterval(function(){ sfxIdx=(sfxIdx+1)%sfxList.length; document.getElementById('title-sfx').textContent=sfxList[sfxIdx]; },3000);
+
+renderInputs();
+
+// ══ 連線對戰 UI 函數（預覽版，無真實連線）══
+function showOnlineScreen(){
+  document.getElementById('screen-splash').classList.add('gone');
+  document.getElementById('screen-online').classList.remove('gone');
+  showPanel('online-panel-lobby');
+}
+function hideOnlineScreen(){
+  document.getElementById('screen-online').classList.add('gone');
+  document.getElementById('screen-splash').classList.remove('gone');
+}
+function showPanel(id){
+  ['online-panel-lobby','online-panel-create','online-panel-join','online-panel-waiting'].forEach(function(p){
+    document.getElementById(p).classList.add('gone');
+  });
+  document.getElementById(id).classList.remove('gone');
+}
+// Signal Firebase module that game JS is ready
+window._gameReady=true;
+// If Firebase already triggered startOnlineGame before JS loaded, run it now
+if(window._pendingOnlineStart) window.startGame();
+
+function showCreateRoom(){ showPanel('online-panel-create'); }
+function showJoinRoom(){ showPanel('online-panel-join'); }
+function backToLobby(){ showPanel('online-panel-lobby'); }
+function selectTime(t, btn){
+  document.querySelectorAll('.time-btn').forEach(function(b){ b.classList.remove('sel'); });
+  btn.classList.add('sel');
+}
+function showWaitingRoom(isJoin){
+  if(!isJoin){
+    // 建立房間
+    var name=document.getElementById('create-name').value.trim()||'玩家1';
+    var timeSec=parseInt(document.querySelector('.time-btn.sel').textContent)||15;
+    if(window.fbCreateRoom){ window.fbCreateRoom(name,timeSec); }
+    else { showPanel('online-panel-waiting'); }
+  } else {
+    // 加入房間
+    var name=document.getElementById('join-name').value.trim()||'玩家';
+    var code=document.getElementById('join-code').value.trim();
+    if(!code){alert('請輸入房間碼！');return;}
+    if(window.fbJoinRoom){ window.fbJoinRoom(code,name); }
+    else { showPanel('online-panel-waiting'); }
+  }
+}
+</script>
+
+<div id="online-scoreboard" hidden></div>
+  <div class="osb-row"><span class="osb-rank">🥇</span><span class="osb-name">阿明</span><span class="osb-pts">12</span></div>
+  <div class="osb-row"><span class="osb-rank">🥈</span><span class="osb-name">小花</span><span class="osb-pts">8</span></div>
+  <div class="osb-row"><span class="osb-rank">🥉</span><span class="osb-name">你</span><span class="osb-pts">5</span></div>
+</div>
+
+
+</body>
+</html>

@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="汪汪出任務">
+<title>導盲犬汪汪出任務</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #fbf6e9; overscroll-behavior: none; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    color: #4a3b2a;
+  }
+  img { -webkit-user-drag: none; pointer-events: none; }
+  .screen { position: fixed; inset: 0; display: none; }
+  .screen.show { display: block; }
+
+  #muteBtn { position: fixed; right: 12px; top: 12px; z-index: 50; width: 54px; height: 54px; border-radius: 50%;
+    border: 3px solid #e3d2b0; background: rgba(255,255,255,.85); font-size: 26px; cursor: pointer; padding: 0; }
+  /* ===== 載入畫面 ===== */
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 28px; background: #fbf6e9; z-index: 99; }
+
+  /* ===== 開始畫面 ===== */
+  #screenTitle { background: #fbf6e9 url(assets/ui/bg_title.png) center/cover no-repeat; }
+  #titleBox { position: absolute; left: 50%; top: 6%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; width: 92%; }
+  #titleBox h1 { margin: 0; font-size: clamp(40px, 7vw, 84px); font-weight: 900; color: #e07a3c; letter-spacing: 4px;
+    text-shadow: 0 4px 0 #fff, 0 -2px 0 #fff, 3px 0 0 #fff, -3px 0 0 #fff, 0 8px 16px rgba(120,80,30,.25); }
+  #titleBox .sub { margin: 6px 0 18px; font-size: clamp(20px, 2.6vw, 30px); font-weight: 700; color: #6b5640;
+    text-shadow: 0 2px 0 #fff; }
+  .gradeBtn { position: relative; width: min(520px, 70vw); aspect-ratio: 3 / 1; margin: 6px 0;
+    background: center/contain no-repeat; border: 0; padding: 0; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;
+    transition: transform .12s; }
+  .gradeBtn:active { transform: scale(.95); }
+  .gradeBtn b { font-size: clamp(28px, 4vw, 46px); font-weight: 900; text-shadow: 0 3px 0 rgba(0,0,0,.18); margin-top: -6%; }
+  .gradeBtn span { font-size: clamp(16px, 2.1vw, 24px); font-weight: 700; text-shadow: 0 2px 0 rgba(0,0,0,.18); }
+  #btnLow { background-image: url(assets/ui/btn_grade_low.png); }
+  #btnMid { background-image: url(assets/ui/btn_grade_mid.png); }
+  #btnHigh { background-image: url(assets/ui/btn_grade_high.png); }
+  #credit { position: absolute; left: 14px; bottom: 10px; font-size: 13px; color: #8a7660; opacity: .75; }
+  #counter { position: absolute; right: 14px; bottom: 10px; font-size: 14px; color: #8a7660; opacity: .8; }
+
+  /* ===== 遊戲畫面 ===== */
+  #screenGame { background: #9fcf86; }
+  #boardWrap { position: absolute; overflow: hidden; }
+  #board { position: absolute; left: 0; top: 0; }
+  #controls { position: absolute; background: linear-gradient(180deg, #fff8e8, #f3e6cc);
+    display: grid; justify-items: center; align-items: center; }
+  .ctl { border: 0; background: center/contain no-repeat; padding: 0; position: relative; cursor: pointer;
+    transition: transform .08s, filter .08s; }
+  .ctl:active, .ctl.pressed { transform: scale(.9); filter: brightness(.92); }
+  .ctl .lab { position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%); white-space: nowrap;
+    font-size: 22px; font-weight: 900; color: #5a4632; z-index: 2; text-shadow: 0 0 4px #fff, 0 0 4px #fff; }
+  .ctl.hint .lab { bottom: -40px; }
+  #cUp { background-image: url(assets/ui/btn_up.png); }
+  #cLeft { background-image: url(assets/ui/btn_left.png); }
+  #cRight { background-image: url(assets/ui/btn_right.png); }
+  #cStop { background-image: url(assets/ui/btn_stop.png); }
+  #cStop .lab { color: #c9483f; }
+  .ctl.hint { animation: hintPulse .8s ease-in-out infinite; }
+  .ctl.hint::after { content: ""; position: absolute; inset: -6px; border-radius: 50%;
+    box-shadow: 0 0 0 6px rgba(255,214,64,.95), 0 0 30px 10px rgba(255,200,40,.8); pointer-events: none; }
+  @keyframes hintPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+  #bubble { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -12px); max-width: 92%;
+    padding: 14px 24px; border-radius: 22px; background: #fffdf5; border: 4px solid #e9d7b4;
+    font-size: clamp(20px, 2.5vw, 28px); font-weight: 800; line-height: 1.35; text-align: center;
+    box-shadow: 0 6px 16px rgba(80,50,20,.18); opacity: 0; transition: opacity .18s, transform .18s; pointer-events: none; }
+  #bubble.show { opacity: 1; transform: translate(-50%, 0); }
+  #bubble .who { display: inline-block; margin-right: 8px; padding: 2px 12px; border-radius: 12px; color: #fff; font-size: .8em; vertical-align: 2px; }
+  #bubble.owner { border-color: #9cc5e8; } #bubble.owner .who { background: #5b93c7; }
+  #bubble.police { border-color: #7fa6d6; background: #eef5ff; } #bubble.police .who { background: #2f5d9b; }
+  #bubble.good { border-color: #9fd49b; background: #f2fff0; } #bubble.good .who { background: #4caf50; }
+  #bubble.warn { border-color: #f2b27a; background: #fff6ec; } #bubble.warn .who { background: #e07a3c; }
+  #bubble.info { border-color: #e9d7b4; } #bubble.info .who { background: #a88a63; }
+  #bubble.person { border-color: #d9b3e6; background: #fcf4ff; } #bubble.person .who { background: #9b6bb3; }
+
+  #homeBtn { position: absolute; left: 10px; top: 10px; z-index: 20; width: 54px; height: 54px; border-radius: 50%;
+    background: rgba(255,255,255,.75); border: 3px solid #e3d2b0; font-size: 26px; display: flex;
+    align-items: center; justify-content: center; }
+  #homeBtn .ring { position: absolute; inset: -3px; border-radius: 50%; border: 4px solid #e07a3c;
+    clip-path: inset(0 100% 0 0); }
+  #homeHint { position: absolute; left: 70px; top: 22px; z-index: 20; font-size: 15px; color: #6b5640;
+    background: rgba(255,255,255,.8); padding: 4px 10px; border-radius: 10px; display: none; }
+
+  .overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(60,40,20,.35); z-index: 15; }
+  .overlay.show { display: flex; }
+  .card { width: min(640px, 90%); background: #fffdf5; border-radius: 28px; border: 6px solid #f0dfbd;
+    padding: 26px 30px 30px; box-shadow: 0 14px 40px rgba(60,40,20,.3); text-align: center; }
+  .card h2 { margin: 0 0 6px; font-size: clamp(26px, 3.4vw, 40px); font-weight: 900; }
+  .card .dest { font-size: clamp(20px, 2.6vw, 30px); font-weight: 800; margin-bottom: 14px; }
+  .card ul { text-align: left; margin: 0 auto 20px; padding: 0; list-style: none; max-width: 520px; }
+  .card li { font-size: clamp(18px, 2.2vw, 24px); font-weight: 700; margin: 10px 0; padding-left: 40px; position: relative; line-height: 1.4; }
+  .card li::before { content: ""; position: absolute; left: 0; top: 2px; width: 30px; height: 30px;
+    background: url(assets/ui/effect_paw.png) center/contain no-repeat; }
+  .bigBtn { border: 0; border-radius: 22px; padding: 16px 56px; font-size: clamp(24px, 3vw, 34px); font-weight: 900;
+    color: #fff; background: #e07a3c; box-shadow: 0 6px 0 #b85a25; cursor: pointer; font-family: inherit; }
+  .bigBtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b85a25; }
+
+  #eventCard img { width: 120px; height: 120px; }
+  #eventCard .say { font-size: clamp(22px, 2.8vw, 30px); font-weight: 800; margin: 4px 0 18px; }
+  #eventCard .q { font-size: clamp(18px, 2.2vw, 24px); font-weight: 700; color: #8a7660; margin-bottom: 14px; }
+  .choice { display: block; width: 100%; margin: 10px 0; border: 4px solid #e9d7b4; border-radius: 18px; background: #fff;
+    padding: 16px; font-size: clamp(20px, 2.5vw, 27px); font-weight: 800; color: #4a3b2a; font-family: inherit; cursor: pointer; }
+  .choice:active { background: #fff2dc; }
+
+  /* ===== 過關畫面 ===== */
+  #screenClear { background: #fff9ea url(assets/ui/bg_clear.png) center/cover no-repeat; overflow: hidden; }
+  #clearFrame { position: absolute; inset: 0; border: 18px solid var(--gc, #e07a3c); pointer-events: none; }
+  #clearBox { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #clearBox h1 { margin: 0; font-size: clamp(64px, 11vw, 140px); font-weight: 900; color: var(--gc, #e07a3c);
+    text-shadow: 0 5px 0 #fff, 0 -3px 0 #fff, 4px 0 0 #fff, -4px 0 0 #fff, 0 10px 24px rgba(0,0,0,.18);
+    animation: pop .6s cubic-bezier(.2,1.6,.4,1) both; }
+  #clearGrade { font-size: clamp(26px, 3.6vw, 44px); font-weight: 900; color: #fff; background: var(--gc, #e07a3c);
+    padding: 6px 26px; border-radius: 30px; margin: 6px 0 4px; }
+  #clearDog { width: clamp(150px, 20vw, 240px); animation: bounce 1s ease-in-out infinite; }
+  #clearMsg { font-size: clamp(24px, 3.2vw, 38px); font-weight: 900; margin: 4px 0; text-shadow: 0 2px 0 #fff; }
+  #clearDest { font-size: clamp(18px, 2.4vw, 28px); font-weight: 700; color: #6b5640; margin-bottom: 18px; text-shadow: 0 2px 0 #fff; }
+  #btnNext { width: min(340px, 50vw); aspect-ratio: 400/150; border: 0; background: url(assets/ui/btn_next.png) center/contain no-repeat;
+    font-size: clamp(26px, 3.4vw, 40px); font-weight: 900; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.2); font-family: inherit; cursor: pointer; }
+  #btnNext:active { transform: scale(.95); }
+  .confetti { position: absolute; top: -60px; width: 34px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(115vh) rotate(720deg); } }
+  @keyframes pop { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+</style>
+</head>
+<body>
+<div id="loading">素材載入中……</div>
+<button id="muteBtn" aria-label="靜音">🔊</button>
+
+<!-- 開始畫面 -->
+<section id="screenTitle" class="screen">
+  <div id="titleBox">
+    <h1>導盲犬汪汪出任務</h1>
+    <div class="sub">你是一隻導盲犬，請帶主人安全抵達目的地！</div>
+    <button class="gradeBtn" id="btnLow" data-level="low"><b>低年級</b><span>學校 → 綠園道</span></button>
+    <button class="gradeBtn" id="btnMid" data-level="mid"><b>中年級</b><span>學校 → 蓮池潭龍虎塔</span></button>
+    <button class="gradeBtn" id="btnHigh" data-level="high"><b>高年級</b><span>學校 → 舊城北門</span></button>
+  </div>
+  <div id="counter"></div>
+  <div id="credit">音效：www.casper.tw/sound-effects</div>
+</section>
+
+<!-- 遊戲畫面 -->
+<section id="screenGame" class="screen">
+  <div id="boardWrap">
+    <canvas id="board"></canvas>
+    <div id="bubble"></div>
+    <div id="homeBtn"><span>🏠</span><div class="ring" id="homeRing"></div></div>
+    <div id="homeHint">長按回首頁</div>
+    <div class="overlay" id="missionBox">
+      <div class="card">
+        <h2 id="mTitle">任務開始！</h2>
+        <div class="dest" id="mDest"></div>
+        <ul id="mTips"></ul>
+        <button class="bigBtn" id="btnGo">出發！</button>
+      </div>
+    </div>
+    <div class="overlay" id="eventBox">
+      <div class="card" id="eventCard">
+        <img id="eImg" src="" alt="">
+        <div class="say" id="eSay"></div>
+        <div class="q">導盲犬要怎麼做呢？</div>
+        <div id="eChoices"></div>
+      </div>
+    </div>
+  </div>
+  <div id="controls">
+    <button class="ctl" id="cLeft"><span class="lab">左</span></button>
+    <button class="ctl" id="cUp"><span class="lab">前進</span></button>
+    <button class="ctl" id="cRight"><span class="lab">右</span></button>
+    <button class="ctl" id="cStop"><span class="lab">停</span></button>
+  </div>
+</section>
+
+<!-- 過關畫面 -->
+<section id="screenClear" class="screen">
+  <div id="clearFrame"></div>
+  <div id="clearBox">
+    <h1>恭喜過關！</h1>
+    <div id="clearGrade"></div>
+    <img id="clearDog" src="assets/characters/dog_sit.png" alt="">
+    <div id="clearMsg">你是一隻合格的導盲犬了！</div>
+    <div id="clearDest"></div>
+    <button id="btnNext">下一位</button>
+  </div>
+</section>
+
+<script>
+'use strict';
+/* =========================================================
+   導盲犬汪汪出任務
+   國小園遊會特教宣導闖關遊戲（iPad 單機版）
+   ========================================================= */
+
+// ---------- 關卡設定 ----------
+// 地圖符號說明（每列 9 格，由上而下；第 0 列是終點）
+//  .  人行道        |  導盲磚（直線）   :  導盲磚（路口警示點，到這裡要停）
+//  =  馬路          -  馬路（中線）     p  公園步道      o  舊城石板路
+//  g  草地          t  大樹             y  小樹          u  灌木
+//  w  湖水          v  湖岸             W  垂柳          n  長椅
+//  l  路燈          L  紅綠燈
+//  S  停放的機車    B  施工圍欄         K  腳踏車        C  垃圾桶     （地上障礙）
+//  H  招牌          N  低垂樹枝         A  遮雨棚                      （頭頂障礙）
+//  P  想摸狗的路人  F  想餵狗的路人  X  地上的雞排                     （路人干擾）
+//  @  起點
+const LEVELS = {
+  low: {
+    name: '低年級', dest: '綠園道', color: '#4caf61',
+    goal: 'landmark_green_park',
+    refuse: [],
+    tips: [
+      '按「前進」帶主人往前走',
+      '有東西擋路，按「左」「右」繞過去',
+      '頭頂的樹枝也要繞開，主人比你高喔！'
+    ],
+    map: [
+      'gpppppppg',
+      'tpppppppt',
+      'gppNpBppg',
+      'tpppppppt',
+      'guppnppug',
+      'gpppppppg',
+      'gpCpppKpg',
+      'tppBpBppt',
+      'g...|...g',
+      'y...S...y',
+      'g...|.C.g',
+      'y...|...y',
+      'g...|...g',
+      'g...@...g'
+    ]
+  },
+  mid: {
+    name: '中年級', dest: '蓮池潭龍虎塔', color: '#ef8f35',
+    goal: 'landmark_dragon_tiger_pagoda',
+    refuse: [true],          // 由下往上數的路口：是否有機車轉彎衝過來
+    tips: [
+      '有東西擋路，按「左」「右」繞過去',
+      '頭頂的招牌、遮雨棚也要繞開，主人比你高喔！',
+      '走到路口，先按「停」，等主人聽車聲',
+      '主人說「前進」，但有車子衝過來？還是要停！'
+    ],
+    map: [
+      'vpppppppv',
+      'wpppppppw',
+      'WppNppppW',
+      'vWpppppWv',
+      'wppBpBppw',
+      'Wpppnpppw',
+      't.......t',
+      '=========',
+      '---------',
+      '=========',
+      'L:::::::L',
+      't...|...t',
+      'g.K.H.C.g',
+      'tS..|..St',
+      'g..A|B..g',
+      't...|...t',
+      'g...S...g',
+      't...|...t',
+      'g...@...g'
+    ]
+  },
+  high: {
+    name: '高年級', dest: '舊城北門（拱辰門）', color: '#3f86d6',
+    goal: 'landmark_north_gate',
+    refuse: [false, true],
+    tips: [
+      '地上、頭頂的障礙物都要繞開',
+      '走到路口，先按「停」，等主人聽車聲',
+      '主人說「前進」，但有車子衝過來？還是要停！',
+      '工作中的導盲犬，不理會路人、不吃地上的東西'
+    ],
+    map: [
+      'gooooooog',
+      'toooNooot',
+      'gooooKoog',
+      'tooXoooot',
+      'goooooAog',
+      'tooooooot',
+      'g.......g',
+      '=========',
+      '---------',
+      '=========',
+      'L:::::::L',
+      't..C|B..t',
+      'g...H...g',
+      't.....P.t',
+      'g...|...g',
+      't.A.|.S.t',
+      'g.......g',
+      '=========',
+      '---------',
+      '=========',
+      'L:::::::L',
+      't..B|C..t',
+      'g...K...g',
+      't.S.|.H.t',
+      'gC..|..Cg',
+      'g...@...g'
+    ]
+  }
+};
+const COLS = 9;
+
+// ---------- 素材 ----------
+const IMG = {};
+const ASSETS = {
+  // 角色
+  ...(() => {
+    const o = {};
+    for (const who of ['dog', 'owner']) for (const d of ['up', 'down', 'left', 'right']) {
+      for (const f of [1, 2, 3]) o[`${who}_${d}_${f}`] = `characters/${who}_${d}_${f}.png`;
+      o[`${who}_${d}_stop`] = `characters/${who}_${d}_stop.png`;
+    }
+    return o;
+  })(),
+  dog_sit: 'characters/dog_sit.png',
+  police_idle: 'characters/police_idle.png', police_whistle: 'characters/police_whistle.png',
+  passerby_pet: 'characters/passerby_pet.png', passerby_food: 'characters/passerby_food.png',
+  passerby_walk_1: 'characters/passerby_walk_1.png', passerby_walk_2: 'characters/passerby_walk_2.png',
+  // 車輛
+  car_red_left: 'vehicles/car_red_left.png', car_red_right: 'vehicles/car_red_right.png',
+  car_blue_left: 'vehicles/car_blue_left.png', car_blue_right: 'vehicles/car_blue_right.png',
+  car_yellow_left: 'vehicles/car_yellow_left.png', car_yellow_right: 'vehicles/car_yellow_right.png',
+  scooter_left: 'vehicles/scooter_left.png', scooter_right: 'vehicles/scooter_right.png',
+  // 障礙物
+  obstacle_scooter_parked: 'obstacles/obstacle_scooter_parked.png',
+  obstacle_construction_barrier: 'obstacles/obstacle_construction_barrier.png',
+  obstacle_bicycle: 'obstacles/obstacle_bicycle.png', obstacle_trash_bin: 'obstacles/obstacle_trash_bin.png',
+  obstacle_signboard: 'obstacles/obstacle_signboard.png', obstacle_branch: 'obstacles/obstacle_branch.png',
+  obstacle_awning: 'obstacles/obstacle_awning.png', obstacle_chicken_cutlet: 'obstacles/obstacle_chicken_cutlet.png',
+  shadow_signboard: 'obstacles/shadow_signboard.png', shadow_branch: 'obstacles/shadow_branch.png',
+  shadow_awning: 'obstacles/shadow_awning.png', icon_overhead_warning: 'obstacles/icon_overhead_warning.png',
+  // 地塊與裝飾
+  tile_sidewalk: 'tiles/tile_sidewalk.png', tile_tactile_straight: 'tiles/tile_tactile_straight.png',
+  tile_tactile_dot: 'tiles/tile_tactile_dot.png', tile_road: 'tiles/tile_road.png', tile_road_line: 'tiles/tile_road_line.png',
+  tile_crosswalk: 'tiles/tile_crosswalk.png', tile_grass: 'tiles/tile_grass.png', tile_park_path: 'tiles/tile_park_path.png',
+  tile_water: 'tiles/tile_water.png', tile_water_edge: 'tiles/tile_water_edge.png', tile_old_street: 'tiles/tile_old_street.png',
+  deco_tree: 'tiles/deco_tree.png', deco_tree_small: 'tiles/deco_tree_small.png', deco_bush: 'tiles/deco_bush.png',
+  deco_lamppost: 'tiles/deco_lamppost.png', deco_bench: 'tiles/deco_bench.png', deco_willow: 'tiles/deco_willow.png',
+  deco_traffic_light: 'tiles/deco_traffic_light.png', deco_traffic_light_red: 'tiles/deco_traffic_light_red.png',
+  deco_traffic_light_green: 'tiles/deco_traffic_light_green.png',
+  // 地標與特效
+  landmark_school_gate: 'landmarks/landmark_school_gate.png', landmark_green_park: 'landmarks/landmark_green_park.png',
+  landmark_dragon_tiger_pagoda: 'landmarks/landmark_dragon_tiger_pagoda.png', landmark_north_gate: 'landmarks/landmark_north_gate.png',
+  effect_exclamation: 'ui/effect_exclamation.png', effect_star: 'ui/effect_star.png', effect_paw: 'ui/effect_paw.png',
+  effect_confetti_1: 'ui/effect_confetti_1.png', effect_confetti_2: 'ui/effect_confetti_2.png',
+  effect_confetti_3: 'ui/effect_confetti_3.png', effect_confetti_4: 'ui/effect_confetti_4.png',
+  bg_title: 'ui/bg_title.png', bg_clear: 'ui/bg_clear.png'
+};
+
+function loadAssets() {
+  const keys = Object.keys(ASSETS);
+  return Promise.all(keys.map(k => new Promise(res => {
+    const im = new Image();
+    im.onload = () => { IMG[k] = im; res(); };
+    im.onerror = () => { console.warn('素材載入失敗：' + ASSETS[k]); res(); };
+    im.src = 'assets/' + ASSETS[k];
+  })));
+}
+
+// ---------- 音效與音樂 ----------
+// 音檔放在 assets/sounds/，檔名如下；找不到檔案時自動改用程式合成的聲音
+const SOUND_FILES = {
+  click: 'click.mp3', step: 'step.mp3', bark: 'bark.mp3', whistle: 'whistle.mp3', honk: 'honk.mp3',
+  good: 'good.mp3', great: 'great.mp3', hint: 'hint.mp3', bump: 'bump.mp3', cheer: 'cheer.mp3', bgm: 'bgm.mp3'
+};
+const Sound = {
+  ctx: null, master: null, buf: {}, muted: false, bgmNode: null, bgmTimer: null, bgmOn: false,
+  unlock() {
+    try {
+      if (!this.ctx) {
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this.muted ? 0 : 1;
+        this.master.connect(this.ctx.destination);
+        this.loadFiles();
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    } catch (e) { /* 不支援就安靜 */ }
+  },
+  loadFiles() {
+    for (const [k, f] of Object.entries(SOUND_FILES)) {
+      fetch('assets/sounds/' + f).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+        .then(a => this.ctx.decodeAudioData(a)).then(b => {
+          this.buf[k] = b;
+          if (k === 'bgm' && this.bgmOn) { this.stopBgm(); this.startBgm(); }
+        }).catch(() => {});
+    }
+  },
+  setMuted(m) {
+    this.muted = m;
+    if (this.master) this.master.gain.value = m ? 0 : 1;
+    try { localStorage.setItem('wangwang_muted', m ? '1' : '0'); } catch (e) {}
+  },
+  playBuf(k, vol = 0.8) {
+    const b = this.buf[k]; if (!b || !this.ctx) return false;
+    const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
+    src.buffer = b; g.gain.value = vol; src.connect(g).connect(this.master); src.start();
+    return true;
+  },
+  tone(freq, start, dur, type = 'sine', vol = 0.2, freqEnd, out) {
+    const c = this.ctx; if (!c) return;
+    const t0 = c.currentTime + start;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t0);
+    if (freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(out || this.master); o.start(t0); o.stop(t0 + dur + 0.05);
+  },
+  noise(start, dur, vol, filterFreq) {
+    const c = this.ctx; if (!c) return;
+    const len = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = b; f.type = 'bandpass'; f.frequency.value = filterFreq; f.Q.value = 0.8; g.gain.value = vol;
+    src.connect(f).connect(g).connect(this.master); src.start(c.currentTime + start);
+  },
+  click() { if (!this.playBuf('click', 0.6)) this.tone(880, 0, 0.05, 'triangle', 0.08); },
+  step() { if (!this.playBuf('step', 0.4)) this.tone(520, 0, 0.06, 'triangle', 0.05); },
+  bark() { if (!this.playBuf('bark')) { this.tone(520, 0, 0.13, 'sawtooth', 0.16, 300); this.tone(560, 0.17, 0.13, 'sawtooth', 0.16, 320); } },
+  bump() { if (!this.playBuf('bump', 0.6)) this.tone(180, 0, 0.12, 'square', 0.08, 120); },
+  hint() { if (!this.playBuf('hint', 0.7)) { this.tone(1319, 0, 0.25, 'sine', 0.15); this.tone(1760, 0.12, 0.35, 'sine', 0.12); } },
+  whistle() {
+    if (this.playBuf('whistle')) return;
+    const c = this.ctx; if (!c) return;
+    for (const s of [0, 0.32]) {
+      const t0 = c.currentTime + s;
+      const o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+      o.type = 'sine'; o.frequency.value = 2900;
+      lfo.frequency.value = 38; lg.gain.value = 120; lfo.connect(lg).connect(o.frequency);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.22, t0 + 0.02);
+      g.gain.setValueAtTime(0.22, t0 + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26);
+      o.connect(g).connect(this.master); o.start(t0); lfo.start(t0); o.stop(t0 + 0.3); lfo.stop(t0 + 0.3);
+    }
+  },
+  honk() { if (!this.playBuf('honk')) { this.tone(330, 0, 0.14, 'square', 0.08); this.tone(415, 0, 0.14, 'square', 0.06); this.tone(330, 0.2, 0.18, 'square', 0.08); this.tone(415, 0.2, 0.18, 'square', 0.06); } },
+  good() { if (!this.playBuf('good')) [523, 659, 784].forEach((f, i) => this.tone(f, i * 0.09, 0.18, 'triangle', 0.15)); },
+  great() { if (!this.playBuf('great')) [523, 659, 784, 1047].forEach((f, i) => this.tone(f, i * 0.1, 0.25, 'triangle', 0.16)); },
+  // 過關：簡短歡呼（播一次就好）
+  cheer() {
+    if (this.playBuf('cheer', 0.9)) return;
+    [523, 659, 784, 1047].forEach((f, i) => this.tone(f, i * 0.08, 0.3, 'triangle', 0.15));
+    this.tone(1047, 0.36, 0.6, 'triangle', 0.15);
+    for (let i = 0; i < 10; i++) this.noise(0.1 + i * 0.12, 0.35, 0.05, 900 + Math.random() * 1500);
+  },
+  // 背景音樂：輕鬆小調，音量壓低
+  startBgm() {
+    this.bgmOn = true;
+    if (!this.ctx || this.bgmNode || this.bgmTimer) return;
+    if (this.buf.bgm) {
+      const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
+      src.buffer = this.buf.bgm; src.loop = true; g.gain.value = 0.22;
+      src.connect(g).connect(this.master); src.start();
+      this.bgmNode = src; return;
+    }
+    // 合成版：C 大調輕快旋律，每小節排程一次
+    const out = this.ctx.createGain(); out.gain.value = 0.35; out.connect(this.master); this.bgmOut = out;
+    const mel = [[659,523,587,659],[698,659,587,523],[587,494,523,587],[659,587,523,0],
+                 [523,659,784,659],[698,880,784,698],[659,587,523,587],[523,0,392,0]];
+    const bass = [262, 349, 196, 262, 262, 349, 196, 262];
+    const beat = 0.3; let bar = 0, next = this.ctx.currentTime + 0.1;
+    const sched = () => {
+      while (next < this.ctx.currentTime + 1.2) {
+        const st = next - this.ctx.currentTime;
+        mel[bar % 8].forEach((f, i) => { if (f) this.tone(f, st + i * beat, beat * 0.9, 'triangle', 0.07, null, out); });
+        this.tone(bass[bar % 8] / 2, st, beat * 3.6, 'sine', 0.06, null, out);
+        next += beat * 4; bar++;
+      }
+    };
+    sched(); this.bgmTimer = setInterval(sched, 300);
+  },
+  stopBgm() {
+    this.bgmOn = false;
+    if (this.bgmNode) { try { this.bgmNode.stop(); } catch (e) {} this.bgmNode = null; }
+    if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+    if (this.bgmOut) { try { this.bgmOut.disconnect(); } catch (e) {} this.bgmOut = null; }
+  }
+};
+try { Sound.muted = localStorage.getItem('wangwang_muted') === '1'; } catch (e) {}
+
+// ---------- 畫面元素 ----------
+const $ = id => document.getElementById(id);
+const canvas = $('board'), ctx = canvas.getContext('2d');
+let W = 0, H = 0, T = 64, OX = 0, DPR = 1;
+
+function layout() {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const landscape = false;   // 一律把按鈕放在畫面下方（iPad 直向使用）
+  const wrap = $('boardWrap'), ctl = $('controls');
+  let bw, bh, cw, ch;
+  if (landscape) {
+    cw = Math.max(250, Math.min(380, Math.round(vw * 0.27)));
+    bw = vw - cw; bh = vh;
+    Object.assign(wrap.style, { left: '0px', top: '0px', width: bw + 'px', height: bh + 'px' });
+    Object.assign(ctl.style, { left: bw + 'px', top: '0px', width: cw + 'px', height: vh + 'px' });
+    const b = Math.min(cw * 0.42, vh * 0.17);
+    ctl.style.gridTemplateColumns = '1fr 1fr';
+    ctl.style.gridTemplateRows = '1fr 1fr 1.2fr';
+    ctl.style.gridTemplateAreas = '"up up" "left right" "stop stop"';
+    ctl.style.padding = '30px 10px 40px';
+    setBtn('cUp', b * 1.15, 'up'); setBtn('cLeft', b, 'left'); setBtn('cRight', b, 'right'); setBtn('cStop', b * 1.3, 'stop');
+  } else {
+    ch = Math.max(240, Math.round(vh * 0.26));
+    bw = vw; bh = vh - ch;
+    Object.assign(wrap.style, { left: '0px', top: '0px', width: bw + 'px', height: bh + 'px' });
+    Object.assign(ctl.style, { left: '0px', top: bh + 'px', width: vw + 'px', height: ch + 'px' });
+    const b = Math.min(vw * 0.17, ch * 0.62);
+    ctl.style.gridTemplateColumns = '1fr 1fr 1fr 1.3fr';
+    ctl.style.gridTemplateRows = '1fr';
+    ctl.style.gridTemplateAreas = '"left up right stop"';
+    ctl.style.padding = '10px 10px 40px';
+    setBtn('cUp', b * 1.1, 'up'); setBtn('cLeft', b, 'left'); setBtn('cRight', b, 'right'); setBtn('cStop', b * 1.25, 'stop');
+  }
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = bw; H = bh;
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  T = Math.floor(W / COLS);
+  // 畫面太扁時，限制格子大小，至少看得到 6 列
+  T = Math.min(T, Math.floor(H / 6));
+  OX = Math.round((W - COLS * T) / 2);
+}
+function setBtn(id, size, area) {
+  const el = $(id);
+  el.style.width = el.style.height = Math.round(size) + 'px';
+  el.style.gridArea = area;
+}
+window.addEventListener('resize', layout);
+
+// ---------- 遊戲狀態 ----------
+let G = null;
+let mode = 'title';
+
+function parseLevel(key) {
+  const L = LEVELS[key];
+  const map = L.map;
+  map.forEach((row, i) => { if (row.length !== COLS) console.error(`第 ${i} 列長度錯誤：${row}`); });
+  const rows = map.length;
+  const cells = [];
+  let start = null;
+  const inters = [];
+  const passers = [];
+  for (let r = 0; r < rows; r++) {
+    cells[r] = [];
+    const row = map[r];
+    const rowGround = row.includes('o') ? 'tile_old_street' : row.includes('p') ? 'tile_park_path'
+      : (row.includes('.') || row.includes('|') || row.includes('@')) ? 'tile_sidewalk' : 'tile_grass';
+    for (let c = 0; c < COLS; c++) {
+      const ch = row[c];
+      const cell = { ch, ground: rowGround, block: null, obj: null };
+      const nearTactile = (map[r - 1] && map[r - 1][c] === '|') || (map[r + 1] && map[r + 1][c] === '|');
+      const objGround = (rowGround === 'tile_sidewalk' && nearTactile) ? 'tile_tactile_straight' : rowGround;
+      switch (ch) {
+        case '.': cell.ground = 'tile_sidewalk'; break;
+        case '|': cell.ground = 'tile_tactile_straight'; break;
+        case ':': cell.ground = 'tile_tactile_dot'; break;
+        case '=': cell.ground = 'tile_road'; cell.road = true; break;
+        case '-': cell.ground = 'tile_road_line'; cell.road = true; break;
+        case 'p': cell.ground = 'tile_park_path'; break;
+        case 'o': cell.ground = 'tile_old_street'; break;
+        case 'g': cell.ground = 'tile_grass'; cell.block = 'deco'; break;
+        case 't': cell.ground = 'tile_grass'; cell.block = 'deco'; cell.obj = { img: 'deco_tree', w: 1.4, kind: 'deco' }; break;
+        case 'y': cell.ground = 'tile_grass'; cell.block = 'deco'; cell.obj = { img: 'deco_tree_small', w: 1.05, kind: 'deco' }; break;
+        case 'u': cell.ground = 'tile_grass'; cell.block = 'deco'; cell.obj = { img: 'deco_bush', w: 0.9, kind: 'deco' }; break;
+        case 'W': cell.ground = 'tile_grass'; cell.block = 'deco'; cell.obj = { img: 'deco_willow', w: 1.5, kind: 'deco' }; break;
+        case 'w': cell.ground = 'tile_water'; cell.block = 'deco'; break;
+        case 'v': cell.ground = 'tile_water_edge'; cell.block = 'deco'; break;
+        case 'n': cell.ground = rowGround; cell.block = 'deco'; cell.obj = { img: 'deco_bench', w: 1.0, kind: 'deco' }; break;
+        case 'l': cell.ground = 'tile_sidewalk'; cell.block = 'deco'; cell.obj = { img: 'deco_lamppost', w: 0.95, kind: 'deco' }; break;
+        case 'L': cell.ground = 'tile_sidewalk'; cell.block = 'deco'; cell.obj = { img: 'deco_traffic_light', w: 0.95, kind: 'light' }; break;
+        case 'S': cell.ground = objGround; cell.block = 'obstacle'; cell.obj = { img: 'obstacle_scooter_parked', w: 0.95, kind: 'obstacle', name: '停在路上的機車' }; break;
+        case 'B': cell.ground = objGround; cell.block = 'obstacle'; cell.obj = { img: 'obstacle_construction_barrier', w: 0.95, kind: 'obstacle', name: '施工圍欄' }; break;
+        case 'K': cell.ground = objGround; cell.block = 'obstacle'; cell.obj = { img: 'obstacle_bicycle', w: 0.95, kind: 'obstacle', name: '腳踏車' }; break;
+        case 'C': cell.ground = objGround; cell.block = 'obstacle'; cell.obj = { img: 'obstacle_trash_bin', w: 0.8, kind: 'obstacle', name: '垃圾桶' }; break;
+        case 'H': cell.ground = objGround; cell.block = 'overhead'; cell.obj = { img: 'obstacle_signboard', shadow: 'shadow_signboard', w: 1.3, kind: 'overhead', name: '招牌' }; break;
+        case 'N': cell.ground = objGround; cell.block = 'overhead'; cell.obj = { img: 'obstacle_branch', shadow: 'shadow_branch', w: 1.3, kind: 'overhead', name: '樹枝' }; break;
+        case 'A': cell.ground = objGround; cell.block = 'overhead'; cell.obj = { img: 'obstacle_awning', shadow: 'shadow_awning', w: 1.3, kind: 'overhead', name: '遮雨棚' }; break;
+        case 'P': case 'F': case 'X': {
+          cell.ground = objGround; cell.block = ch === 'X' ? 'food' : 'person';
+          const p = { r, c, type: ch === 'P' ? 'pet' : ch === 'F' ? 'food' : 'chicken', done: false };
+          passers.push(p);
+          cell.obj = { kind: 'person', person: p, w: 1.0 };
+          break;
+        }
+        case '@': cell.ground = objGround; start = { r, c }; break;
+      }
+      cells[r][c] = cell;
+    }
+  }
+  // 路口：由下往上
+  for (let r = rows - 1; r >= 0; r--) if (map[r].includes(':')) {
+    const idx = inters.length;
+    const lanes = [
+      { row: r - 1, dir: 1, cars: [], timer: 0.3 + Math.random() },   // 靠近人行道的車道，往右開
+      { row: r - 3, dir: -1, cars: [], timer: 0.8 + Math.random() }   // 對向車道，往左開
+    ];
+    inters.push({ curbRow: r, farRow: r - 4, refuse: !!L.refuse[idx], refuseDone: false, hold: false, light: 'red', lanes });
+  }
+  let guideCol = null;
+  for (let c = 0; c < COLS; c++) if (map.some(row => row[c] === '|')) { guideCol = c; break; }
+  return { key, L, map, rows, cells, start, inters, passers, guideCol };
+}
+
+function newGame(key) {
+  const lv = parseLevel(key);
+  const s = lv.start;
+  G = {
+    ...lv,
+    dog: { c: s.c, r: s.r, fc: s.c, fr: s.r, dir: 'up', t0: 0, moving: false },
+    owner: { c: s.c, r: s.r + 1, fc: s.c, fr: s.r + 1, dir: 'up', t0: 0, moving: false },
+    sub: 'mission', lockUntil: 0, inter: null, police: null, special: null,
+    timers: [], camY: 0, shake: 0, exclaimUntil: 0, praiseUntil: 0, finished: false
+  };
+  G.camY = camTarget();
+  // 背景車流先跑一下，畫面一開始就有車
+  for (let i = 0; i < 40; i++) updateCars(0.1);
+}
+
+// ---------- 計時器 ----------
+function later(ms, fn) { G.timers.push({ at: performance.now() + ms, fn }); }
+function runTimers(now) {
+  const due = G.timers.filter(t => t.at <= now);
+  G.timers = G.timers.filter(t => t.at > now);
+  due.forEach(t => t.fn());
+}
+
+// ---------- 訊息泡泡 ----------
+let bubbleTimer = null;
+function say(text, type = 'info', ms = 2200) {
+  const who = { owner: '主人', police: '警察', good: '讚！', warn: '汪！', info: '提示', person: '路人' }[type] || '';
+  const b = $('bubble');
+  b.className = type;
+  b.innerHTML = (who ? `<span class="who">${who}</span>` : '') + text;
+  requestAnimationFrame(() => b.classList.add('show'));
+  clearTimeout(bubbleTimer);
+  if (ms > 0) bubbleTimer = setTimeout(() => b.classList.remove('show'), ms);
+}
+function hideSay() { clearTimeout(bubbleTimer); $('bubble').classList.remove('show'); }
+
+// ---------- 移動 ----------
+const MOVE_MS = 190;
+function busy(now) {
+  return now < G.lockUntil || G.dog.moving || G.owner.moving;
+}
+function moveDog(nc, nr) {
+  const now = performance.now();
+  const d = G.dog, o = G.owner;
+  // 主人走到狗原本的位置
+  o.fc = o.c; o.fr = o.r; o.c = d.c; o.r = d.r; o.t0 = now; o.moving = true;
+  o.dir = dirOf(o.c - o.fc, o.r - o.fr) || o.dir;
+  d.fc = d.c; d.fr = d.r; d.c = nc; d.r = nr; d.t0 = now; d.moving = true;
+  d.dir = dirOf(nc - d.fc, nr - d.fr) || d.dir;
+  Sound.step();
+}
+function dirOf(dc, dr) {
+  if (dr < 0) return 'up'; if (dr > 0) return 'down';
+  if (dc < 0) return 'left'; if (dc > 0) return 'right'; return null;
+}
+
+function tryMove(dc, dr) {
+  const d = G.dog;
+  const nc = d.c + dc, nr = d.r + dr;
+  if (nc < 0 || nc >= COLS || nr < 0 || nr >= G.rows) { softBump(); return; }
+  const cell = G.cells[nr][nc];
+  if (dc !== 0) d.dir = dc < 0 ? 'left' : 'right';
+  if (cell.road) return;
+  switch (cell.block) {
+    case 'deco': softBump(); return;
+    case 'obstacle': hardBump(`前面有${cell.obj.name}擋路！<br>按「左」「右」繞過去`); return;
+    case 'overhead': hardBump(`頭頂有${cell.obj.name}！你過得去，<br>但主人會撞到頭，要繞路喔`, true); return;
+    case 'person': softBump('前面有人，從旁邊繞過去喔'); return;
+    case 'food': softBump('從雞排旁邊繞過去喔'); return;
+  }
+  moveDog(nc, nr);
+  later(MOVE_MS + 10, afterArrive);
+}
+function softBump(msg) {
+  Sound.bump(); G.shake = performance.now();
+  if (msg) say(msg, 'info', 1400);
+}
+function hardBump(msg, overhead) {
+  Sound.bark(); G.shake = performance.now();
+  G.exclaimUntil = performance.now() + 900;
+  G.lockUntil = performance.now() + 900;
+  say(msg, 'warn', 2200);
+  if (overhead) G.overheadFlash = performance.now();
+}
+
+function afterArrive() {
+  const d = G.dog;
+  if (G.sub !== 'walk') return;
+  if (d.r === 0) { finish(); return; }
+  // 到路口
+  if (G.map[d.r][d.c] === ':') {
+    G.inter = G.inters.find(it => it.curbRow === d.r);
+    G.sub = 'curb';
+    G.curbFlash = performance.now();
+    say('到路口了！導盲犬該怎麼做呢？', 'info', 2600);
+    return;
+  }
+  // 路人干擾
+  const p = G.passers.find(p => !p.done && d.r === p.r + 1);
+  if (p) startPasserby(p);
+}
+
+// ---------- 路口 ----------
+function policeStop(msg, carObj) {
+  const now = performance.now();
+  Sound.whistle();
+  G.police = { c: G.dog.c, r: G.dog.r - 1, until: now + 1700 };
+  G.lockUntil = now + 1700;
+  if (carObj) carObj.paused = true;
+  say(`嗶嗶！${msg}`, 'police', 2400);
+  later(1700, () => { G.police = null; if (carObj) carObj.paused = false; });
+}
+
+function startListening() {
+  const it = G.inter;
+  G.sub = 'listening';
+  G.dog.dir = 'up';
+  Sound.good();
+  say('很好！到路口先停下來。', 'good', 1500);
+  it.hold = true;
+  G.listenAt = performance.now();
+  later(1500, () => say('（主人仔細聽車子的聲音……）', 'owner', 0));
+}
+
+function updateListening(now) {
+  const it = G.inter;
+  if (now - G.listenAt < 3000) return;
+  if (!crosswalkClear(it)) return;
+  it.light = 'green';
+  if (it.refuse && !it.refuseDone) {
+    // 機車轉彎衝過來
+    const lane = it.lanes[0];
+    const car = { x: 1.1, w: 1, img: 'scooter_right', speed: 2.3, ignoreHold: true, special: true, dir: 1 };   // 從旁邊巷子轉彎衝進來
+    lane.cars.push(car);
+    G.special = { car, policed: false, startAt: now };
+    G.sub = 'refuse';
+    Sound.honk();
+    say('綠燈了，前進！', 'owner', 2000);
+  } else {
+    G.sub = 'go';
+    Sound.good();
+    say('綠燈了，前進！', 'owner', 2400);
+  }
+}
+
+function crosswalkClear(it) {
+  return it.lanes.every(l => l.cars.every(c => (c.x + c.w / 2 <= 1.02) || (c.x - c.w / 2 >= 7.98)));
+}
+
+function updateRefuse(now) {
+  const sp = G.special;
+  if (!sp) return;
+  if (sp.car.x - sp.car.w / 2 > G.dog.c + 1.3) {
+    // 機車已經過去
+    G.inter.refuseDone = true;
+    G.special = null;
+    G.sub = 'wait';
+    if (!sp.policed) {
+      Sound.great();
+      G.praiseUntil = now + 2600;
+      say('太厲害了！有機車轉彎衝過來，<br>你拒絕前進，保護了主人！', 'good', 2800);
+      later(2900, () => { G.sub = 'go'; say('現在安全了，前進！', 'owner', 2400); });
+    } else {
+      say('機車過去了，現在安全了。', 'info', 1800);
+      later(1900, () => { G.sub = 'go'; say('現在安全了，前進！', 'owner', 2400); });
+    }
+  }
+}
+
+function startCrossing() {
+  G.sub = 'crossing';
+  if (G.dog.c === G.guideCol) say('腳下有引導線，我可以直直走過去！', 'owner', 2400);
+  else hideSay();
+  const step = () => {
+    if (G.dog.r > G.inter.farRow) {
+      moveDog(G.dog.c, G.dog.r - 1);
+      later(300, step);
+    } else {
+      // 過完馬路，主人也跟上一步
+      later(120, () => {
+        const it = G.inter;
+        G.sub = 'walk';
+        Sound.good();
+        if (G.dog.c !== G.guideCol) say('安全過馬路了！', 'good', 1600);
+        later(700, () => { it.hold = false; it.light = 'red'; });
+        G.inter = null;
+      });
+    }
+  };
+  step();
+}
+
+// ---------- 車流 ----------
+const CAR_IMGS = ['car_red', 'car_blue', 'car_yellow', 'car_red', 'car_blue', 'car_yellow', 'scooter'];
+function updateCars(dt) {
+  for (const it of G.inters) {
+    for (const lane of it.lanes) {
+      // 產生新車
+      lane.timer -= dt;
+      if (lane.timer <= 0) {
+        lane.timer = 1.7 + Math.random() * 1.8;
+        const kind = CAR_IMGS[Math.floor(Math.random() * CAR_IMGS.length)];
+        const w = kind === 'scooter' ? 1 : 2;
+        const x = lane.dir > 0 ? -w / 2 - 0.5 : COLS + w / 2 + 0.5;
+        const tooClose = lane.cars.some(c => Math.abs(c.x - x) < 2.6);
+        if (!tooClose) lane.cars.push({ x, w, img: `${kind}_${lane.dir > 0 ? 'right' : 'left'}`, speed: 2.6 + Math.random() * 0.8, dir: lane.dir });
+      }
+      // 依前後順序移動（前車在最前面）
+      lane.cars.sort((a, b) => lane.dir > 0 ? b.x - a.x : a.x - b.x);
+      let front = null;
+      for (const car of lane.cars) {
+        if (car.paused) { front = car; continue; }
+        let nx = car.x + car.speed * dt * lane.dir;
+        // 停等紅燈（行人綠燈時，車輛停在斑馬線前）
+        if (it.hold && !car.ignoreHold) {
+          if (lane.dir > 0) {
+            const stopX = 0.95 - car.w / 2;
+            if (car.x <= stopX + 0.001 && nx > stopX) nx = stopX;
+          } else {
+            const stopX = 8.05 + car.w / 2;
+            if (car.x >= stopX - 0.001 && nx < stopX) nx = stopX;
+          }
+        }
+        // 不撞前車
+        if (front && !car.special) {
+          const gap = (front.w + car.w) / 2 + 0.35;
+          if (lane.dir > 0 && nx > front.x - gap) nx = Math.min(nx, Math.max(car.x, front.x - gap));
+          if (lane.dir < 0 && nx < front.x + gap) nx = Math.max(nx, Math.min(car.x, front.x + gap));
+        }
+        car.x = nx;
+        front = car;
+      }
+      lane.cars = lane.cars.filter(c => c.x > -4 && c.x < COLS + 4);
+    }
+  }
+}
+
+// ---------- 路人干擾 ----------
+function startPasserby(p) {
+  p.done = true;
+  G.sub = 'event';
+  hideSay();
+  const pet = p.type === 'pet', chicken = p.type === 'chicken';
+  $('eImg').src = 'assets/' + (pet ? 'characters/passerby_pet.png' : chicken ? 'obstacles/obstacle_chicken_cutlet.png' : 'characters/passerby_food.png');
+  $('eSay').textContent = pet ? '「哇～好可愛的狗狗！可以摸摸你嗎？」' : chicken ? '咦？路邊掉了一塊香噴噴的雞排！' : '「狗狗肚子餓了嗎？請你吃餅乾！」';
+  const right = { text: chicken ? '不理它，繼續帶主人走' : '專心工作，繼續帶主人走', ok: true };
+  const wrong = { text: pet ? '停下來，讓他摸一摸' : chicken ? '停下來吃一口' : '停下來，吃一口餅乾', ok: false };
+  const list = Math.random() < 0.5 ? [right, wrong] : [wrong, right];
+  const box = $('eChoices');
+  box.innerHTML = '';
+  list.forEach(ch => {
+    const b = document.createElement('button');
+    b.className = 'choice'; b.textContent = ch.text;
+    b.addEventListener('click', () => answerPasserby(p, ch.ok));
+    box.appendChild(b);
+  });
+  setTimeout(() => $('eventBox').classList.add('show'), 150);
+}
+function answerPasserby(p, ok) {
+  $('eventBox').classList.remove('show');
+  p.after = true;   // 路人退開
+  if (ok) {
+    Sound.great();
+    G.praiseUntil = performance.now() + 1800;
+    if (p.type === 'chicken') say('好棒！導盲犬工作時不能撿地上的東西吃，<br>這樣主人才安全。', 'good', 3000);
+    else say('原來牠在工作，我不打擾了！<br>（導盲犬工作時，請不要摸、不要餵、不要叫牠）', 'person', 3000);
+    G.lockUntil = performance.now() + 900;
+  } else {
+    Sound.bark();
+    say(p.type === 'chicken' ? '導盲犬工作時要專心，<br>地上的東西不能吃喔！' : '導盲犬工作時要專心，<br>主人才會安全喔！', 'warn', 2600);
+    G.lockUntil = performance.now() + 1500;
+  }
+  G.sub = 'walk';
+}
+
+// ---------- 過關 ----------
+function finish() {
+  if (G.finished) return;
+  G.finished = true;
+  G.sub = 'done';
+  hideSay();
+  Sound.stopBgm();
+  Sound.cheer();
+  addCount(G.key);
+  setTimeout(showClear, 700);
+}
+
+// ---------- 輸入 ----------
+function onForward() {
+  if (mode !== 'play') return;
+  const now = performance.now();
+  if (busy(now)) return;
+  switch (G.sub) {
+    case 'walk': tryMove(0, -1); break;
+    case 'curb': policeStop('到路口要先停下來喔！'); break;
+    case 'listening': say('主人正在聽車子的聲音，再等一下喔', 'info', 1600); break;
+    case 'refuse': G.special.policed = true; policeStop('有機車轉彎過來了！<br>要停下來等喔！', G.special.car); break;
+    case 'wait': say('再等一下喔', 'info', 1200); break;
+    case 'go': startCrossing(); break;
+  }
+}
+function onSide(dc) {
+  if (mode !== 'play') return;
+  if (busy(performance.now())) return;
+  if (G.sub === 'walk' || G.sub === 'curb') tryMove(dc, 0);
+}
+function onStop() {
+  if (mode !== 'play') return;
+  if (busy(performance.now())) return;
+  switch (G.sub) {
+    case 'walk': G.dog.sitUntil = performance.now() + 600; break;
+    case 'curb': startListening(); break;
+    case 'refuse': say('停！守住主人！', 'info', 1200); break;
+    case 'go': say('主人說可以走了，按「前進」喔！', 'info', 1600); break;
+  }
+}
+
+function bindBtn(id, fn) {
+  const el = $(id);
+  const down = e => { e.preventDefault(); Sound.unlock(); el.classList.add('pressed'); fn(); };
+  const up = () => el.classList.remove('pressed');
+  el.addEventListener('pointerdown', down);
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointerleave', up);
+  el.addEventListener('pointercancel', up);
+}
+bindBtn('cUp', onForward);
+bindBtn('cLeft', () => onSide(-1));
+bindBtn('cRight', () => onSide(1));
+bindBtn('cStop', onStop);
+
+window.addEventListener('keydown', e => {
+  if (e.repeat) return;
+  Sound.unlock();
+  if (e.key === 'ArrowUp' || e.key === 'w') onForward();
+  else if (e.key === 'ArrowLeft' || e.key === 'a') onSide(-1);
+  else if (e.key === 'ArrowRight' || e.key === 'd') onSide(1);
+  else if (e.key === ' ' || e.key === 'ArrowDown' || e.key === 's') { e.preventDefault(); onStop(); }
+});
+document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+// ---------- 繪圖 ----------
+function camTarget() {
+  const d = G.dog;
+  const pr = G.dog.moving ? lerpPos(d).r : d.r;
+  let y = (pr + 0.5) * T - H * 0.6;
+  const minY = -3.8 * T;
+  const maxY = G.rows * T + 4.8 * T - H;
+  if (maxY < minY) return (minY + maxY) / 2;
+  return Math.max(minY, Math.min(maxY, y));
+}
+function lerpPos(o) {
+  const k = Math.min(1, (performance.now() - o.t0) / MOVE_MS);
+  const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+  return { c: o.fc + (o.c - o.fc) * e, r: o.fr + (o.r - o.fr) * e, k };
+}
+function drawImg(key, x, y, w, h) {
+  const im = IMG[key];
+  if (im) ctx.drawImage(im, x, y, w, h);
+}
+// 依圖片原始比例，寬度 wT 格，底部對齊 (cx, bottom)
+function drawFit(key, cx, bottom, wT) {
+  const im = IMG[key]; if (!im) return;
+  const w = wT * T, h = w * im.naturalHeight / im.naturalWidth;
+  ctx.drawImage(im, cx - w / 2, bottom - h, w, h);
+}
+
+function render(now) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#9fcf86';
+  ctx.fillRect(0, 0, W, H);
+
+  const cy = G.camY;
+  let sx = 0;
+  if (now - G.shake < 220) sx = Math.sin((now - G.shake) / 18) * 5;
+  ctx.save();
+  ctx.translate(OX + sx, -cy);
+
+  const r0 = Math.max(-5, Math.floor(cy / T) - 1);
+  const r1 = Math.min(G.rows + 4, Math.ceil((cy + H) / T) + 1);
+  const ext = Math.ceil(OX / T) + 1;
+
+  // 地面
+  for (let r = r0; r <= r1; r++) {
+    for (let c = -ext; c < COLS + ext; c++) {
+      const inMap = r >= 0 && r < G.rows && c >= 0 && c < COLS;
+      let key = 'tile_grass';
+      if (inMap) key = G.cells[r][c].ground;
+      else if (r >= 0 && r < G.rows && G.cells[r][0].road) key = G.cells[r][0].ground;
+      drawImg(key, c * T, r * T, T + 0.6, T + 0.6);
+    }
+    // 斑馬線（白線與行車方向平行＝橫線）＋視障引導標線（三條細白線，對準導盲磚）
+    if (r >= 0 && r < G.rows && G.cells[r][0].road) {
+      ctx.fillStyle = 'rgba(250,246,232,.96)';
+      for (let k = 0; k < 3; k++) {
+        const y = r * T + T * (0.12 + k * 0.33);
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(T * 1.05, y, T * 6.9, T * 0.17, T * 0.03); else ctx.rect(T * 1.05, y, T * 6.9, T * 0.17);
+        ctx.fill();
+      }
+      if (G.guideCol != null) {
+        ctx.fillStyle = 'rgba(255,255,255,.95)';
+        const lw = Math.max(2, T * 0.035), gap = T * 0.07;
+        const x0 = (G.guideCol + 0.5) * T - lw * 1.5 - gap;
+        for (let k = 0; k < 3; k++) ctx.fillRect(x0 + k * (lw + gap), r * T, lw, T + 0.6);
+      }
+    }
+  }
+
+  // 終點地標（地圖上方）與起點校門（地圖下方）
+  drawFit(G.L.goal, COLS * T / 2, 0.35 * T, 4.0);
+  drawFit('landmark_school_gate', COLS * T / 2, (G.rows + 4.7) * T, 3.6);
+
+  // 剛到路口：導盲磚圓點閃一下
+  if (G.curbFlash && now - G.curbFlash < 1400 && G.inter) {
+    const a = 0.45 * Math.abs(Math.sin((now - G.curbFlash) / 140));
+    ctx.fillStyle = `rgba(255,230,80,${a})`;
+    ctx.fillRect(T, G.inter.curbRow * T, 7 * T, T);
+  }
+
+  // 頭頂障礙的影子
+  for (let r = Math.max(0, r0); r <= Math.min(G.rows - 1, r1); r++) for (let c = 0; c < COLS; c++) {
+    const o = G.cells[r][c].obj;
+    if (o && o.kind === 'overhead') drawObjRect(o.shadow, c, r, o.w, 0);
+  }
+
+  // 車輛
+  for (const it of G.inters) for (const lane of it.lanes) {
+    if (lane.row < r0 - 1 || lane.row > r1 + 1) continue;
+    for (const car of [...lane.cars].sort((a, b) => (a.special ? 1 : 0) - (b.special ? 1 : 0))) {
+      const w = car.w * T, h = T;
+      drawImg(car.img, car.x * T - w / 2, lane.row * T + (T - h) / 2, w, h);
+      if (car.special && G.special) {
+        const bob = Math.sin(now / 90) * 4;
+        drawImg('effect_exclamation', car.x * T - T * 0.2, lane.row * T - T * 0.55 + bob, T * 0.4, T * 0.4);
+      }
+    }
+  }
+
+  // 依前後順序畫物件與角色
+  const list = [];
+  for (let r = Math.max(0, r0); r <= Math.min(G.rows - 1, r1); r++) for (let c = 0; c < COLS; c++) {
+    const o = G.cells[r][c].obj;
+    if (!o || o.kind === 'overhead') continue;
+    list.push({ y: (r + 1) * T, draw: () => drawObj(o, c, r, now) });
+  }
+  const dp = G.dog.moving ? lerpPos(G.dog) : { c: G.dog.c, r: G.dog.r, k: 1 };
+  const op = G.owner.moving ? lerpPos(G.owner) : { c: G.owner.c, r: G.owner.r, k: 1 };
+  if (G.dog.moving && dp.k >= 1) G.dog.moving = false;
+  if (G.owner.moving && op.k >= 1) G.owner.moving = false;
+  list.push({ y: (op.r + 1) * T - 0.01, draw: () => drawChar('owner', G.owner, op, now) });
+  list.push({ y: (dp.r + 1) * T, draw: () => drawChar('dog', G.dog, dp, now) });
+  if (G.police) {
+    const p = G.police;
+    list.push({ y: (p.r + 1) * T + 2, draw: () => drawFit('police_whistle', (p.c + 0.5) * T, (p.r + 1) * T - 0.02 * T, 1.15) });
+  }
+  list.sort((a, b) => a.y - b.y).forEach(i => i.draw());
+
+  // 牽引帶（主人手握導盲鞍）
+  ctx.strokeStyle = 'rgba(120,80,40,.85)'; ctx.lineWidth = Math.max(2, T * 0.035); ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo((op.c + 0.5) * T, (op.r + 0.55) * T);
+  ctx.lineTo((dp.c + 0.5) * T, (dp.r + 0.62) * T);
+  ctx.stroke();
+
+  // 頭頂障礙（畫在角色上面）
+  for (let r = Math.max(0, r0); r <= Math.min(G.rows - 1, r1); r++) for (let c = 0; c < COLS; c++) {
+    const o = G.cells[r][c].obj;
+    if (!o || o.kind !== 'overhead') continue;
+    drawObjRect(o.img, c, r, o.w, -0.42 * T);
+    const bob = Math.sin(now / 260 + c) * 3;
+    drawImg('icon_overhead_warning', (c + 0.62) * T, (r - 0.55) * T + bob, T * 0.36, T * 0.36);
+  }
+
+  // 驚嘆號、讚美星星
+  if (now < G.exclaimUntil) {
+    const bob = Math.sin(now / 70) * 3;
+    drawImg('effect_exclamation', (dp.c + 0.32) * T, (dp.r - 0.45) * T + bob, T * 0.36, T * 0.36);
+  }
+  if (now < G.praiseUntil) {
+    for (let i = 0; i < 3; i++) {
+      const a = now / 300 + i * 2.1;
+      drawImg('effect_star', (dp.c + 0.5) * T + Math.cos(a) * T * 0.55 - T * 0.15, (dp.r + 0.1) * T + Math.sin(a) * T * 0.3 - T * 0.15, T * 0.3, T * 0.3);
+    }
+  }
+  ctx.restore();
+}
+
+function drawObjRect(key, c, r, wT, dy) {
+  const im = IMG[key]; if (!im) return;
+  const w = wT * T, h = w * im.naturalHeight / im.naturalWidth;
+  ctx.drawImage(im, (c + 0.5) * T - w / 2, (r + 0.5) * T - h / 2 + dy, w, h);
+}
+
+function drawObj(o, c, r, now) {
+  const cx = (c + 0.5) * T, bottom = (r + 1) * T;
+  if (o.kind === 'light') {
+    const it = G.inters.find(i => i.curbRow === r);
+    drawFit('deco_traffic_light', cx, bottom - 0.05 * T, o.w);
+    drawFit(it && it.light === 'green' ? 'deco_traffic_light_green' : 'deco_traffic_light_red', cx, bottom - 0.05 * T, o.w);
+    return;
+  }
+  if (o.kind === 'person') {
+    const p = o.person;
+    if (p.type === 'chicken') { drawFit('obstacle_chicken_cutlet', cx, bottom - 0.12 * T, 0.75); return; }
+    const key = p.after ? (p.type === 'pet' ? 'passerby_walk_1' : 'passerby_walk_2') : (p.type === 'pet' ? 'passerby_pet' : 'passerby_food');
+    drawFit(key, cx, bottom - 0.04 * T, 1.05);
+    return;
+  }
+  drawFit(o.img, cx, bottom - (o.kind === 'deco' ? -0.05 * T : 0.08 * T), o.w);
+}
+
+function drawChar(who, st, p, now) {
+  let key;
+  if (who === 'dog' && st.sitUntil && now < st.sitUntil && !st.moving) key = 'dog_up_stop';
+  if (!key) {
+    if (st.moving) {
+      const f = 1 + Math.floor(((now - st.t0) / (MOVE_MS / 3))) % 3;
+      key = `${who}_${st.dir}_${f}`;
+    } else key = `${who}_${st.dir}_stop`;
+  }
+  drawFit(key, (p.c + 0.5) * T, (p.r + 1) * T - 0.06 * T, who === 'dog' ? 1.0 : 1.08);
+}
+
+// ---------- 按鈕提示（3 秒沒動作就發光） ----------
+const HINT_MS = 3000;
+function updateHints(now) {
+  if (G.sub !== G.hintSub) {
+    G.hintSub = G.sub; G.hintAt = now; G.hinted = false;
+    $('cStop').classList.remove('hint'); $('cUp').classList.remove('hint');
+  }
+  if (G.hinted || now - G.hintAt < HINT_MS || busy(now)) return;
+  if (G.sub === 'curb') {
+    G.hinted = true; $('cStop').classList.add('hint'); Sound.hint();
+    say('提示：按下發光的「停」按鈕', 'info', 0);
+  } else if (G.sub === 'go') {
+    G.hinted = true; $('cUp').classList.add('hint'); Sound.hint();
+    say('提示：主人說可以走了，按下發光的「前進」按鈕', 'info', 0);
+  }
+}
+function clearHints() { $('cStop').classList.remove('hint'); $('cUp').classList.remove('hint'); }
+
+// ---------- 主迴圈 ----------
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (mode === 'play' && G) {
+    runTimers(now);
+    updateCars(dt);
+    if (G.sub === 'listening') updateListening(now);
+    updateHints(now);
+    if (G.sub === 'refuse') updateRefuse(now);
+    const target = camTarget();
+    G.camY += (target - G.camY) * Math.min(1, dt * 6);
+    render(now);
+  }
+  requestAnimationFrame(loop);
+}
+
+// ---------- 畫面切換 ----------
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('show'));
+  $(id).classList.add('show');
+}
+function goTitle() {
+  mode = 'title';
+  clearHints();
+  hideSay();
+  $('eventBox').classList.remove('show');
+  $('missionBox').classList.remove('show');
+  document.querySelectorAll('.confetti').forEach(e => e.remove());
+  updateCounter();
+  show('screenTitle');
+  if (Sound.ctx) Sound.startBgm();
+}
+function startLevel(key) {
+  Sound.unlock();
+  Sound.click();
+  Sound.startBgm();
+  layout();
+  newGame(key);
+  mode = 'play';
+  show('screenGame');
+  const L = G.L;
+  $('mTitle').textContent = `${L.name}任務`;
+  $('mTitle').style.color = L.color;
+  $('mDest').textContent = `帶主人從學校走到「${L.dest}」！`;
+  $('mTips').innerHTML = L.tips.map(t => `<li>${t}</li>`).join('');
+  $('missionBox').classList.add('show');
+}
+$('btnGo').addEventListener('click', () => {
+  Sound.unlock(); Sound.click(); Sound.good();
+  $('missionBox').classList.remove('show');
+  G.sub = 'walk';
+  say('出發囉！跟著導盲磚走吧！', 'owner', 2000);
+});
+document.querySelectorAll('.gradeBtn').forEach(b => b.addEventListener('click', () => startLevel(b.dataset.level)));
+
+function showClear() {
+  const L = G.L;
+  mode = 'clear';
+  const sc = $('screenClear');
+  sc.style.setProperty('--gc', L.color);
+  $('clearGrade').textContent = `${L.name}　任務完成`;
+  $('clearDest').textContent = `成功帶主人抵達「${L.dest}」`;
+  show('screenClear');
+  // 彩帶
+  for (let i = 0; i < 40; i++) {
+    const im = document.createElement('img');
+    im.className = 'confetti';
+    im.src = `assets/ui/effect_confetti_${1 + (i % 4)}.png`;
+    im.style.left = Math.random() * 100 + 'vw';
+    im.style.animationDuration = (2.6 + Math.random() * 2.4) + 's';
+    im.style.animationDelay = (Math.random() * 1.5) + 's';
+    sc.appendChild(im);
+  }
+}
+$('btnNext').addEventListener('click', () => { Sound.unlock(); Sound.click(); goTitle(); });
+
+// 長按回首頁（避免學生誤觸）
+(() => {
+  const btn = $('homeBtn'), ring = $('homeRing'), hint = $('homeHint');
+  let t0 = 0, raf = 0;
+  const tick = () => {
+    const k = Math.min(1, (performance.now() - t0) / 900);
+    ring.style.clipPath = `inset(0 ${100 - k * 100}% 0 0)`;
+    if (k >= 1) { cancel(); goTitle(); return; }
+    raf = requestAnimationFrame(tick);
+  };
+  const cancel = () => { cancelAnimationFrame(raf); ring.style.clipPath = 'inset(0 100% 0 0)'; hint.style.display = 'none'; };
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); t0 = performance.now(); hint.style.display = 'block'; raf = requestAnimationFrame(tick); });
+  btn.addEventListener('pointerup', cancel);
+  btn.addEventListener('pointerleave', cancel);
+  btn.addEventListener('pointercancel', cancel);
+})();
+
+// ---------- 過關人數統計（存在這台平板上） ----------
+function getCounts() {
+  try { return JSON.parse(localStorage.getItem('wangwang_counts') || '{}'); } catch (e) { return {}; }
+}
+function addCount(key) {
+  try { const c = getCounts(); c[key] = (c[key] || 0) + 1; localStorage.setItem('wangwang_counts', JSON.stringify(c)); } catch (e) {}
+}
+function updateCounter() {
+  const c = getCounts();
+  $('counter').textContent = `本機過關人數　低 ${c.low || 0}｜中 ${c.mid || 0}｜高 ${c.high || 0}`;
+}
+
+// 第一次觸碰畫面時啟動聲音（iPad 規定要使用者先按過才能出聲）
+document.addEventListener('pointerdown', () => {
+  const first = !Sound.ctx;
+  Sound.unlock();
+  if (first && mode === 'title') Sound.startBgm();
+}, true);
+$('muteBtn').addEventListener('click', () => {
+  Sound.unlock(); Sound.setMuted(!Sound.muted);
+  $('muteBtn').textContent = Sound.muted ? '🔇' : '🔊';
+});
+
+// ---------- 啟動 ----------
+loadAssets().then(() => {
+  $('loading').style.display = 'none';
+  $('muteBtn').textContent = Sound.muted ? '🔇' : '🔊';
+  layout();
+  goTitle();
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>

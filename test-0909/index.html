@@ -347,7 +347,6 @@ h3.sub{margin:22px 0 0}
     <p class="lead">架上的遊戲卡匣，挑一片抽出來玩吧！</p>
     <div class="shelf" id="gameList" role="list"></div>
     <div class="gdetail" id="gameDetail" aria-live="polite"></div>
-    <p class="sample">「財富氣象台」和「Once upon a Time灣」的年級、時間是暫填的。</p>
   </section>
   <section class="room" id="room-dev" role="dialog" aria-modal="true" aria-labelledby="h-dev">
     <div class="rh"><h2 id="h-dev" tabindex="-1">施工中的小店・開發中</h2><button class="back">← 回巷子</button></div>
@@ -371,12 +370,12 @@ h3.sub{margin:22px 0 0}
     <div class="wish">
       <div class="box">
         <h3>許個願</h3>
-        <p class="fhint">一個角色、一種玩法、一段在學校遇過的事，都可以許願。願望只有作者看得到；實現了，會出現在下面的「實現了的願望」。</p>
+        <p class="fhint">一個題目、一個角色、一種玩法，都可以許願。願望只有作者看得到；實現了，會出現在下面的「實現了的願望」。</p>
         <form class="fgrid" id="wishForm"><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="row"><div><label for="wishName">暱稱（選填）</label><input id="wishName" maxlength="12" placeholder="用綽號就好"></div>
           <div><label for="wishMail">Email（選填）</label><input id="wishMail" type="email" maxlength="80" placeholder="想讓作者回信再留"></div></div>
           <label for="wishText">你的願望</label>
-          <div class="chips" data-for="wishText"><button type="button">我希望巷仔內出現一款關於＿＿的遊戲</button><button type="button">我想在遊戲裡當＿＿</button><button type="button">我在學校遇過一件事：</button></div>
+          <div class="chips" data-for="wishText"><button type="button">我希望巷仔內出現一款關於＿＿的遊戲</button><button type="button">我想在遊戲裡當＿＿</button><button type="button" data-v="我想玩像＿＿一樣的遊戲">我想玩像＿＿一樣的遊戲（紙牌、棋子、冒險、解謎⋯⋯）</button></div>
           <textarea id="wishText" rows="3" maxlength="200" placeholder="例：想當一天圖書館員，幫書找到回家的路"></textarea>
           <p class="fhint safe">不用登入。暱稱請用綽號；內容請不要寫真實姓名、電話、學校或公司名稱。</p>
           <p class="fhint">Email 只有作者看得到。小朋友請找大人一起填。</p>
@@ -440,11 +439,11 @@ var RAIN=false,TOD='day',ZEN=false,COT=false; // 氛圍狀態（下雨、時段�
 
 /* ---------- 內容 ---------- */
 const GAMES=[
- {id:'ding',title:'叮！你有新訊息',grade:'六年級',topic:'資訊安全・AI',mins:'約 15 分鐘',url:'https://cheng136656036-web.github.io/ding-new-message/',isNew:true},
- {id:'wealth',title:'財富氣象台',grade:'高年級',topic:'理財素養',mins:'約 20 分鐘',url:'https://cheng136656036-web.github.io/wealth-weather-game/'},
- {id:'ouat',title:'Once upon a Time灣',grade:'中高年級',topic:'臺灣的故事',mins:'約 15 分鐘',url:'https://cheng136656036-web.github.io/once-upon-a-time-wan/'}
+ {id:'ding',title:'叮！你有新訊息',grade:'六年級',topic:'資訊安全・AI',mins:'約 20 分鐘',url:'https://masiongalley.github.io/ding-new-message/',isNew:true},
+ {id:'wealth',title:'財富氣象台',grade:'高年級',topic:'理財素養',mins:'約 30 分鐘',url:'https://masiongalley.github.io/wealth-weather-game/'},
+ {id:'ouat',title:'Once upon a Time灣',grade:'高年級',topic:'時間線・臺灣的故事',mins:'約 20 分鐘',url:'https://masiongalley.github.io/once-upon-a-time-wan/'}
 ];
-$('#gameList').innerHTML=GAMES.map(g=>`<div class="slot" role="listitem"><button class="cart" type="button" id="g-${g.id}" data-id="${g.id}" aria-label="${esc(g.title)}">${g.isNew?'<span class="tag">NEW</span>':''}<img src="assets/img/cover-${g.id}.webp" alt="" loading="lazy"><span class="nm">${esc(g.title)}</span></button></div>`).join('');
+$('#gameList').innerHTML=GAMES.map(g=>`<div class="slot" role="listitem"><button class="cart" type="button" id="g-${g.id}" data-id="${g.id}" aria-label="${esc(g.title)}">${g.isNew?'<span class="tag">NEW</span>':''}<img src="assets/img/cover2-${g.id}.webp" alt="" loading="lazy"><span class="nm">${esc(g.title)}</span></button></div>`).join('');
 function showGame(id){const g=GAMES.find(x=>x.id===id);document.querySelectorAll('.cart').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
  $('#gameDetail').innerHTML=`<h3>${esc(g.title)}</h3><div class="meta"><span>${esc(g.grade)}</span><span>${esc(g.topic)}</span><span>${esc(g.mins)}</span></div><div class="acts">${g.url?`<a class="btn solid" href="${esc(g.url)}" target="_blank" rel="noopener">開始玩 ↗</a>`:'<span class="fb">連結準備中</span>'}<a class="fb" href="#wish">玩完了？去許願池跟作者說說</a></div>`}
 document.querySelectorAll('.cart').forEach(c=>c.addEventListener('click',()=>showGame(c.dataset.id)));
@@ -458,7 +457,7 @@ if(newSeen)$('#newPill').hidden=true;
 $('#newPill').addEventListener('click',()=>{markNewSeen();setTimeout(()=>showGame(NEWG.id),50)});
 $('#g-'+NEWG.id).addEventListener('click',markNewSeen);
 const DEV=[
- {id:'dog',title:'導盲犬汪汪出任務',pct:80,sub:'特教宣導・園遊會闖關',url:'https://cheng136656036-web.github.io/guide-dog-mission/'},
+ {id:'dog',title:'導盲犬汪汪出任務',pct:80,sub:'特教宣導・園遊會闖關',url:'https://masiongalley.github.io/guide-dog-mission/'},
  {id:'demo',title:'民主社會運作',pct:25,sub:'六年級社會・設計中'},
  {id:'pre',title:'史前時代',pct:15,sub:'五年級社會・討論中'}];
 const OPEN_AT=60;
@@ -495,7 +494,7 @@ function api(data,note,rlKey,done){
 const apiGet=a=>API_URL?fetch(API_URL+'?action='+a).then(r=>r.json()):Promise.resolve({ok:true,list:[]});
 /* 提示詞：點一下帶入（空的就填入，有字就接在後面） */
 document.querySelectorAll('.chips').forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=$('#'+c.dataset.for);
- f.value=f.value.trim()?f.value.trim()+' '+b.textContent:b.textContent;f.focus();const k=f.value.indexOf('＿＿');if(k>-1)f.setSelectionRange(k,k+2)}));
+ const v=b.dataset.v||b.textContent;f.value=f.value.trim()?f.value.trim()+' '+v:v;f.focus();const k=f.value.indexOf('＿＿');if(k>-1)f.setSelectionRange(k,k+2)}));
 /* 留言板 */
 const drawG=list=>{$('#guestList').innerHTML=list.length?list.map(g=>`<li><b>${esc(g.n)}${g.w?'（'+esc(g.w)+'）':''}</b><span>${esc(g.t)}</span><small>${esc(g.d||'')}</small></li>`).join(''):'<li class="empty">還沒有人留言，當第一個簽到的人吧！</li>'};
 let guestCache=null;const loadG=()=>{if(guestCache)return;apiGet('guest').then(j=>{guestCache=j.list||[];drawG(guestCache)}).catch(()=>drawG([]))};
