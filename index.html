@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>馬上來 巷仔內｜施工中</title>
+<meta name="description" content="馬上來 巷仔內 Come On In, Ma-Siong — 巷子裡的小遊戲柑仔店，施工中，馬上就來！">
+<meta property="og:title" content="馬上來 巷仔內｜施工中">
+<meta property="og:description" content="巷子裡的小遊戲柑仔店，施工中，馬上就來！">
+<meta property="og:image" content="https://masiongalley.github.io/img/icon.png">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<style>
+:root{--ink:#232220;--paper:#f6eddb;--blue:#1f4fd8;--brick:#b8644f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+main{max-width:520px}
+.ma{width:min(58vw,240px);height:auto;transform-origin:50% 95%;animation:sway 3.6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+h1{font-size:clamp(30px,7vw,44px);margin:18px 0 0;letter-spacing:.06em}
+.en{font-style:italic;color:var(--blue);font-size:clamp(16px,3.6vw,20px);margin:2px 0 22px}
+.sign{display:inline-block;border:2.5px solid var(--ink);background:#fffdf6;border-radius:14px;padding:12px 22px;font-size:clamp(17px,4vw,21px);box-shadow:4px 4px 0 var(--ink)}
+.sign b{color:var(--brick)}
+.tape{height:14px;margin:28px auto 0;width:min(80vw,360px);background:repeating-linear-gradient(-45deg,#f2c230 0 14px,#232220 14px 28px);border-radius:3px;opacity:.85}
+@media (prefers-reduced-motion:reduce){.ma{animation:none}}
+</style>
+</head>
+<body>
+<main>
+ <img class="ma" src="img/ma-hairflick.webp" alt="吉祥物馬上在撥頭髮">
+ <h1>馬上來 巷仔內</h1>
+ <p class="en">Come On In, Ma-Siong</p>
+ <p class="sign">巷仔內施工中，<b>馬上就來！</b></p>
+ <div class="tape" aria-hidden="true"></div>
+</main>
+</body>
+</html>
