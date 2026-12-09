@@ -938,7 +938,7 @@ function cotSleep(){COT=true;mode=ZEN?'zen':'cot';clearInterval(frameT);hush();r
  cotUntil=Date.now()+(sleepPhase()==='late'?rnd(180000,300000):rnd(90000,160000));if(ZEN)timer=setTimeout(()=>{uncot();zenLoop()},rnd(60000,90000))}
 function goCot(){stop();hush();mode=ZEN?'zen':'toCot';walkTo('cot',ZEN?.03:.04,'walk',()=>{if(mode==='toCot'||mode==='zen')cotSleep()})}
 cotS.addEventListener('click',e=>{e.stopPropagation();if(ZEN)return;const ph=sleepPhase();uncot();stop();mode='busy';face=1;sprite('surprised');
- if(ph==='deep'){say('都十一點多了！快去睡覺啦～',3200);timer=setTimeout(goCot,rnd(9000,12000))}
+ if(ph==='deep'){say('都超過十一點了，快去睡覺了！',3200);timer=setTimeout(goCot,rnd(9000,12000))}
  else if(ph==='late'){say('哇，已經晚上十點多囉，要早點休息喔！',3200);timer=setTimeout(wander,3400)}
  else{say('馬上！我醒著！……其實有點睏。',2200);timer=setTimeout(wander,2400)}});
 function fireflies(){const box=$('#ffly');box.innerHTML='';if(RM||TOD!=='night'||RAIN||DRIZ||!(curSeason==='spring'||curSeason==='summer'))return;
