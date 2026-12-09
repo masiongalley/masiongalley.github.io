@@ -2,37 +2,948 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>馬上來 巷仔內｜施工中</title>
-<meta name="description" content="馬上來 巷仔內 Come On In, Ma-Siong — 巷子裡的小遊戲柑仔店，施工中，馬上就來！">
-<meta property="og:title" content="馬上來 巷仔內｜施工中">
-<meta property="og:description" content="巷子裡的小遊戲柑仔店，施工中，馬上就來！">
-<meta property="og:image" content="https://masiongalley.github.io/img/icon.png">
-<link rel="icon" href="img/icon.png">
-<link rel="apple-touch-icon" href="img/icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>馬上來 巷仔內</title>
+<meta name="description" content="有些事情，聽十遍不如自己玩一遍。巷子裡的小遊戲柑仔店，進來逛逛、玩玩看吧！">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="馬上來 巷仔內">
+<meta property="og:title" content="馬上來 巷仔內">
+<meta property="og:description" content="有些事情，聽十遍不如自己玩一遍。巷子裡的小遊戲柑仔店，進來逛逛、玩玩看吧！">
+<meta property="og:url" content="https://masiongalley.github.io/">
+<meta property="og:image" content="https://masiongalley.github.io/assets/img/og-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/icon.png">
+<link rel="apple-touch-icon" href="assets/img/icon.png">
+<meta name="theme-color" content="#f6eddb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=Lora:ital,wght@1,700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#232220;--paper:#f6eddb;--blue:#1f4fd8;--brick:#b8644f}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{background:var(--paper);color:var(--ink);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
-main{max-width:520px}
-.ma{width:min(58vw,240px);height:auto;transform-origin:50% 95%;animation:sway 3.6s ease-in-out infinite}
-@keyframes sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
-h1{font-size:clamp(30px,7vw,44px);margin:18px 0 0;letter-spacing:.06em}
-.en{font-style:italic;color:var(--blue);font-size:clamp(16px,3.6vw,20px);margin:2px 0 22px}
-.sign{display:inline-block;border:2.5px solid var(--ink);background:#fffdf6;border-radius:14px;padding:12px 22px;font-size:clamp(17px,4vw,21px);box-shadow:4px 4px 0 var(--ink)}
-.sign b{color:var(--brick)}
-.tape{height:14px;margin:28px auto 0;width:min(80vw,360px);background:repeating-linear-gradient(-45deg,#f2c230 0 14px,#232220 14px 28px);border-radius:3px;opacity:.85}
-@media (prefers-reduced-motion:reduce){.ma{animation:none}}
+/* VOICE 給孩子和老師的小世界：溫暖、悠閒，像走進一條放學後的巷子
+   IDEA 整個網站就是一塊 2.5D 的巷弄模型，點店面就走進那間店
+   PICTURE 四季會變的立體小街區，馬上在十字路上生活
+   COLOUR 午後米色地景、墨色字，藍白拖藍是主角，小黃標籤點綴
+   TYPE Noto Serif TC 900 標題、Noto Sans TC 內文、Lora 斜體寫 Shake Lane
+   LAYOUT 主畫面一個螢幕，不捲動；店內頁電腦是大視窗、手機是整頁 */
+:root{color-scheme:light;--bg:#f6eddb;--card:#fffdf6;--ink:#232220;--muted:#6b6457;--line:#ddd3bf;--soft:#f1e8d6;--blue:#1f4fd1;--yellow:#f2c94c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+a{color:inherit}
+img{max-width:100%;display:block}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;font:700 15px/1 "Noto Sans TC",sans-serif;text-decoration:none;border:2px solid var(--blue);background:var(--card);color:var(--blue);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn.solid{background:var(--blue);color:#fff}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.sample{font-size:13px;color:var(--muted);margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
- <img class="ma" src="img/ma-hairflick.webp" alt="吉祥物馬上在撥頭髮">
- <h1>馬上來 巷仔內</h1>
- <p class="en">Come On In, Ma-Siong</p>
- <p class="sign">巷仔內施工中，<b>馬上就來！</b></p>
- <div class="tape" aria-hidden="true"></div>
+
+<style>
+.top{position:fixed;inset:0 0 auto;z-index:30;display:flex;align-items:center;gap:10px;padding:12px max(16px,3vw);pointer-events:none}
+.top>*{pointer-events:auto}
+.logo{margin-right:auto;text-decoration:none;display:flex;align-items:baseline;gap:10px}
+.logo b{font:900 clamp(24px,2.6vw,32px)/1 "Noto Serif TC",serif}
+.logo i{font:italic 700 15px Lora,serif;color:var(--blue);white-space:nowrap}
+.story{margin-top:22px;background:var(--card);border:1px solid var(--line);padding:16px 20px;line-height:1.8}
+.story h3{margin:0 0 6px;font-size:20px}.story h4{margin:14px 0 2px;font-size:16px;color:var(--blue)}.story p{margin:6px 0}
+.story details{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}.story summary{cursor:pointer;font-weight:900;color:var(--blue)}
+.tb{min-height:42px;padding:0 14px;border:1.5px solid var(--blue);background:var(--card);color:var(--blue);font:700 14px "Noto Sans TC",sans-serif;cursor:pointer}
+.tb.solid{background:var(--blue);color:#fff}
+.burger{width:44px;height:42px;border:1.5px solid var(--ink);background:var(--card);cursor:pointer;padding:10px 11px}
+.burger span{display:block;height:2px;background:var(--ink);margin:4px 0}
+.menu{position:fixed;top:64px;right:max(16px,3vw);z-index:40;width:220px;background:var(--card);border:1.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:8px;display:none}
+.menu.open{display:block}
+.menu a,.menu button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:none;font:500 16px "Noto Sans TC",sans-serif;text-decoration:none;color:var(--ink);cursor:pointer}
+.menu a:hover,.menu button:hover{background:var(--soft);color:var(--blue)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.menu small{display:block;padding:4px 12px;color:var(--muted);font-size:13px}
+@media(max-width:600px){.logo i{display:none}#shakeTop{display:none}}
+</style>
+<header class="top">
+  <a class="logo" href="#lane"><b>馬上來 巷仔內</b><i>Come On In, Ma-Siong</i></a>
+  <button class="tb solid" id="summonBtn">馬上來！</button>
+  <button class="burger" id="burger" aria-label="選單" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+</header>
+<nav class="menu" id="menu" aria-label="選單">
+  <a href="#games">遊戲</a><a href="#dev">開發中</a><a href="#share">公佈欄</a><a href="#guest">留言板</a><a href="#wish">許願池</a><a href="#about">關於作者</a>
+  <hr><small>預覽版：意見信箱和支持連結之後再接上。</small>
+</nav>
+
+<style>
+.stage{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 12px 12px}
+.dio{position:relative;width:min(100%,calc((100svh - 96px) * 4 / 3));aspect-ratio:4/3;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.dio>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 80%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 80%,transparent 100%);transition:transform .25s cubic-bezier(.3,1.6,.5,1),filter .25s}
+.dio>img.hot{transform:translateY(-1.2%);filter:drop-shadow(0 0 6px #ffd86b) drop-shadow(0 0 14px rgba(255,200,80,.7)) brightness(1.06)}
+.dio.pointer{cursor:pointer}
+.dio>img.vine{display:none}.dio.winter>img.vine{display:block}
+#pondFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-mask-image:url(assets/block/pond-water.webp);mask-image:url(assets/block/pond-water.webp);-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.pin{position:absolute;transform:translate(-50%,-100%);z-index:3;font:700 14px "Noto Sans TC",sans-serif;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:3px 12px;white-space:nowrap;cursor:pointer;animation:pin 2.4s ease-in-out infinite;box-shadow:2px 2px 0 var(--ink)}
+.pin::after{content:"";position:absolute;left:50%;bottom:-7px;width:8px;height:8px;background:inherit;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+.pin:hover,.pin.hot{background:var(--blue);color:#fff}
+.pin .new{position:absolute;top:-10px;right:-14px;background:var(--yellow);color:var(--ink);border:1.5px solid var(--ink);font-size:11px;padding:0 5px;border-radius:6px}
+@keyframes pin{50%{translate:0 -5px}}
+.glow{position:absolute;z-index:1;width:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,214,120,.75),rgba(255,214,120,0) 70%);transform:translate(-50%,-50%);pointer-events:none;animation:glow 3.2s ease-in-out infinite}
+@keyframes glow{50%{opacity:.45;scale:.85}}
+.hint{position:absolute;left:max(16px,3vw);bottom:16px;font-size:15px;color:var(--muted);max-width:280px;line-height:1.5}
+.hint b{color:var(--ink)}
+.seasons{position:absolute;right:max(16px,3vw);bottom:16px;display:flex;align-items:center;gap:4px;font:700 13px "Noto Sans TC",sans-serif;color:var(--muted)}
+.seasons span{margin-right:4px}
+.seasons button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:700 14px "Noto Sans TC",sans-serif;cursor:pointer}
+.seasons button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.corner{position:absolute;right:max(16px,3vw);bottom:16px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:6}
+.corner .seasons{position:static}
+.pintog{font:700 13px "Noto Sans TC",sans-serif;background:var(--card);color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.pintog:hover{background:var(--yellow)}
+body.nopins .pin{opacity:0;pointer-events:none;transform:translate(-50%,-90%)}
+.pin{transition:opacity .25s,transform .25s}
+/* 人氣門牌 */
+.hitc{position:absolute;left:max(16px,3vw);bottom:92px;width:230px;z-index:5;filter:drop-shadow(0 6px 8px rgba(60,30,10,.25))}
+.hitc img{display:block;width:100%;height:auto}
+.hitc .dpt{position:absolute;left:13.8%;top:32.1%;width:71.9%;height:43%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-shadow:0 1px 0 rgba(0,0,30,.5);line-height:1.15}
+.hitc .t{font-size:11px;font-weight:900;letter-spacing:.14em;opacity:.92}
+.hitc .r{font-size:12.5px;font-weight:700;white-space:nowrap}
+.hitc .r b{font-size:17px;font-weight:900;letter-spacing:.03em;margin:0 1px;font-variant-numeric:tabular-nums}
+.hitc.off{display:none}
+.jq{gap:8px;background:rgba(255,253,246,.82);border:1.5px solid var(--ink);padding:5px 12px 5px 6px;border-radius:999px;pointer-events:none}
+.jq .jqs{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;margin:0;color:#fff;font-size:13px;background:var(--blue)}
+.jq b{color:var(--ink);font-size:14px;letter-spacing:.1em}
+.newpill{position:absolute;top:72px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:6px 14px;text-decoration:none;font-weight:700;white-space:nowrap}
+.newpill[hidden]{display:none}.newpill{transition:opacity .35s,transform .35s}.newpill.bye{opacity:0;transform:translateX(-50%) translateY(-12px)}
+.newpill .tag{background:var(--yellow);font-size:13px;padding:1px 8px}
+@media(max-width:820px){.hint{display:none}.newpill{top:66px;font-size:14px}}
+/* 手機直式：巷子放大，門牌和節氣收進左右下方的空三角，收起標籤放左上 */
+@media(max-aspect-ratio:4/5){.stage{--dt:max(112px,calc((100svh - 96vw)/2 + 20px));justify-content:flex-start;padding-top:var(--dt);overflow:hidden}.dio{width:128vw;flex:none}
+.corner{position:absolute;right:10px;top:calc(var(--dt) + 96vw*.83);bottom:auto;flex-direction:column;align-items:flex-end;gap:0}
+.pintog{position:fixed;left:12px;top:108px;font-size:12px;padding:4px 10px;z-index:7}
+.hitc{position:absolute;left:8px;top:calc(var(--dt) + 96vw*.74);bottom:auto;width:124px;margin:0;filter:drop-shadow(0 3px 4px rgba(60,30,10,.22))}
+.hitc .t{font-size:6px;letter-spacing:.08em}.hitc .r{font-size:7.5px}.hitc .r b{font-size:10px}
+.quick,.mhint{display:none!important}}
+@media(max-width:600px){#shakeTop{display:inline-flex;align-items:center}.top{gap:6px}.top .btn{padding:7px 10px;font-size:14px}.logo b{font-size:22px}}
+.mhint{display:none;margin:14px 0 0;color:var(--muted);font-size:15px;text-align:center}
+.quick{display:none;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+.pin{font-size:clamp(11px,1.6vw,14px);padding:2px clamp(7px,1.2vw,12px)}
+/* ===== 巷仔內的氛圍：白天黃昏晚上、風鈴、下雨、魚池、放空 ===== */
+.dio>img.pc{inset:auto;height:auto;-webkit-mask-image:none;mask-image:none}
+.dio>img.amb{display:none}
+html[data-tod=night] .dio>img.nl{display:block}
+html[data-tod=dusk] .dio>img.nl{display:block;opacity:.5}
+html[data-tod=night] .dio>img#cotL{display:block}
+html.cotting .dio>img#cotS{display:block;pointer-events:auto;cursor:pointer}
+html.cotting .dio>img#cotL{display:none}
+html.cotting #ma{opacity:0;pointer-events:none}
+.dio>img#chime{pointer-events:auto;cursor:pointer}
+html[data-tod=night] #chime,html[data-tod=night] .kjump,html[data-tod=night] .frog,html[data-tod=night] .petal{filter:brightness(.6) saturate(.8)}
+html[data-tod=dusk] #chime,html[data-tod=dusk] .kjump,html[data-tod=dusk] .frog,html[data-tod=dusk] .petal,html[data-tod=dusk] #pondFx{filter:brightness(.92) sepia(.14)}
+html[data-tod=night] #pondFx{filter:brightness(.6) saturate(.75)}
+html[data-tod=night] #maImg{filter:brightness(.86) saturate(.88)}
+html[data-tod=dusk] #maImg{filter:sepia(.12)}
+html[data-tod=night] .dio>img.hol-xmas:not(.blink){filter:brightness(.62) saturate(.85)}
+html[data-tod=night] .stage{background:radial-gradient(ellipse 75% 70% at 50% 48%,#8291a5 50%,#6f7b91)}
+html[data-tod=dusk] .stage{background:linear-gradient(180deg,#e3c2a8,#d8b9aa)}
+.stage{transition:background 2s}
+html[data-tod=night] .glow{width:15%;background:radial-gradient(circle,rgba(255,214,120,.6),rgba(255,214,120,0) 70%)}
+html.rain .dio>img:not(.nl):not(.blink){filter:brightness(.86) saturate(.75)}
+html.rain:not([data-tod=night]):not([data-tod=dusk]) .stage{background:#e6e2da}
+#rainFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 75%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 75%,transparent 100%)}
+.dio>img.kjump,.dio>img.frog,.dio>img.petal{position:absolute;inset:auto;pointer-events:none;z-index:1;height:auto;-webkit-mask-image:none;mask-image:none}
+.dio>img.frog{width:3.2%;translate:-50% -100%;transition:opacity 1.2s}
+#ffly{position:absolute;inset:0;pointer-events:none;z-index:2}
+.ff{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff6a8;box-shadow:0 0 6px 3px rgba(255,236,120,.65);animation:ffl var(--d) ease-in-out infinite alternate,ffb 2.8s ease-in-out infinite;animation-delay:var(--w),var(--w)}
+@keyframes ffl{to{translate:var(--dx) var(--dy)}}
+@keyframes ffb{0%,100%{opacity:.1}50%{opacity:1}}
+.dio{transition:transform 1.6s ease}
+body.zen .dio{transform:scale(1.14);transition:transform 40s ease-in-out}
+body.zen .top,body.zen .menu,body.zen .pin,body.zen .corner,body.zen .hitc,body.zen .newpill,body.zen .hint,body.zen .mhint,body.zen .quick,body.zen #bubble,body.zen .pintog,body.zen .ambdev{opacity:0!important;pointer-events:none!important}
+.top,.corner,.hitc,.newpill,.hint,.ambdev{transition:opacity .8s}
+.zenhint{position:fixed;left:50%;bottom:26px;translate:-50% 0;margin:0;z-index:9;background:rgba(255,253,246,.85);border:1.5px solid var(--ink);border-radius:999px;padding:6px 16px;font-size:14px;opacity:0;pointer-events:none;transition:opacity 1s}
+.zenhint.on{opacity:1}
+.credit{font-size:13px;color:var(--muted);margin:6px 0 0}.credit a{color:inherit}
+.ambdev{position:fixed;left:8px;bottom:8px;z-index:8;font-size:12px;background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:4px 8px;max-width:calc(100vw - 16px)}
+.ambdev summary{cursor:pointer;font-weight:700}
+.ambdev div{margin-top:4px;white-space:nowrap}
+.ambdev button{font:12px "Noto Sans TC",sans-serif;margin:1px;padding:2px 7px;border:1px solid var(--ink);border-radius:999px;background:#fff;cursor:pointer}
+.ambdev button.on{background:var(--blue);color:#fff}
+@media(max-aspect-ratio:4/5){.pintog.ctog{position:static;font-size:12px;padding:4px 10px;margin:0 0 6px}}
+</style>
+<main class="stage" id="lane">
+  <a class="newpill" href="#games" id="newPill"><span class="tag">新遊戲</span><span id="newTitle">叮！你有新訊息</span></a>
+  <div class="dio" id="dio" aria-label="馬上來 巷仔內立體街區">
+    <img id="dioBase" src="assets/block/base-winter.webp" alt="" fetchpriority="high">
+    <img data-k="pond" src="assets/block/pond-water.webp" alt="">
+    <canvas id="pondFx" aria-hidden="true"></canvas>
+    <img data-k="pond" src="assets/block/pond-rim.webp" alt="">
+    <img class="amb nl" src="assets/block/night-pond-lights.webp" alt="" aria-hidden="true">
+    <img data-k="shop" src="assets/block/shop.webp" alt="">
+    <img data-k="shop" class="vine" src="assets/block/vine-winter.webp" alt="">
+    <img class="pc" id="chime" src="assets/amb/chime-1.webp" alt="風鈴" title="風鈴" style="left:45.4375%;top:28.833%;width:1.3125%">
+    <img class="hol hol-xmas" src="assets/block/xmas-lights.webp" alt="" aria-hidden="true">
+    <img class="hol hol-xmas blink" src="assets/block/xmas-lights-glow.webp" alt="" aria-hidden="true">
+    <img class="hol hol-xmas" src="assets/block/xmas-tree.webp" alt="" aria-hidden="true">
+    <img data-k="build" src="assets/block/build.webp" alt="">
+    <img data-k="board" src="assets/block/noticeboard2-board.webp" alt="">
+    <img data-k="chalk" src="assets/block/noticeboard2-chalk.webp" alt="">
+    <img class="amb nl" src="assets/block/night-board-lamp.webp" alt="" aria-hidden="true">
+    <img class="amb pc" id="cotL" src="assets/amb/cot.webp" alt="" aria-hidden="true" style="left:61.625%;top:51.167%;width:11.1875%">
+    <img class="amb pc" id="cotS" src="assets/amb/cot-sleep-1.webp" alt="在行軍床上睡覺的馬上" style="left:61.625%;top:50.917%;width:11.1875%">
+    <img data-k="slippers" src="assets/block/slippers.webp" alt="">
+    <span class="glow" style="left:59%;top:15.5%"></span>
+    <div id="ma" role="img" aria-label="吉祥物馬上"><i class="shd"></i><img id="maImg" src="assets/ma/ma-walk-1.webp" alt="" draggable="false"></div>
+    <div id="ffly" aria-hidden="true"></div>
+    <canvas id="rainFx" aria-hidden="true"></canvas>
+  </div>
+  <p class="hint"><b>點點看巷子裡的東西</b>，每一間都能走進去逛。</p>
+  <div class="hitc" id="hitc" aria-label="馬上來 巷仔內人氣"><img src="assets/img/doorplate.webp" alt="" width="545" height="234"><div class="dpt"><span class="t">馬上來 巷仔內　人氣</span><span class="r">今日 <b id="hitToday">—</b>｜累積 <b id="hitTotal">—</b></span></div></div>
+  <div class="corner"><button class="pintog" id="pinTog" type="button" aria-pressed="false">收起標籤</button>
+  <button class="pintog ctog" id="sndTog" type="button" aria-pressed="false">聲音：關</button>
+  <button class="pintog ctog" id="zenBtn" type="button">放空一下</button>
+  <div class="seasons jq" id="jieqi" aria-label="現在的節氣"><span class="jqs" id="jqSea"></span><b id="jqName"></b></div></div>
+  <p class="mhint">點點巷子裡的店，每一間都能走進去逛</p>
+  <p class="zenhint" id="zenHint">♪ 放空中……點一下畫面就回來</p>
+  <details class="ambdev" id="ambDev"><summary>預覽切換（暫時）</summary>
+   <div>時間 <button data-tod="auto" class="on">自動</button><button data-tod="day">白天</button><button data-tod="dusk">黃昏</button><button data-tod="night">晚上</button></div>
+   <div>天氣 <button data-rain="auto" class="on">自動</button><button data-rain="1">下雨</button><button data-rain="0">放晴</button></div>
+   <div>季節 <button data-sea="spring">春</button><button data-sea="summer">夏</button><button data-sea="autumn">秋</button><button data-sea="winter">冬</button></div>
+   <div>事件 <button data-ev="breeze">微風</button><button data-ev="jump">魚跳</button><button data-ev="frog">青蛙</button><button data-ev="special">特別的魚</button></div>
+  </details>
+  <div class="quick"><a class="btn solid" href="#games">進柑仔店挑遊戲</a></div>
 </main>
+
+<style>
+#ma{position:absolute;left:0;top:0;z-index:5;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;will-change:transform}
+#ma img{display:block;transform-origin:50% 100%;filter:drop-shadow(0 2px 1px rgba(0,0,0,.18))}
+/* 公佈欄＋留言板 小木牌上的字（跟著木牌的斜度） */
+.sign{position:absolute;transform:translate(-50%,-50%) skewY(14deg);font-weight:900;font-size:calc(var(--dw,900px)*.0085);line-height:1;letter-spacing:.08em;color:#4a2f17;text-shadow:0 1px 0 rgba(255,240,210,.55);white-space:nowrap;pointer-events:none;z-index:2}
+/* 節日布置：只在該節日顯示 */
+.dio img.hol{display:none;pointer-events:none}
+html[data-holiday=xmas] .dio img.hol-xmas{display:block}
+.dio img.blink{animation:blink 1.6s steps(2,jump-none) infinite}
+@keyframes blink{0%{opacity:0}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dio img.blink{animation:none;opacity:.6}}
+.kid{position:absolute;left:0;top:0;z-index:4;pointer-events:none;transition:opacity .9s;will-change:transform}
+.kid img{display:block;width:100%;height:100%}
+.kid .shd{position:absolute;left:50%;bottom:0;width:60%;height:12%;transform:translate(-50%,45%);border-radius:50%;background:radial-gradient(closest-side,rgba(40,28,18,.45),rgba(40,28,18,.15) 60%,transparent);z-index:-1}
+.kid.gone{opacity:0}
+#ma .shd{position:absolute;left:50%;bottom:0;width:var(--sw,52%);height:var(--sh,12px);transform:translate(-50%,45%);border-radius:50%;background:radial-gradient(closest-side,rgba(40,28,18,.55),rgba(40,28,18,.28) 60%,transparent);z-index:-1;pointer-events:none}
+.pel{position:absolute;left:0;top:0;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#7a542e;z-index:6;pointer-events:none}
+#ma.run img{animation:trot .3s infinite linear}
+#ma.breathe img{animation:breathe 2.6s infinite ease-in-out}
+@keyframes trot{50%{translate:0 -3px}}
+@keyframes breathe{50%{scale:1.01 1.025}}
+#bubble{position:fixed;left:0;top:0;z-index:20;max-width:240px;background:var(--card);color:var(--ink);border:2.5px solid var(--ink);border-radius:18px;padding:8px 14px;font:500 15px/1.5 "Noto Sans TC",sans-serif;opacity:0;transition:opacity .2s;pointer-events:none}
+#bubble::after{content:"";position:absolute;left:var(--tail,50%);bottom:-13px;width:18px;height:14px;background:var(--card);border:2.5px solid var(--ink);border-top:0;border-left:0;transform:translateX(-50%) skewX(-28deg) rotate(18deg)}
+#bubble.on{opacity:1;pointer-events:auto}
+#bubble a,#bubble button{display:inline-block;margin-top:6px;background:var(--blue);color:#fff;padding:4px 12px;text-decoration:none;font-weight:700;border:0;cursor:pointer;font-size:14px}
+.fx{position:fixed;z-index:21;font:900 30px "Noto Serif TC",serif;color:var(--blue);text-shadow:2px 0 #fffdf6,-2px 0 #fffdf6,0 2px #fffdf6,0 -2px #fffdf6,2px 2px #fffdf6,-2px -2px #fffdf6,2px -2px #fffdf6,-2px 2px #fffdf6;pointer-events:none;opacity:0;white-space:nowrap}
+.fx.go{animation:fx .9s ease-out}
+.fx.on{opacity:1;animation:dada .3s infinite alternate}
+@keyframes fx{0%{opacity:0;scale:.4}25%{opacity:1;scale:1.15}100%{opacity:0;translate:0 -30px}}
+@keyframes dada{to{translate:0 -6px}}
+</style>
+<div id="bubble" role="status" aria-live="polite"></div>
+<span class="fx" id="fx" aria-hidden="true">唰唰唰！</span>
+
+<style>
+.veil{position:fixed;inset:0;z-index:50;background:rgba(35,34,32,.45);display:none;align-items:center;justify-content:center;padding:4vh 4vw}
+.veil.open{display:flex}
+.room{display:none;position:relative;width:min(1040px,100%);max-height:88svh;overflow:auto;background:var(--bg);border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:0 clamp(18px,3vw,40px) clamp(24px,3vw,40px)}
+.room.open{display:block;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;translate:0 16px}}
+.room .rh{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;gap:14px;padding:16px 0 12px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.room h2{font:900 clamp(26px,3vw,36px)/1.1 "Noto Serif TC",serif;margin-right:auto}
+.back{min-height:42px;padding:0 14px;border:1.5px solid var(--ink);background:var(--card);font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}
+.back:hover{background:var(--ink);color:var(--card)}
+.room .lead{margin:-8px 0 18px;color:var(--muted)}
+@media(max-width:700px){.veil{padding:0}.room{max-height:none;height:100%;border:0;box-shadow:none}}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.gcard{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s;outline:4px solid transparent;outline-offset:3px}
+.gcard:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 var(--ink)}
+.gcard.pick{outline-color:var(--yellow);transform:translateY(-6px)}
+.gcard img{aspect-ratio:3/2;object-fit:cover;width:100%}
+.gcard .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.gcard h3{font-size:20px;font-weight:700}
+.gcard .meta{display:flex;flex-wrap:wrap;gap:6px}
+.gcard .meta span{font-size:13px;font-weight:700;color:var(--blue);background:#e8edfb;padding:3px 8px;white-space:nowrap}
+.gcard .acts{display:flex;align-items:center;gap:12px;margin-top:auto}
+.gcard .acts .btn{margin-left:auto;min-height:40px}
+.gcard .fb{font-size:14px;color:var(--muted)}
+.gcard .soon{margin-left:auto;font-size:14px;color:var(--muted)}
+.dev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,3vw,36px);align-items:center}
+.dev img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.bars{display:grid;gap:24px}
+/* 遊戲卡匣貨架（Codex 美術） */
+.shelf{position:relative;display:flex;flex-wrap:wrap;gap:0 22px;padding:26px 24px 6px;background:#6e4a2c url(assets/img/shelf-back.webp) 0 0/320px 320px repeat;border:3px solid #4b311c;overflow:hidden;box-shadow:inset 0 10px 18px rgba(30,15,5,.45),inset 0 -6px 12px rgba(30,15,5,.3)}
+.slot{position:relative;padding-bottom:24px;margin-bottom:12px}
+.slot::before{content:"";position:absolute;left:-2000px;right:-2000px;bottom:14px;height:22px;background:radial-gradient(closest-side,rgba(20,10,0,.45),transparent);z-index:0}
+.slot::after{content:"";position:absolute;left:-2000px;right:-2000px;bottom:0;height:26px;background:url(assets/img/shelf-plank.webp) 0 0/400px 26px repeat-x;z-index:2;box-shadow:0 6px 8px rgba(20,10,0,.35)}
+.cart{position:relative;z-index:1;display:block;width:150px;aspect-ratio:326/405;padding:0;border:0;background:url(assets/img/cart-shell.webp) center/100% 100% no-repeat;cursor:pointer;font:inherit;color:inherit;transition:transform .2s,filter .2s;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.cart img{position:absolute;left:8.1%;top:22.8%;width:83.8%;height:47.4%;object-fit:cover;border-radius:3px 3px 0 0}
+.cart .nm{position:absolute;left:8.1%;top:70.4%;width:83.8%;height:15.6%;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 4px;box-sizing:border-box;font-weight:900;font-size:12.5px;line-height:1.12;color:#2b2622}
+.cart .tag{position:absolute;top:-6px;right:-8px;z-index:3;background:var(--yellow);border:2px solid var(--ink);font:900 11px/1 sans-serif;padding:3px 6px}
+.cart:hover,.cart.on{transform:translateY(-16px);filter:drop-shadow(0 12px 6px rgba(0,0,0,.35))}
+.cart.on{outline:3px solid var(--yellow);outline-offset:2px;border-radius:8px}
+.cart.pick{animation:wig .5s 3}
+@keyframes wig{50%{transform:translateY(-16px) rotate(-3deg)}}
+.gdetail{margin-top:34px;background:var(--card);border:1px solid var(--line);padding:16px 18px;display:grid;gap:10px}
+.gdetail h3{font-size:20px;margin:0}
+.gdetail .meta{display:flex;flex-wrap:wrap;gap:6px}
+.gdetail .meta span{font-size:13px;font-weight:700;color:var(--blue);background:#e8edfb;padding:3px 8px}
+.gdetail .acts{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gdetail .fb{font-size:14px;color:var(--muted)}
+/* 開發中：試玩與意見 */
+.bar.open{cursor:pointer}
+.bar .t .lock{font-size:12px;color:var(--muted);margin:0 auto 0 4px;font-weight:700}
+.bar .t .try{display:inline-block;margin:0 auto 0 4px;color:var(--ink);font-size:12px;font-weight:900;background:var(--yellow);border:1.5px solid var(--ink);padding:1px 6px;vertical-align:2px}
+.trybox{margin-top:12px;display:grid;gap:10px;background:var(--soft);padding:12px 14px}
+.trybox .stars{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.trybox .stars label{cursor:pointer;font-size:22px;line-height:1;color:#c9bda4}
+.trybox .stars input{position:absolute;opacity:0;width:1px;height:1px}
+.trybox .stars label.on{color:#e0a800}
+.trybox textarea,.fgrid input,.fgrid select,.fgrid textarea{font:15px "Noto Sans TC",sans-serif;padding:9px 11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.fgrid{display:grid;gap:8px}
+.fgrid>.btn,.trybox>.btn{justify-self:start}
+.fgrid .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fgrid label{font-size:13px;font-weight:700;color:var(--muted)}
+.fgrid .fhint{font-size:12px;color:var(--muted);margin:-2px 0 0}
+@media (max-width:560px){.fgrid .row{grid-template-columns:1fr}.shelf{gap:0 16px;padding:22px 14px 6px}.slot{width:calc(50% - 8px)}.cart{width:100%}}
+.bar .t{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:17px}
+.bar .t span{color:var(--blue);font-size:15px}
+.bar small{display:block;color:var(--muted);font-size:14px;font-weight:400}
+.bar .track{height:6px;background:var(--line);margin-top:8px}
+.bar .track i{display:block;height:100%;background:var(--blue)}
+.posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.post{background:var(--soft);border-left:3px solid var(--blue);padding:18px 20px}
+a.post{display:block;color:inherit;text-decoration:none;transition:background .2s}a.post:hover{background:var(--yellow)}
+.post small{color:var(--blue);font-weight:700;font-size:13px}
+.post h3{font-size:18px;font-weight:700;margin:6px 0}
+.post p{margin:0;color:var(--muted);font-size:15px}
+.wish{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px}
+.box{background:var(--card);border:1px solid var(--line);padding:20px 22px}
+.box h3{font:900 24px "Noto Serif TC",serif;margin-bottom:12px}
+.form{display:flex;gap:8px}
+.form input{flex:1;font:16px "Noto Sans TC",sans-serif;padding:10px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.form .btn{min-height:44px;padding:0 14px}
+.note{font-size:14px;color:var(--blue);min-height:1.5em;margin:8px 0 0}
+.msgs{list-style:none;margin:6px 0 0;padding:0}
+.msgs .empty{display:block;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+.msgs small{color:var(--muted);font-size:12px;align-self:center}
+.done-list li{grid-template-columns:max-content minmax(0,1fr)}
+.done-list li b{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+h3.sub{margin:22px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 2px}
+.chips button{font:inherit;font-size:13px;border:1.5px dashed var(--ink);background:#fffdf6;border-radius:999px;padding:3px 10px;cursor:pointer}
+.chips button:hover{background:var(--yellow)}
+.fhint.safe{color:var(--ink)}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.msgs li{display:grid;grid-template-columns:minmax(70px,max-content) minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.msgs b{color:var(--blue);font-size:14px}
+.done{background:var(--yellow);font-size:12px;font-weight:700;padding:1px 6px;white-space:nowrap;align-self:center}
+[hidden]{display:none!important}
+.feed{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;background:var(--soft)}
+.feed h3{margin-bottom:4px}.feed p{margin:0;color:var(--muted)}
+.confirm{margin-top:12px;background:var(--card);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:16px 20px}
+.confirm p{margin:0 0 10px}.confirm small{color:var(--muted)}
+.about{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.about p{margin:0 0 12px;font-size:17px}
+.about img{width:120px}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+@media(max-width:600px){.dev,.about{grid-template-columns:minmax(0,1fr)}.about img{display:none}}
+</style>
+<div class="veil" id="veil">
+  <section class="room" id="room-games" role="dialog" aria-modal="true" aria-labelledby="h-games">
+    <div class="rh"><h2 id="h-games" tabindex="-1">柑仔店・遊戲</h2><button class="back">← 回巷子</button></div>
+    <p class="lead">架上的遊戲卡匣，挑一片抽出來玩吧！</p>
+    <div class="shelf" id="gameList" role="list"></div>
+    <div class="gdetail" id="gameDetail" aria-live="polite"></div>
+  </section>
+  <section class="room" id="room-dev" role="dialog" aria-modal="true" aria-labelledby="h-dev">
+    <div class="rh"><h2 id="h-dev" tabindex="-1">施工中的小店・開發中</h2><button class="back">← 回巷子</button></div>
+    <div class="dev">
+      <img src="assets/img/building.webp" alt="巷子裡搭著鷹架、正在施工的小店面" loading="lazy">
+      <div class="bars" id="devList"></div>
+    </div>
+    <p class="lead">進度超過 60% 的遊戲，開放搶先試玩。</p>
+  </section>
+  <section class="room" id="room-share" role="dialog" aria-modal="true" aria-labelledby="h-share">
+    <div class="rh"><h2 id="h-share" tabindex="-1">公佈欄・作者的分享</h2><button class="back">← 回巷子</button></div>
+    <div class="posts">
+      <article class="post"><small>遊戲設計</small><h3>陪導盲犬走一趟路</h3><p>想讓大家邊玩邊認識導盲犬怎麼工作，還有在路上遇到牠們時，我們可以怎麼做。</p></article>
+      <article class="post"><small>資訊安全</small><h3>這則訊息，真的可以點嗎？</h3><p>從每天都可能收到的一則訊息開始，想一想哪些連結可以點、哪些要先停下來。</p></article>
+      <a class="post" href="#wish"><small>許願池</small><h3>許願池開張了</h3><p>想玩什麼樣的遊戲？投進魚池告訴作者吧！</p></a>
+    </div>
+  </section>
+  <section class="room" id="room-wish" role="dialog" aria-modal="true" aria-labelledby="h-wish">
+    <div class="rh"><h2 id="h-wish" tabindex="-1">魚池・許願池</h2><button class="back">← 回巷子</button></div>
+    <div class="wish">
+      <div class="box">
+        <h3>許個願</h3>
+        <p class="fhint">一個題目、一個角色、一種玩法，都可以許願。願望只有作者看得到；實現了，會出現在下面的「實現了的願望」。</p>
+        <form class="fgrid" id="wishForm"><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="row"><div><label for="wishName">暱稱（選填）</label><input id="wishName" maxlength="12" placeholder="用綽號就好"></div>
+          <div><label for="wishMail">Email（選填）</label><input id="wishMail" type="email" maxlength="80" placeholder="想讓作者回信再留"></div></div>
+          <label for="wishText">你的願望</label>
+          <div class="chips" data-for="wishText"><button type="button">我希望巷仔內出現一款關於＿＿的遊戲</button><button type="button">我想在遊戲裡當＿＿</button><button type="button" data-v="我想玩像＿＿一樣的遊戲">我想玩像＿＿一樣的遊戲（紙牌、棋子、冒險、解謎⋯⋯）</button></div>
+          <textarea id="wishText" rows="3" maxlength="200" placeholder="例：想當一天圖書館員，幫書找到回家的路"></textarea>
+          <p class="fhint safe">不用登入。暱稱請用綽號；內容請不要寫真實姓名、電話、學校或公司名稱。</p>
+          <p class="fhint">Email 只有作者看得到。小朋友請找大人一起填。</p>
+          <button class="btn solid" type="submit">投進魚池</button></form>
+        <p class="note" id="wishNote" aria-live="polite"></p>
+        <h3 class="sub">實現了的願望</h3>
+        <ul class="msgs done-list" id="wishList"></ul>
+      </div>
+    </div>
+    <div class="box feed" hidden><!-- 支持作者：Portaly 連結設定好再拿掉 hidden -->
+      <div><h3>支持作者・買包魚飼料吧</h3><p>想支持作者的大人，可以請作者買包魚飼料給池裡的錦鯉。</p></div>
+      <button class="btn solid" id="feedBtn">買包魚飼料吧</button>
+    </div>
+    <div class="confirm" id="feedAsk" hidden>
+      <p><b>這是給大人的支持頁面</b>，要前往嗎？<br><small>不管選哪一個，馬上都會去餵魚。</small></p>
+      <div class="links"><button class="btn solid" id="feedGo">好，前往</button><button class="btn" id="feedOnly">不用，只餵魚</button></div>
+    </div>
+  </section>
+  <section class="room" id="room-guest" role="dialog" aria-modal="true" aria-labelledby="h-guest">
+    <div class="rh"><h2 id="h-guest" tabindex="-1">小黑板・留言板</h2><button class="back">← 回巷子</button></div>
+    <p class="lead">來過巷仔內的人，都在這裡簽個名吧！</p>
+    <div class="wish">
+      <div class="box">
+        <h3>簽到</h3>
+        <form class="fgrid" id="guestForm"><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="row"><div><label for="guestName">暱稱（必填）</label><input id="guestName" maxlength="12" placeholder="請用綽號，不要寫真名"></div>
+          <div><label for="guestWho">我是（選填）</label><select id="guestWho"><option value="">不說</option><option>學生</option><option>老師</option><option>家長</option><option>其他</option></select></div></div>
+          <label for="guestText">留一句話</label>
+          <div class="chips" data-for="guestText"><button type="button">我玩了＿＿，最喜歡＿＿</button><button type="button">我想對馬上說：</button><button type="button">我在巷仔內發現了</button></div>
+          <input id="guestText" maxlength="80" placeholder="留幾句話給巷仔內">
+          <p class="fhint safe">不用登入。暱稱請用綽號；內容請不要寫真實姓名、電話、學校或公司名稱。</p>
+          <button class="btn solid" type="submit">留腳印</button></form>
+        <p class="note" id="guestNote" aria-live="polite"></p>
+        <ul class="msgs" id="guestList"></ul>
+      </div>
+    </div>
+  </section>
+  <section class="room" id="room-about" role="dialog" aria-modal="true" aria-labelledby="h-about">
+    <div class="rh"><h2 id="h-about" tabindex="-1">藍白拖的主人・關於作者</h2><button class="back">← 回巷子</button></div>
+    <div class="about">
+      <div>
+        <p>有些事情，聽十遍不如自己玩一遍。我是住在巷仔內的作者，喜歡收集生活裡的小問題和臺灣街角的故事，再把它們變成一款一款的小遊戲，擺在巷口的柑仔店裡，等你來試試看。歡迎大家來巷仔內逛逛、玩玩看！</p>
+        <div class="links"><a class="btn" href="#wish">意見信箱</a><a class="btn solid" href="#wish">請作者買包魚飼料</a></div>
+      </div>
+      <img src="assets/ma/ma-cool.webp" alt="">
+    </div>
+    <p class="credit">巷子裡的聲音：<a href="https://www.casper.tw/sound-effects/zh-tw/" target="_blank" rel="noopener">www.casper.tw/sound-effects</a><br>放空時的音樂：atlasaudio、Alex Morgan（<a href="https://pixabay.com/music/" target="_blank" rel="noopener">Pixabay</a>）</p>
+    <div class="story"><h3>馬上的由來</h3><p>很久以前，普氏野馬差一點從草原上消失，只剩少數幾匹住在動物園裡。後來，一對荷蘭夫婦和保育員努力把牠們養大，再送回草原。</p><p>馬修就出生在荷蘭的動物園。兄弟姊妹都是土黃色，鬃毛直直站起來；只有牠是灰色，頭毛又軟又亂，怎麼梳都站不起來。</p><p>有一天，老保育員說：「遙遠的臺灣，漁夫從海底撈到古馬的骨頭，牙齒跟你們好像。好幾萬年前海水變少，馬說不定是走過去的呢。」</p><p>馬修背起藍色包包，搭船來到高雄的小巷子。「我叫馬修！」巷口阿嬤卻聽成臺語的「馬上」（má-siōng，立刻的意思）。小朋友也跟著喊，馬修乾脆改名叫馬上。</p><p>這裡沒有人問牠為什麼不一樣，阿嬤還教牠吸仙丹花蜜。大家都說：「有一隻叫馬上的小馬，來到我們巷仔內了！」說著說著，「馬上來，巷仔內！」成了招呼大家快來玩的口頭禪，也成了這裡的名字：<b>馬上來 巷仔內</b>。</p><details><summary>看完整故事</summary><h4>一、動物園裡的灰色小馬</h4><p>很久以前，草原上的普氏野馬差一點全部消失，只剩少數幾匹住在世界各地的動物園裡。後來，一對荷蘭夫婦決定救牠們。他們和許多保育員一起努力，把小馬一匹一匹慢慢養大，再把牠們送回草原。</p><p>我們的主角，就出生在荷蘭的動物園。保育員替牠取了一個英文名字：<b>Matthew，馬修</b>。</p><p>馬修的兄弟姊妹都長得一模一樣：土黃色的身體、白白的肚子，背上一條深色的線，鬃毛又短又硬，像刷子一樣直直站起來。</p><p>只有馬修不一樣。牠是<b>灰色</b>的，頭毛又軟又亂，怎麼梳都站不起來，還老是蓋住眼睛。</p><p>兄弟姊妹常常笑牠：「你真的是普氏野馬嗎？」</p><h4>二、海底的骨頭</h4><p>有一天，一位老保育員講了一個故事給馬修聽：</p><p>「很遠很遠的東方，有一座叫<b>臺灣</b>的小島。漁夫從那邊的海底，撈到好多好多古老的骨頭。其中有馬的骨頭，牙齒的樣子，跟你們普氏野馬好像。」</p><p>「馬怎麼會跑到島上？」馬修問。</p><p>「因為好幾萬年前，地球很冷，海水變少，臺灣和大陸之間的海底露出來，變成一大片陸地。你們的遠房親戚，說不定就是一路走過去的。」</p><p>老保育員又笑著說：「還有喔，四百年前，我們荷蘭人也坐船去過臺灣呢。」</p><p>那天晚上，馬修一直睡不著。</p><p>「說不定……那裡有跟我一樣的馬？」</p><h4>三、出發！</h4><p>馬修背起保育員送的藍色側背包，包包上掛著一顆黃色星星。牠搭上一艘大船，沿著當年荷蘭人走過的海路，往東方出發。</p><p>海好大，船搖得好晃，馬修吐了好幾次。牠在心裡說：「馬上就到了，馬上就到了……」</p><p>好久好久以後，船終於靠岸了，那裡是臺灣南部的<b>高雄</b>。</p><h4>四、巷口的阿嬤</h4><p>馬修一路問路，走進了高雄一條安靜的小巷子。巷口有一間柑仔店，門口坐著一位阿嬤。</p><p>「您好！我叫<b>馬修</b>！」</p><p>阿嬤瞇著眼睛：「啥？<b>馬上</b>（臺語，念作 má-siōng，就是『馬上、立刻』的意思）？」</p><p>「不是啦，是馬——修——」</p><p>「好啦好啦，馬上（má-siōng）嘛！」</p><p>原來，「馬修」聽在說臺語的阿嬤耳朵裡，就像臺語的「馬上」。</p><p>隔天，買東西的小朋友聽到了，也跟著叫：「馬上！馬上！」</p><p>馬修想了想：馬上，聽起來好有精神；筆畫比馬修少，寫起來也比較快；而且……牠本來就是什麼事都想「馬上」做的個性。</p><p>於是牠決定：<b>從今天起，我就叫馬上！</b></p><h4>五、留下來</h4><p>馬上在臺灣沒有找到跟自己一樣的灰色普氏野馬。</p><p>可是牠發現，這條巷子裡的人，從來沒有問過牠「你怎麼長得跟別人不一樣」。巷口的阿嬤還教牠吸仙丹花蜜，錦鯉看到牠也會游過來。</p><p>消息很快就傳開了。大家見面都在說：「欸，你知道嗎？有一隻叫<b>馬上</b>的小馬，<b>來</b>到我們<b>巷仔內</b>了！」</p><p>小朋友一下課，就跑來巷子裡找牠玩。誰要是還沒來，大家就會在巷口大喊：「快點啦！馬上來巷仔內了！」</p><p>說著說著，這句話就變了。到後來，不管馬上在不在，只要有好玩的事、有新遊戲、想找人一起玩，大家都會說：</p><p>「<b>馬上來，巷仔內！</b>」</p><p>意思就是：<b>快點過來巷仔內！</b></p><p>所以馬上決定留下來，住在這條巷子裡。這句大家天天掛在嘴邊的話，也成了這裡的名字：<b>馬上來 巷仔內</b>。</p></details></div>
+  </section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+var RAIN=false,TOD='day',ZEN=false,COT=false; // 氛圍狀態（下雨、時段、放空、睡行軍床）
+
+/* ---------- 內容 ---------- */
+const GAMES=[
+ {id:'ding',title:'叮！你有新訊息',grade:'六年級',topic:'資訊安全・AI',mins:'約 20 分鐘',url:'https://masiongalley.github.io/ding-new-message/',isNew:true},
+ {id:'wealth',title:'財富氣象台',grade:'高年級',topic:'理財素養',mins:'約 30 分鐘',url:'https://masiongalley.github.io/wealth-weather-game/'},
+ {id:'ouat',title:'Once upon a Time灣',grade:'高年級',topic:'時間線・臺灣的故事',mins:'約 20 分鐘',url:'https://masiongalley.github.io/once-upon-a-time-wan/'}
+];
+$('#gameList').innerHTML=GAMES.map(g=>`<div class="slot" role="listitem"><button class="cart" type="button" id="g-${g.id}" data-id="${g.id}" aria-label="${esc(g.title)}">${g.isNew?'<span class="tag">NEW</span>':''}<img src="assets/img/cover2-${g.id}.webp" alt="" loading="lazy"><span class="nm">${esc(g.title)}</span></button></div>`).join('');
+function showGame(id){const g=GAMES.find(x=>x.id===id);document.querySelectorAll('.cart').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
+ $('#gameDetail').innerHTML=`<h3>${esc(g.title)}</h3><div class="meta"><span>${esc(g.grade)}</span><span>${esc(g.topic)}</span><span>${esc(g.mins)}</span></div><div class="acts">${g.url?`<a class="btn solid" href="${esc(g.url)}" target="_blank" rel="noopener">開始玩 ↗</a>`:'<span class="fb">連結準備中</span>'}<a class="fb" href="#wish">玩完了？去許願池跟作者說說</a></div>`}
+document.querySelectorAll('.cart').forEach(c=>c.addEventListener('click',()=>showGame(c.dataset.id)));
+showGame(GAMES[0].id);
+const NEWG=GAMES.find(g=>g.isNew);$('#newTitle').textContent=NEWG.title;
+/* 新遊戲提示：點過一次就收起來（換了新遊戲才會再出現） */
+let newSeen=false;try{newSeen=localStorage.getItem('shake-newseen')===NEWG.id}catch(e){}
+const markNewSeen=()=>{if(newSeen)return;newSeen=true;try{localStorage.setItem('shake-newseen',NEWG.id)}catch(e){}
+ const p=$('#newPill');p.classList.add('bye');setTimeout(()=>p.hidden=true,400);document.querySelectorAll('.pin .new').forEach(n=>n.remove())};
+if(newSeen)$('#newPill').hidden=true;
+$('#newPill').addEventListener('click',()=>{markNewSeen();setTimeout(()=>showGame(NEWG.id),50)});
+$('#g-'+NEWG.id).addEventListener('click',markNewSeen);
+const DEV=[
+ {id:'dog',title:'導盲犬汪汪出任務',pct:80,sub:'認識導盲犬・路線探險',url:'https://masiongalley.github.io/guide-dog-mission/'},
+ {id:'demo',title:'民主社會運作',pct:25,sub:'六年級社會・設計中',hide:true}, // 先隱藏，作者同意後再打開
+ {id:'pre',title:'史前時代',pct:15,sub:'五年級社會・討論中'}];
+const OPEN_AT=60;
+$('#devList').innerHTML=DEV.filter(d=>!d.hide).map(d=>{const op=d.pct>=OPEN_AT&&d.url;return `<div class="bar${op?' open':''}" id="dev-${d.id}"><div class="t">${esc(d.title)}${op?'<span class="try">可試玩</span>':'<span class="lock">🔒 還在施工</span>'}<span>${d.pct}%</span></div><small>${esc(d.sub)}</small><div class="track"><i style="width:${d.pct}%"></i></div>${op?`
+ <div class="trybox"><a class="btn solid" href="${esc(d.url)}" target="_blank" rel="noopener">搶先試玩 ↗</a>
+  <form class="fgrid devForm"><label>好玩程度</label><div class="stars" role="radiogroup" aria-label="好玩程度">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="st-${d.id}" value="${n}" aria-label="${n} 顆星">★</label>`).join('')}</div>
+  <label for="bug-${d.id}">遇到的問題（卡住、看不懂、壞掉的地方）</label><textarea id="bug-${d.id}" rows="2" maxlength="200"></textarea>
+  <label for="say-${d.id}">想跟作者說的話</label><textarea id="say-${d.id}" rows="2" maxlength="200"></textarea>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <p class="fhint">只有作者看得到。會一起送出：遊戲名稱、裝置類型（手機／平板／電腦）、瀏覽器、螢幕大小，方便作者找出問題；不會送出名字。</p>
+  <button class="btn solid" type="submit">送給作者</button><p class="note" aria-live="polite"></p></form></div>`:''}</div>`}).join('');
+document.querySelectorAll('.devForm').forEach(f=>{const ls=[...f.querySelectorAll('.stars label')];
+ ls.forEach((l,i)=>l.querySelector('input').addEventListener('change',()=>ls.forEach((x,j)=>x.classList.toggle('on',j<=i))));
+ f.addEventListener('submit',e=>{e.preventDefault();const id=f.closest('.bar').id.slice(4),d=DEV.find(x=>x.id===id),note=f.querySelector('.note');
+  const star=+(f.querySelector('.stars input:checked')||{}).value||0,bug=$('#bug-'+id).value.trim(),say=$('#say-'+id).value.trim();
+  if(!star&&!bug&&!say){note.textContent='給個星星或寫一句話再送出喔！';return}
+  api({type:'fb',game:d.title,star,bug,say,env:envInfo(),website:f.website.value},note,'fb-'+id,()=>{note.textContent='謝謝你！作者收到了，會拿來把遊戲改得更好。';f.reset();ls.forEach(x=>x.classList.remove('on'))})})});
+/* ---------- 後台：Google 試算表＋Apps Script（網址接上前，表單只顯示預覽提示） ---------- */
+const API_URL='https://script.google.com/macros/s/AKfycbw1uQY53muREdKLh1YVOtV1y4H2_l6tNOVLdrsfB2eX6ZWURgzoleob-UVPY_x-aFvt/exec';
+const cid=(()=>{let c='';try{c=localStorage.getItem('ma-cid')||'';if(!c){c=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ma-cid',c)}}catch(e){c='x'}return c})();
+function envInfo(){const ua=navigator.userAgent,w=screen.width,h=screen.height,touch=navigator.maxTouchPoints>1;
+ const device=/iPad|Tablet/i.test(ua)||(touch&&/Macintosh/.test(ua))||(touch&&Math.min(w,h)>=600)?'平板':/Mobi|iPhone|Android/i.test(ua)?'手機':'電腦';
+ const os=/iPhone|iPad|Macintosh/.test(ua)?(touch&&/Macintosh/.test(ua)?'iPadOS':/iPhone/.test(ua)?'iOS':/iPad/.test(ua)?'iPadOS':'Mac'):/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/CrOS/.test(ua)?'ChromeOS':'其他';
+ const br=/Edg\//.test(ua)?'Edge':/Line\//i.test(ua)?'LINE':/CriOS|Chrome\//.test(ua)?'Chrome':/FxiOS|Firefox/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':'其他';
+ return {device,browser:br+'（'+os+'）',screen:w+'×'+h,lang:navigator.language||''}}
+const ERR={tooFast:'送太快了，休息一分鐘再試試～',empty:'好像還沒寫內容喔！'};
+function api(data,note,rlKey,done){
+ try{const t=+localStorage.getItem('ma-rl-'+rlKey)||0;if(Date.now()-t<60000){note.textContent=ERR.tooFast;return}}catch(e){}
+ if(!API_URL){note.textContent='（預覽版：後台還沒接上，這次不會真的送出）';done&&done({ok:true,status:'preview'});return}
+ note.textContent='送出中……';
+ fetch(API_URL,{method:'POST',body:JSON.stringify({...data,cid})}).then(r=>r.json()).then(j=>{
+  if(!j.ok){note.textContent=ERR[j.error]||'送出失敗了，等一下再試一次？';return}
+  try{localStorage.setItem('ma-rl-'+rlKey,Date.now())}catch(e){}done&&done(j)}).catch(()=>{note.textContent='網路好像不太穩，等一下再試一次？'})}
+const apiGet=a=>API_URL?fetch(API_URL+'?action='+a).then(r=>r.json()):Promise.resolve({ok:true,list:[]});
+/* 提示詞：點一下帶入（空的就填入，有字就接在後面） */
+document.querySelectorAll('.chips').forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=$('#'+c.dataset.for);
+ const v=b.dataset.v||b.textContent;f.value=f.value.trim()?f.value.trim()+' '+v:v;f.focus();const k=f.value.indexOf('＿＿');if(k>-1)f.setSelectionRange(k,k+2)}));
+/* 留言板 */
+const drawG=list=>{$('#guestList').innerHTML=list.length?list.map(g=>`<li><b>${esc(g.n)}${g.w?'（'+esc(g.w)+'）':''}</b><span>${esc(g.t)}</span><small>${esc(g.d||'')}</small></li>`).join(''):'<li class="empty">還沒有人留言，當第一個簽到的人吧！</li>'};
+let guestCache=null;const loadG=()=>{if(guestCache)return;apiGet('guest').then(j=>{guestCache=j.list||[];drawG(guestCache)}).catch(()=>drawG([]))};
+const maskName=n=>{const S='陳林黃張李王吳劉蔡楊許鄭謝郭洪曾邱廖賴周徐蘇葉莊呂江何蕭羅高簡朱鍾施游詹沈彭胡余盧潘顏梁趙柯翁魏方孫戴范宋鄧杜侯曹薛傅丁溫紀蔣石卓馬程藍古唐姚連馮歐涂董汪俞白田康巫鄒陸金尤袁凃黎童賀龔嚴倪麥阮葛甘伍邵覃柳季湯夏饒韓于';
+ if(!/^[一-鿿]{2,4}$/.test(n)||!(/^(歐陽|司馬|諸葛|上官|張簡|范姜|張廖|端木|東方|皇甫|慕容|令狐|長孫|公孫)/.test(n)||S.includes(n[0])))return n;return n.length===2?n[0]+'○':n[0]+'○'.repeat(n.length-2)+n.at(-1)};
+$('#guestForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target,t=$('#guestText').value.trim(),n=$('#guestName').value.trim(),w=$('#guestWho').value,note=$('#guestNote');
+ if(!n){note.textContent='先寫一個暱稱喔！';return}if(!t||t.includes('＿＿')&&t.replace(/＿＿|我玩了|，最喜歡|[：:\s]/g,'').length<2){note.textContent='寫一句話再留腳印吧！';return}
+ api({type:'guest',name:n,who:w,text:t,website:f.website.value},note,'guest',j=>{$('#guestText').value='';
+  if(j.status==='preview'){(guestCache=guestCache||[]).unshift({n:maskName(n),w,t,d:''});drawG(guestCache);return}
+  if(j.status==='public'){note.textContent='留好了！謝謝你來巷仔內～';(guestCache=guestCache||[]).unshift({...j.show,d:'剛剛'});drawG(guestCache)}
+  else note.textContent='謝謝！這則留言作者看過後，就會貼上小黑板。'})});
+/* 許願池：願望不公開；作者填了「公開標題」的，才出現在「實現了的願望」 */
+const drawW=list=>{$('#wishList').innerHTML=list.length?list.map(w=>`<li><b>${esc(w.d)}</b><span>${esc(w.t)}</span></li>`).join(''):'<li class="empty">第一個實現的願望，可能就是你的！</li>'};
+let wishCache=null;const loadW=()=>{if(wishCache)return;apiGet('wish').then(j=>{wishCache=j.list||[];drawW(wishCache)}).catch(()=>drawW([]))};
+$('#wishForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target,t=$('#wishText').value.trim(),note=$('#wishNote'),m=$('#wishMail');
+ if(!t||t.replace(/＿＿/g,'').length<6){note.textContent='把願望寫完整一點再投進魚池吧！';return}
+ if(m.value&&!m.checkValidity()){note.textContent='Email 好像少了什麼，再檢查一下？';return}
+ api({type:'wish',name:$('#wishName').value.trim(),mail:m.value.trim(),text:t,website:f.website.value},note,'wish',j=>{
+  if(j.status!=='preview')note.textContent='撲通！願望投進魚池了，作者會好好收著。';$('#wishText').value='';m.value=''})});
+drawG([]);drawW([]);
+
+/* ---------- 店內頁（大視窗／整頁） ---------- */
+const ROOMS=['games','dev','share','guest','wish','about'];
+const veil=$('#veil');let lastFocus=null,openRoom=null;
+function showRoom(id){if(id==='guest')loadG();if(id==='wish')loadW();ROOMS.forEach(r=>$('#room-'+r).classList.toggle('open',r===id));veil.classList.toggle('open',!!id);
+ if(id&&!openRoom)lastFocus=document.activeElement;openRoom=id;if(id){const h=$('#h-'+id);h.focus({preventScroll:true});$('#room-'+id).scrollTop=0}else if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});closeMenu()}
+const router=()=>{const h=location.hash.slice(1);showRoom(ROOMS.includes(h)?h:null)};
+addEventListener('hashchange',router);
+const closeRoom=()=>{if(openRoom)location.hash='lane'};
+document.querySelectorAll('.back').forEach(b=>b.addEventListener('click',closeRoom));
+veil.addEventListener('click',e=>{if(e.target===veil)closeRoom()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(openRoom)closeRoom();else closeMenu()}});
+const burger=$('#burger'),menu=$('#menu');
+function closeMenu(){menu.classList.remove('open');burger.setAttribute('aria-expanded','false')}
+burger.addEventListener('click',e=>{e.stopPropagation();const o=menu.classList.toggle('open');burger.setAttribute('aria-expanded',o)});
+document.addEventListener('click',e=>{if(!e.target.closest('#menu,#burger'))closeMenu()});
+menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
+
+/* ---------- 立體街區 ---------- */
+const DIO={"boxes":{"shop":[0.0958,0.1311,0.565,0.5833],"build":[0.6525,0.2356,0.8954,0.5556],"board":[0.66,0.62,0.735,0.7067],"slippers":[0.4183,0.5,0.4671,0.5322],"pond":[0.2021,0.555,0.4204,0.7478],"chalk":[0.595,0.6,0.66,0.68]},"masks":{"shop":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/gAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAf4AAAD+AAAAAAAAAAAAAAAAAAAAAAAAAAH+AAAH/gAAAAAAAAAAAAAAAAAAAAAAAAAB/n8Af/4AAAAAAAAAAAAAAAAAAAAAAAAAAf//5///gAAAAAAAAAAAAAAAAAAAAAAAAA///////8AAAAAAAAAAAAAAAAAAAAAAAAAf///////gAAAAAAAAAAAAAAAAAAAAAAAAH///////+AAAAAAAAAAAAAAAAAAAAAAAAB////////wAAAAAAAAAAAAAAAAAAAAAAAH////////+AAAAAAAAAAAAAAAAAAAAAAAD/////////4AAAAAAAAAAAAAAAAAAAAAAA//////////AAAAAAAAAAAAAAAAAAAAAAAf/////////4AAAAAAAAAAAAAAAAAAAAAAf//////////AAAAAAAAAAAAAAAAAAAAAAf//////////wAAAAAAAAAAAAAAAAAAAAAP//////////+AAAAAAAAAAAAAAAAAAAAAP///////////4AAAAAAAAAAAAAAAAAAAAP////////////gAAAAAAAAAAAAAAAAAAAH////////////4AAAAAAAAAAAAAAAAAAAH////////////wAAAAAAAAAAAAAAAAAAAH////////////4AAAAAAAAAAAAAAAAAAAD////////////8AAAAAAAAAAAAAAAAAAAB////////////+AAAAAAAAAAAAAAAAAAAAf////////////gAAAAAAAAAAAAAAAAAAAH////////////8AAAAAAAAAAAAAAAAAAAA/////////////gAAAAAAAAAAAAAAAAAAAH////////////8AAAAAAAAAAAAAAAAAAAH/////////////AAAAAAAAAAAAAAAAAAAH/////////////4AAAAAAAAAAAAAAAAAAD//////////////AAAAAAAAAAAAAAAAAAA//////////////8AAAAAAAAAAAAAAAAAAP//////////////AAAAAAAAAAAAAAAAAAD//////////////8AAAAAAAAAAAAAAAAAAH//////////////gAAAAAAAAAAAAAAAAAD//////////////4AAAAAAAAAAAAAAAAAA//////////////+AAAAAAAAAAAAAAAAAAf//////////////gAAAAAAAAAAAAAAAAAP//////////////wAAAAAAAAAAAAAAAAAD//////////////4AAAAAAAAAAAAAAAAAA//////////////+AAAAAAAAAAAAAAAAAAH//////////////gAAAAAAAAAAAAAAAAAD//////////////4AAAAAAAAAAAAAAAAAB//////////////+AAAAAAAAAAAAAAAAAA///////////////gAAAAAAAAAAAAAAAAAP//////////////4AAAAAAAAAAAAAAAAADP/////////////8AAAAAAAAAAAAAAAAAAH//////////////AAAAAAAAAAAAAAAAAAB//////////////wAAAAAAAAAAAAAAAAAAf/////////////wAAAAAAAAAAAAAAAAAAf/////////////wAAAAAAAAAAAAAAAAAAH/////////////wAAAAAAAAAAAAAAAAAAD/////////////4AAAAAAAAAAAAAAAAAAB////////////gAAAAAAAAAAAAAAAAAAAAf//////////+AAAAAAAAAAAAAAAAAAAAAH//////H///gAAAAAAAAAAAAAAAAAAAAAB//////4f//AAAAAAAAAAAAAAAAAAAAAAAP/////+H//gAAAAAAAAAAAAAAAAAAAAAAD//////x//wAAAAAAAAAAAAAAAAAAAAAAAf/////8f/gAAAAAAAAAAAAAAAAAAAAAAAB//////j8AAAAAAAAAAAAAAAAAAAAAAAAAH/////4AAAAAAAAAAAAAAAAAAAAAAAAAAAf////8AAAAAAAAAAAAAAAAAAAAAAAAAAAA////4AAAAAAAAAAAAAAAAAAAAAAAAAAAAD///4AAAAAAAAAAAAAAAAAAAAAAAAAAAAADP/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","build":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///gAAAAAAAAAAAAAAAAAAAAAAAAAAAAB///8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA////wAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////gAAAAAAAAAAAAAAAAAAAAAAAAAAAf/////AAAAAAAAAAAAAAAAAAAAAAAAAAAf/////+AAAAAAAAAAAAAAAAAAAAAAAAAAf//////+AAAAAAAAAAAAAAAAAAAAAAAAAf///////gAAAAAAAAAAAAAAAAAAAAAAAAD///////YAAAAAAAAAAAAAAAAAAAAAAAAA///////2AAAAAAAAAAAAAAAAAAAAAAAAAf///////gAAAAAAAAAAAAAAAAAAAAAAAAH///////4AAAAAAAAAAAAAAAAAAAAAAAAB///////+AAAAAAAAAAAAAAAAAAAAAAAAAf///////gAAAAAAAAAAAAAAAAAAAAAAAAP///////4AAAAAAAAAAAAAAAAAAAAAAAAB///////+AAAAAAAAAAAAAAAAAAAAAAAAAP///////gAAAAAAAAAAAAAAAAAAAAAAAAD///////4AAAAAAAAAAAAAAAAAAAAAAAAA///////+AAAAAAAAAAAAAAAAAAAAAAAAAP///////gAAAAAAAAAAAAAAAAAAAAAAAAD///////4AAAAAAAAAAAAAAAAAAAAAAAAA///////+AAAAAAAAAAAAAAAAAAAAAAAAAf///////gAAAAAAAAAAAAAAAAAAAAAAAAH///////4AAAAAAAAAAAAAAAAAAAAAAAAB///////+AAAAAAAAAAAAAAAAAAAAAAAAAf///////gAAAAAAAAAAAAAAAAAAAAAAAAH///////4AAAAAAAAAAAAAAAAAAAAAAAAB///////+AAAAAAAAAAAAAAAAAAAAAAAAAf///////gAAAAAAAAAAAAAAAAAAAAAAAAH///////4AAAAAAAAAAAAAAAAAAAAAAAAB///////+AAAAAAAAAAAAAAAAAAAAAAAAAf///////gAAAAAAAAAAAAAAAAAAAAAAAAH///////4AAAAAAAAAAAAAAAAAAAAAAAAB///////+AAAAAAAAAAAAAAAAAAAAAAAAAf///////AAAAAAAAAAAAAAAAAAAAAAAAAG///////wAAAAAAAAAAAAAAAAAAAAAAAAAH//////8AAAAAAAAAAAAAAAAAAAAAAAAAAA/////3gAAAAAAAAAAAAAAAAAAAAAAAAAAO////+wAAAAAAAAAAAAAAAAAAAAAAAAAAAH///4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAf//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//9gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","board":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","slippers":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","pond":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAf///wAAAAAAAAAAAAAAAAAAAAAAAAAAAB////+AAAAAAAAAAAAAAAAAAAAAAAAAAAH/////wAAAAAAAAAAAAAAAAAAAAAAAAAAD/////+AAAAAAAAAAAAAAAAAAAAAAAAAAB//////wAAAAAAAAAAAAAAAAAAAAAAAAAA//////+AAAAAAAAAAAAAAAAAAAAAAAAAAP//////gAAAAAAAAAAAAAAAAAAAAAAAAAD//////8AAAAAAAAAAAAAAAAAAAAAAAAAAf//////AAAAAAAAAAAAAAAAAAAAAAAAAAD//////4AAAAAAAAAAAAAAAAAAAAAAAAAAf/////+AAAAAAAAAAAAAAAAAAAAAAAAAAB//////wAAAAAAAAAAAAAAAAAAAAAAAAAAP/////8AAAAAAAAAAAAAAAAAAAAAAAAAAA//////AAAAAAAAAAAAAAAAAAAAAAAAAAAH/////wAAAAAAAAAAAAAAAAAAAAAAAAAAAf////8AAAAAAAAAAAAAAAAAAAAAAAAAAAB/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAP////wAAAAAAAAAAAAAAAAAAAAAAAAAAAA////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAD///+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///gAAAAAAAAAAAAAAAAAAAAAAAAAAAAB///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","chalk":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZ/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","vine":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfwwAAAAAAAAAAAAAAAAAAAAAAAAAAAAZuH+AAAAAAAAAAAAAAAAAAAAAAAAAAAAA//7/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAf//8+AAAAAAAAAAAAAAAAAAAAAAAAAAAABj//DgAAAAAAAAAAAAAAAAAAAAAAAAAAAAgf/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAB8H/8ILAAAAAAAAAAAAAAAAAAAAAAAAAAAfB/8/j/gAAAAAAAAAAAAAAAAAAAAAAAADHwB///v4AAAAAAAAAAAAAAAAAAAAAAAAD+IQD//wIAAAAAAAAAAAAAAAAAAAAAAAAA/8+A/+fAAAAAAAAAAAAAAAAAAAAAAAAAAB3Pgf/w5AAAAAAAAAAAAAAAAAAAAAAAAAEcgwH/8P4AAAAAAAAAAAAAAAAAAAAAAAAHPAAB4/gWAAAAAAAAAAAAAAAAAAAAAAAAD7AAADB/AAAAAAAAAAAAAAAAAAAAAAAAAB+wAAA4PwGAAAAAAAAAAAAAAAAAAAAAAAA/MAAAPDyAAAAAAAAAAAAAAAAAAAAAAAAAM5gAAD/wwAAAAAAAAAAAAAAAAAAAAAAAAC/AAAAfwEAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAH8AAAAAAAAAAAAAAAAAAAAAAAAAAA4AAABjgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAABzAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},"path":[[0.5004,0.8328],[0.4923,0.8106],[0.4835,0.7883],[0.4758,0.7661],[0.4692,0.7439],[0.4629,0.7217],[0.4585,0.6994],[0.4569,0.6772],[0.4573,0.655],[0.4602,0.6328],[0.465,0.6106],[0.4712,0.5883],[0.4771,0.5661],[0.4785,0.5439],[0.4733,0.5217],[0.454,0.4994],[0.4473,0.4917]],"water":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAB///4AAAAAAAAAAAAAAAAAAAAAAAAAAAAH////AAAAAAAAAAAAAAAAAAAAAAAAAAAAH////4AAAAAAAAAAAAAAAAAAAAAAAAAAAA////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAD////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAf///8AAAAAAAAAAAAAAAAAAAAAAAAAAAAB////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAf///4AAAAAAAAAAAAAAAAAAAAAAAAAAAAB///+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf//4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","wbox":[0.2288,0.5789,0.3967,0.7261],"spots":{"pond":[0.4303,0.69],"herb":[0.5202,0.5072]},"signs":[[0.6843,0.6438],[0.6357,0.6276]]};
+const dio=$('#dio');
+const SPOTS=[{k:'slippers',label:'關於作者',tip:'門口的藍白拖：作者住這裡',to:'about'},{k:'pond',label:'許願池',tip:'魚池：把願望投進去吧',to:'wish'},{k:'chalk',label:'留言板',tip:'小黑板：留下你的腳印',to:'guest'},{k:'board',label:'公佈欄',tip:'公佈欄：作者的分享',to:'share'},{k:'build',label:'開發中',tip:'施工中的小店：還在蓋的遊戲',to:'dev'},{k:'shop',label:'遊戲',tip:'柑仔店：來挑遊戲',to:'games'}];
+const unpack=s=>{const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const MASK={};SPOTS.forEach(sp=>MASK[sp.k]=unpack(DIO.masks[sp.k]));
+const bit=(m,u,v)=>{const x=Math.floor(u*200),y=Math.floor(v*150);if(x<0||y<0||x>=200||y>=150)return false;const i=y*200+x;return !!(m[i>>3]&(128>>(i&7)))};
+const VINE=unpack(DIO.masks.vine);
+const hitAt=(u,v)=>SPOTS.find(sp=>bit(MASK[sp.k],u,v))||(curSeason==='winter'&&bit(VINE,u,v)?SPOTS.find(sp=>sp.k==='shop'):null);
+DIO.signs.forEach((p,i)=>{const t=document.createElement('span');t.className='sign';t.textContent=i?'留言板':'公佈欄';t.style.left=p[0]*100+'%';t.style.top=p[1]*100+'%';dio.appendChild(t)});
+const layers=k=>dio.querySelectorAll('img[data-k="'+k+'"]');
+let hotSp=null;
+function hot(sp){if(sp===hotSp)return;if(hotSp){layers(hotSp.k).forEach(i=>i.classList.remove('hot'));hotSp.pin.classList.remove('hot')}hotSp=sp;dio.classList.toggle('pointer',!!sp);if(sp){layers(sp.k).forEach(i=>i.classList.add('hot'));sp.pin.classList.add('hot')}}
+SPOTS.forEach(sp=>{const b=DIO.boxes[sp.k];const pin=document.createElement('button');pin.className='pin';pin.type='button';pin.textContent=sp.label;pin.setAttribute('aria-label',sp.tip);
+ if(sp.k==='shop'&&!newSeen){const n=document.createElement('span');n.className='new';n.textContent='NEW';pin.appendChild(n)}
+ const sg=sp.k==='board'?DIO.signs[0]:sp.k==='chalk'?DIO.signs[1]:null;const po=sp.k==='chalk'?[-.03,-.075]:sp.k==='board'?[.035,-.04]:[0,0];pin.style.left=(sg?sg[0]+po[0]:(b[0]+b[2])/2)*100+'%';pin.style.top=(sg?sg[1]+po[1]:Math.max(.05,b[1]-.012))*100+'%';sp.pin=pin;dio.appendChild(pin);
+ pin.addEventListener('click',e=>{e.stopPropagation();location.hash=sp.to});pin.addEventListener('pointerenter',()=>hot(sp));pin.addEventListener('pointerleave',()=>hot(null))});
+const frac=e=>{const r=dio.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+dio.addEventListener('pointermove',e=>{if(e.target.closest('.pin,#ma,#chime,#cotS'))return;const f=frac(e);hot(hitAt(f[0],f[1]))});
+dio.addEventListener('pointerleave',()=>hot(null));
+
+/* ---------- 四季 ---------- */
+const SEASON_LINE={spring:'黃金風鈴木開了，整條巷子都亮起來了！',summer:'鳳凰花開了，有人要畢業囉～',autumn:'台灣欒樹變色了，好像一串串小燈籠！',winter:'冬天是九重葛開得最漂亮的時候～'};
+/* 二十四節氣（臺灣時間，2025/12–2035）；季節以「四立」為界 */
+const JQ=[["20251207","大雪"],["20251221","冬至"],["20260105","小寒"],["20260120","大寒"],["20260204","立春"],["20260218","雨水"],["20260305","驚蟄"],["20260320","春分"],["20260405","清明"],["20260420","穀雨"],["20260505","立夏"],["20260521","小滿"],["20260605","芒種"],["20260621","夏至"],["20260707","小暑"],["20260723","大暑"],["20260807","立秋"],["20260823","處暑"],["20260907","白露"],["20260923","秋分"],["20261008","寒露"],["20261023","霜降"],["20261107","立冬"],["20261122","小雪"],["20261207","大雪"],["20261222","冬至"],["20270105","小寒"],["20270120","大寒"],["20270204","立春"],["20270219","雨水"],["20270306","驚蟄"],["20270321","春分"],["20270405","清明"],["20270420","穀雨"],["20270506","立夏"],["20270521","小滿"],["20270606","芒種"],["20270621","夏至"],["20270707","小暑"],["20270723","大暑"],["20270808","立秋"],["20270823","處暑"],["20270908","白露"],["20270923","秋分"],["20271008","寒露"],["20271023","霜降"],["20271107","立冬"],["20271122","小雪"],["20271207","大雪"],["20271222","冬至"],["20280106","小寒"],["20280120","大寒"],["20280204","立春"],["20280219","雨水"],["20280305","驚蟄"],["20280320","春分"],["20280404","清明"],["20280419","穀雨"],["20280505","立夏"],["20280520","小滿"],["20280605","芒種"],["20280621","夏至"],["20280706","小暑"],["20280722","大暑"],["20280807","立秋"],["20280822","處暑"],["20280907","白露"],["20280922","秋分"],["20281008","寒露"],["20281023","霜降"],["20281107","立冬"],["20281122","小雪"],["20281206","大雪"],["20281221","冬至"],["20290105","小寒"],["20290120","大寒"],["20290203","立春"],["20290218","雨水"],["20290305","驚蟄"],["20290320","春分"],["20290404","清明"],["20290420","穀雨"],["20290505","立夏"],["20290521","小滿"],["20290605","芒種"],["20290621","夏至"],["20290707","小暑"],["20290722","大暑"],["20290807","立秋"],["20290823","處暑"],["20290907","白露"],["20290923","秋分"],["20291008","寒露"],["20291023","霜降"],["20291107","立冬"],["20291122","小雪"],["20291207","大雪"],["20291221","冬至"],["20300105","小寒"],["20300120","大寒"],["20300204","立春"],["20300218","雨水"],["20300305","驚蟄"],["20300320","春分"],["20300405","清明"],["20300420","穀雨"],["20300505","立夏"],["20300521","小滿"],["20300605","芒種"],["20300621","夏至"],["20300707","小暑"],["20300723","大暑"],["20300807","立秋"],["20300823","處暑"],["20300907","白露"],["20300923","秋分"],["20301008","寒露"],["20301023","霜降"],["20301107","立冬"],["20301122","小雪"],["20301207","大雪"],["20301222","冬至"],["20310105","小寒"],["20310120","大寒"],["20310204","立春"],["20310219","雨水"],["20310306","驚蟄"],["20310321","春分"],["20310405","清明"],["20310420","穀雨"],["20310506","立夏"],["20310521","小滿"],["20310606","芒種"],["20310621","夏至"],["20310707","小暑"],["20310723","大暑"],["20310808","立秋"],["20310823","處暑"],["20310908","白露"],["20310923","秋分"],["20311008","寒露"],["20311023","霜降"],["20311107","立冬"],["20311122","小雪"],["20311207","大雪"],["20311222","冬至"],["20320106","小寒"],["20320120","大寒"],["20320204","立春"],["20320219","雨水"],["20320305","驚蟄"],["20320320","春分"],["20320404","清明"],["20320419","穀雨"],["20320505","立夏"],["20320520","小滿"],["20320605","芒種"],["20320621","夏至"],["20320706","小暑"],["20320722","大暑"],["20320807","立秋"],["20320822","處暑"],["20320907","白露"],["20320922","秋分"],["20321008","寒露"],["20321023","霜降"],["20321107","立冬"],["20321122","小雪"],["20321206","大雪"],["20321221","冬至"],["20330105","小寒"],["20330120","大寒"],["20330203","立春"],["20330218","雨水"],["20330305","驚蟄"],["20330320","春分"],["20330404","清明"],["20330420","穀雨"],["20330505","立夏"],["20330521","小滿"],["20330605","芒種"],["20330621","夏至"],["20330707","小暑"],["20330722","大暑"],["20330807","立秋"],["20330823","處暑"],["20330907","白露"],["20330923","秋分"],["20331008","寒露"],["20331023","霜降"],["20331107","立冬"],["20331122","小雪"],["20331207","大雪"],["20331221","冬至"],["20340105","小寒"],["20340120","大寒"],["20340204","立春"],["20340218","雨水"],["20340305","驚蟄"],["20340320","春分"],["20340405","清明"],["20340420","穀雨"],["20340505","立夏"],["20340521","小滿"],["20340605","芒種"],["20340621","夏至"],["20340707","小暑"],["20340723","大暑"],["20340807","立秋"],["20340823","處暑"],["20340907","白露"],["20340923","秋分"],["20341008","寒露"],["20341023","霜降"],["20341107","立冬"],["20341122","小雪"],["20341207","大雪"],["20341222","冬至"],["20350105","小寒"],["20350120","大寒"],["20350204","立春"],["20350219","雨水"],["20350306","驚蟄"],["20350321","春分"],["20350405","清明"],["20350420","穀雨"],["20350505","立夏"],["20350521","小滿"],["20350606","芒種"],["20350621","夏至"],["20350707","小暑"],["20350723","大暑"],["20350807","立秋"],["20350823","處暑"],["20350908","白露"],["20350923","秋分"],["20351008","寒露"],["20351023","霜降"],["20351107","立冬"],["20351122","小雪"],["20351207","大雪"],["20351222","冬至"]];
+const JQ_LINE={"立春":"春天來了！巷子要開始變黃囉～","雨水":"下雨了，魚池的錦鯉好開心。","驚蟄":"打雷了！蟲蟲都被叫醒了。","春分":"今天白天和晚上一樣長喔！","清明":"清明時節雨紛紛～記得帶傘。","穀雨":"雨水多，田裡的稻子長得快。","立夏":"夏天到了，馬上要開始流汗了！","小滿":"稻穗慢慢飽滿了，還沒全滿喔。","芒種":"該插秧的插秧，該收的收～好忙！","夏至":"白天最長的一天，下課可以玩久一點嗎？","小暑":"好熱……馬上想躺在樹蔭下。","大暑":"一年最熱的時候！多喝水喔！","立秋":"立秋了，可是高雄還是好熱啊～","處暑":"熱快要結束了，再撐一下！","白露":"早上草上有露水，亮晶晶的。","秋分":"白天和晚上又一樣長了！","寒露":"早晚涼涼的，欒樹開始變色了。","霜降":"欒樹結出紅色小燈籠了！","立冬":"冬天開始了，要吃補嗎？","小雪":"台灣平地不會下雪啦，但會變涼。","大雪":"大雪了！馬上還是沒看過雪……","冬至":"冬至要吃湯圓！你吃幾顆？","小寒":"好冷，馬上要把包包抱緊緊。","大寒":"最冷的時候到了，快過年囉！"};
+/* 節日（農曆節日已換算成國曆，2026–2036） */
+const HOL=[[20260216,20260222,"cny"],[20260302,20260303,"lantern"],[20260403,20260405,"kids"],[20260618,20260620,"dragon"],[20260923,20260926,"moon"],[20260927,20260929,"teacher"],[20261029,20261031,"halloween"],[20261220,20261226,"xmas"],[20270205,20270211,"cny"],[20270219,20270220,"lantern"],[20270403,20270405,"kids"],[20270608,20270610,"dragon"],[20270913,20270916,"moon"],[20270927,20270929,"teacher"],[20271029,20271031,"halloween"],[20271220,20271226,"xmas"],[20280125,20280131,"cny"],[20280208,20280209,"lantern"],[20280403,20280405,"kids"],[20280527,20280529,"dragon"],[20280927,20280929,"teacher"],[20281001,20281004,"moon"],[20281029,20281031,"halloween"],[20281220,20281226,"xmas"],[20290212,20290218,"cny"],[20290226,20290227,"lantern"],[20290403,20290405,"kids"],[20290615,20290617,"dragon"],[20290920,20290923,"moon"],[20290927,20290929,"teacher"],[20291029,20291031,"halloween"],[20291220,20291226,"xmas"],[20300202,20300208,"cny"],[20300216,20300217,"lantern"],[20300403,20300405,"kids"],[20300604,20300606,"dragon"],[20300910,20300913,"moon"],[20300927,20300929,"teacher"],[20301029,20301031,"halloween"],[20301220,20301226,"xmas"],[20310122,20310128,"cny"],[20310205,20310206,"lantern"],[20310403,20310405,"kids"],[20310623,20310625,"dragon"],[20310927,20310929,"teacher"],[20310929,20311002,"moon"],[20311029,20311031,"halloween"],[20311220,20311226,"xmas"],[20320210,20320216,"cny"],[20320224,20320225,"lantern"],[20320403,20320405,"kids"],[20320611,20320613,"dragon"],[20320917,20320920,"moon"],[20320927,20320929,"teacher"],[20321029,20321031,"halloween"],[20321220,20321226,"xmas"],[20330130,20330205,"cny"],[20330213,20330214,"lantern"],[20330403,20330405,"kids"],[20330531,20330602,"dragon"],[20330906,20330909,"moon"],[20330927,20330929,"teacher"],[20331029,20331031,"halloween"],[20331220,20331226,"xmas"],[20340218,20340224,"cny"],[20340304,20340305,"lantern"],[20340403,20340405,"kids"],[20340619,20340621,"dragon"],[20340925,20340928,"moon"],[20340927,20340929,"teacher"],[20341029,20341031,"halloween"],[20341220,20341226,"xmas"],[20350207,20350213,"cny"],[20350221,20350222,"lantern"],[20350403,20350405,"kids"],[20350609,20350611,"dragon"],[20350914,20350917,"moon"],[20350927,20350929,"teacher"],[20351029,20351031,"halloween"],[20351220,20351226,"xmas"],[20360127,20360202,"cny"],[20360210,20360211,"lantern"],[20360403,20360405,"kids"],[20360529,20360531,"dragon"],[20360927,20360929,"teacher"],[20361002,20361005,"moon"],[20361029,20361031,"halloween"],[20361220,20361226,"xmas"]];
+const HOL_INFO={"xmas":["聖誕節","聖誕快樂！馬上也想要禮物～"],"cny":["新年","新年快樂！紅包拿到了嗎？"],"lantern":["元宵節","元宵節！猜燈謎、吃湯圓～"],"kids":["兒童節","兒童節快樂！今天可以多玩一下嗎？"],"dragon":["端午節","端午節！粽子你喜歡北部還是南部的？"],"moon":["中秋節","中秋節！馬上想戴柚子帽～"],"teacher":["教師節","教師節快樂！謝謝每一位老師～"],"halloween":["萬聖節","不給糖就搗蛋！馬上要紅蘿蔔糖！"]};
+const LI={'立春':'spring','立夏':'summer','立秋':'autumn','立冬':'winter'};
+const seasonOf=m=>m>=2&&m<=4?'spring':m>=5&&m<=7?'summer':m>=8&&m<=10?'autumn':'winter';
+const today=(()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()})();
+let jqNow=null,jqSeason=null;for(const [d,n] of JQ){if(+d>today)break;jqNow=n;if(LI[n])jqSeason=LI[n]}
+const qsSeason=new URLSearchParams(location.search).get('season');
+const qsHol=new URLSearchParams(location.search).get('holiday');
+let holNow=null,holKey=null;for(const [a,b,k] of HOL){if(today>=a&&today<=b){holNow=k;holKey=k+a}}
+if(qsHol&&HOL_INFO[qsHol]){holNow=qsHol;holKey='preview'}
+document.documentElement.dataset.holiday=holNow||'';
+/* 巷子換季（南臺灣體感，作者定的日期）：春 2/21、夏 5/1、秋 10/20、冬 12/16 */
+const seasonByDate=md=>md>=1216||md<221?'winter':md<501?'spring':md<1020?'summer':'autumn';
+let curSeason=['spring','summer','autumn','winter'].includes(qsSeason)?qsSeason:seasonByDate(today%10000);
+$('#jqSea').textContent={spring:'春',summer:'夏',autumn:'秋',winter:'冬'}[curSeason];$('#jqName').textContent=(qsSeason?'預覽':(jqNow||''))+(holNow?'・'+HOL_INFO[holNow][0]:'');
+['spring','summer','autumn','winter'].forEach(x=>{const i=new Image();i.src='assets/block/base-'+x+'.webp'});
+function setSeason(x){curSeason=x;dio.classList.toggle('winter',x==='winter');$('#dioBase').src='assets/block/base-'+(TOD&&TOD!=='day'?TOD:x)+'.webp';document.querySelectorAll('.seasons button').forEach(b=>{b.classList.toggle('on',b.dataset.s===x);b.setAttribute('aria-pressed',b.dataset.s===x)})}
+setSeason(curSeason);
+
+/* ---------- 魚池 ---------- */
+const pc=$('#pondFx'),pctx=pc.getContext('2d');
+const WB=DIO.wbox,WM=unpack(DIO.water);
+const inWater=(u,v)=>bit(WM,u,v);
+const randIn=()=>{for(let k=0;k<200;k++){const u=WB[0]+(WB[2]-WB[0])*Math.random(),v=WB[1]+(WB[3]-WB[1])*Math.random();if(inWater(u,v))return[u,v]}return[(WB[0]+WB[2])/2,(WB[1]+WB[3])/2]};
+const FISH=[{body:'#f5f1e8',spots:['#e0442b','#e0442b'],len:.024,sp:.010},{body:'#f2b632',spots:['#f7d36a'],len:.021,sp:.012},{body:'#f6f3ec',spots:['#d63a2a','#2a2522'],len:.022,sp:.009},{body:'#e8562f',spots:['#f5f1e8'],len:.018,sp:.013},{body:'#2f312b',deep:1,len:.026,sp:.005},{body:'#3b3e33',deep:1,len:.032,sp:.004}]
+ .map(f=>{const[u,v]=randIn();return{...f,u,v,a:Math.random()*6.28,t:Math.random()*10,turn:0,next:0}});
+const ripples=[],pellets=[];let rippleT=2,PW=0,PH=0,rainRip=0,pondClock=0;
+const sizePond=()=>{const d=Math.min(devicePixelRatio||1,1.5);PW=dio.clientWidth;PH=dio.clientHeight;pc.width=Math.round(PW*d);pc.height=Math.round(PH*d);pctx.setTransform(d,0,0,d,0,0)};
+/* 魚：Codex 畫的錦鯉圖（三張游動圖輪流），深色的吳郭魚在比較深的地方 */
+const FK=['koi-red','koi-gold','koi-black','koi-red','tilapia','tilapia'];FISH.forEach((f,i)=>f.k=FK[i]);
+const FIMG={};const fimg=n=>{if(!FIMG[n]){const i=new Image();i.src='assets/fish/'+n+'.webp';FIMG[n]=i}return FIMG[n]};
+['koi-red','koi-gold','koi-black','tilapia','koi-special'].forEach(k=>[1,2,3].forEach(n=>fimg(k+'-'+n)));['lotus-leaf','lotus-flower','leaf-1','leaf-2'].forEach(fimg);
+function drawFish(f){const fr=fimg(f.k+'-'+[1,2,3,2][Math.floor(f.t*(f.deep?3:5))%4]);if(!fr.naturalWidth)return;const L=f.len*PW*1.75,h=L*fr.naturalHeight/fr.naturalWidth;
+ pctx.save();pctx.translate(f.u*PW,f.v*PH);pctx.scale(1,.62);pctx.rotate(f.a);pctx.globalAlpha=(f.deep?.45:1)*(f.al==null?1:f.al);
+ if(f.special){pctx.shadowColor='rgba(255,250,225,.95)';pctx.shadowBlur=10}pctx.drawImage(fr,-L/2,-h/2,L,h);pctx.restore()}
+/* 水面上的植物：春天兩片荷葉、夏天荷葉加一朵荷花、秋天兩片落葉慢慢漂 */
+function drawFlora(t){const w=WB[2]-WB[0],h=WB[3]-WB[1],put=(n,u,v,sz,rot)=>{const im=fimg(n);if(!im.naturalWidth||!inWater(u,v))return;const W=sz*PW,H=W*im.naturalHeight/im.naturalWidth;pctx.save();pctx.translate(u*PW,v*PH);pctx.rotate(rot||0);pctx.drawImage(im,-W/2,-H/2,W,H*.78);pctx.restore()};
+ if(curSeason==='spring'||curSeason==='summer'){put('lotus-leaf',WB[0]+w*.28,WB[1]+h*.32,.03,.3);put('lotus-leaf',WB[0]+w*.72,WB[1]+h*.62,.026,-.5);
+  if(curSeason==='summer'){put('lotus-leaf',WB[0]+w*.42,WB[1]+h*.78,.024,1.2);put('lotus-flower',WB[0]+w*.29,WB[1]+h*.27,.022,0)}}
+ else if(curSeason==='autumn'){put('leaf-1',WB[0]+w*(.45+.18*Math.sin(t*.05)),WB[1]+h*(.4+.1*Math.cos(t*.04)),.022,t*.05);put('leaf-2',WB[0]+w*(.6+.12*Math.cos(t*.045)),WB[1]+h*(.65+.08*Math.sin(t*.06)),.022,-t*.04)}}
+function stepPond(dt){for(const f of FISH){f.t+=dt;f.next-=dt;if(f.next<=0){f.turn=(Math.random()-.5)*(f.deep?.8:1.6);f.next=1+Math.random()*2.5}f.a+=f.turn*dt;
+  const k=PW/PH*.58,nu=f.u+Math.cos(f.a)*f.sp*dt,nv=f.v+Math.sin(f.a)*f.sp*dt*k,lu=f.u+Math.cos(f.a)*f.len*.9,lv=f.v+Math.sin(f.a)*f.len*.9*k;
+  if(inWater(nu,nv)&&inWater(lu,lv)){f.u=nu;f.v=nv}else f.a+=Math.PI*.55+Math.random()*.6}
+ for(const p of pellets){p.t+=dt}
+ for(let i=FISH.length-1;i>=0;i--){const f=FISH[i];if(!f.special)continue;f.life+=dt;f.al=Math.max(0,Math.min(1,f.life/3,(f.ttl-f.life)/4));if(f.life>f.ttl)FISH.splice(i,1)}
+ if(RAIN){rainRip-=dt;if(rainRip<=0){const[u,v]=randIn();ripples.push({u,v,r:1});rainRip=.1+Math.random()*.25}}
+ for(const f of FISH){if(f.deep||!pellets.length)continue;let best=null,bd=9;for(const p of pellets){if(p.t<.4)continue;const d=Math.hypot(p.u-f.u,(p.v-f.v)/(PW/PH*.58));if(d<bd){bd=d;best=p}}
+  if(best){const want=Math.atan2((best.v-f.v)/(PW/PH*.58),best.u-f.u);let da=want-f.a;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;f.a+=da*Math.min(1,dt*4);f.next=1;f.turn=0;
+   const k=PW/PH*.58,nu=f.u+Math.cos(f.a)*f.sp*1.8*dt,nv=f.v+Math.sin(f.a)*f.sp*1.8*dt*k;if(inWater(nu,nv)){f.u=nu;f.v=nv}
+   if(bd<f.len*.6){pellets.splice(pellets.indexOf(best),1);ripples.push({u:best.u,v:best.v,r:0})}}}
+ for(let i=pellets.length-1;i>=0;i--)if(pellets[i].t>14)pellets.splice(i,1);
+ rippleT-=dt;if(rippleT<=0){const f=FISH[Math.floor(Math.random()*4)];ripples.push({u:f.u,v:f.v,r:0});rippleT=2.5+Math.random()*3}
+ for(const r of ripples)r.r+=dt;while(ripples.length&&ripples[0].r>2)ripples.shift()}
+function drawPond(){pctx.clearRect(0,0,PW,PH);FISH.filter(f=>f.deep).forEach(drawFish);
+ for(const p of pellets){const a=Math.min(1,p.t/.4);pctx.fillStyle=`rgba(122,84,46,${a})`;pctx.beginPath();pctx.arc(p.u*PW,p.v*PH,Math.max(1.4,PW*.0022),0,6.28);pctx.fill()}
+FISH.filter(f=>!f.deep).forEach(drawFish);drawFlora(pondClock);
+ for(const r of ripples){pctx.save();pctx.translate(r.u*PW,r.v*PH);pctx.scale(1,.58);pctx.strokeStyle=`rgba(255,255,255,${.6*(1-r.r/2)})`;pctx.lineWidth=1.2;pctx.beginPath();pctx.arc(0,0,4+r.r*PW*.012,0,6.28);pctx.stroke();pctx.restore()}}
+let pondLast=0;
+function pondLoop(now){const dt=Math.min(.05,(now-pondLast)/1000||0);pondLast=now;pondClock+=dt;if(!openRoom&&!document.hidden){stepPond(dt);drawPond()}requestAnimationFrame(pondLoop)}
+
+/* ---------- 馬上 ---------- */
+const FRAMES={walk:['walk-1','walk-2','walk-3','walk-4'],sprint:['sprint-1','sprint-2','sprint-3'],run:['run-1','run-2','run-3','run-4'],breeze:['breeze-1','breeze-2','breeze-3'],fish:['fish-1','fish-2'],umbrella:['umbrella-1','umbrella-1','umbrella-1','umbrella-1','umbrella-2'],shelter:['shelter-1','shelter-1','shelter-2'],sit:['sit-1','sit-1','sit-1','sit-2']};
+const FMS={walk:150,sprint:90,run:110,breeze:260,fish:700,umbrella:600,shelter:800,sit:900};
+const SINGLE=['feed-1','feed-2','nectarL-1','nectarL-2','nectarL-3','jump','bag','hairflick','wave','cool','point','cheer','surprised','lying','sad','sleep','nectar-1','nectar-2','nectar-3'];
+const FACE={'feed-1':-1,'feed-2':-1,'nectarL-1':-1,'nectarL-2':-1,'nectarL-3':-1,bag:1,point:1,walk:-1,sprint:-1,run:1,jump:1,fish:1,'nectar-1':1,'nectar-2':1,'nectar-3':1,sit:-1};
+/* 節日服裝：有做好服裝的節日換一組圖（上方多留 44px 放帽子） */
+const COSTUME={xmas:'ma-xmas'}[document.documentElement.dataset.holiday]||'ma';const COS_PAD=COSTUME==='ma'?0:44;
+const PLAIN={umbrella:1,shelter:1,sit:1}; // 這幾張沒有節日服裝版本
+const SRC={};[...SINGLE,...Object.values(FRAMES).flat()].forEach(n=>{SRC[n]='assets/'+(PLAIN[n.replace(/-\d$/,'')]?'ma':COSTUME)+'/ma-'+n+'.webp';const i=new Image();i.src=SRC[n]});
+const NAT={'feed-1':[266,318],'feed-2':[266,318],'nectarL-1':[189,319],'nectarL-2':[189,319],'nectarL-3':[189,319],walk:[219,323],sprint:[344,264],run:[266,323],breeze:[289,323],fish:[211,301],'nectar-1':[198,319],'nectar-2':[198,319],'nectar-3':[198,319],jump:[258,323],bag:[201,360],hairflick:[281,369],wave:[209,334],cool:[260,356],point:[251,359],cheer:[242,363],surprised:[219,360],lying:[351,289],sad:[208,360],sleep:[361,238],umbrella:[263,369],shelter:[198,318],sit:[215,282]};
+const ma=$('#ma'),img=$('#maImg'),bub=$('#bubble'),fx=$('#fx');
+let cur='walk',face=1,mode='intro',animId=0,timer=0,bubT=0,frameT=0,last=Date.now(),clicks=[],node='front';
+const pos={u:.5,v:.9};
+const S=()=>dio.clientWidth*.1/323;
+/* 遠近：巷口原尺寸，越往巷尾越小（約七成） */
+const depth=v=>Math.min(1.04,Math.max(.7,.7+.3*(v-.315)/(.833-.315)));
+const ANC={'feed-1':.6,'feed-2':.6,umbrella:.58,shelter:.41,sit:.45};
+const SINK={lying:.05,sleep:.03};
+const SHD={lying:['88%','.16'],sleep:['86%','.17'],sprint:['70%','.1'],sit:['74%','.1']};
+const size=()=>{const n=NAT[cur],s=S()*depth(pos.v);return[n[0]*s,(n[1]+(PLAIN[cur]?0:COS_PAD))*s]};
+function motion(c){ma.classList.remove('run','breathe');if(c)ma.classList.add(c)}
+function sprite(n){if(COT)uncot();cur=n;clearInterval(frameT);motion(n==='run'?'run':FRAMES[n]?'':'breathe');
+ if(FRAMES[n]&&!RM){let i=0;const f=FRAMES[n];img.src=SRC[f[0]];frameT=setInterval(()=>{i=(i+1)%f.length;img.src=SRC[f[i]]},FMS[n])}else img.src=SRC[FRAMES[n]?FRAMES[n][0]:n];
+ flip();place()}
+function flip(){const f=FACE[cur];img.style.transform=f?`scaleX(${f*face})`:'none'}
+function place(){if(pos.v>P[0][1])pos.v=P[0][1]; /* 最遠只到前面路的三角尖端 */const[w,h]=size();img.style.width=w+'px';img.style.height=h+'px';const sd=SHD[cur]||['52%','.09'];ma.style.setProperty('--sw',sd[0]);ma.style.setProperty('--sh',h*sd[1]+'px');const ax=ANC[cur]||.5,fl=FACE[cur]?FACE[cur]*face:1,ox=fl<0?1-ax:ax;ma.style.transform=`translate(${pos.u*dio.clientWidth-w*ox}px,${pos.v*dio.clientHeight-h+h*(SINK[cur]||0)}px)`;if(bub.classList.contains('on'))placeBub();if(fx.classList.contains('on'))placeFx()}
+function maTop(){const r=dio.getBoundingClientRect(),[,h]=size();return{x:r.left+pos.u*r.width,y:r.top+pos.v*r.height-h}}
+function placeBub(){const p=maTop(),bw=bub.offsetWidth,bh=bub.offsetHeight;const x=Math.min(Math.max(8,p.x-bw/2),innerWidth-bw-8);const y=Math.max(64,p.y-bh-14);bub.style.transform=`translate(${x}px,${y}px)`;bub.style.setProperty('--tail',Math.min(Math.max(22,p.x-x),bw-22)+'px')}
+function placeFx(){const p=maTop();fx.style.transform=`translate(${p.x-(face>0?140:-30)}px,${p.y+10}px)`}
+function say(t,ms=2200,extra){bub.textContent=t;if(extra){bub.appendChild(document.createElement('br'));bub.appendChild(extra)}bub.classList.add('on');placeBub();clearTimeout(bubT);bubT=setTimeout(()=>bub.classList.remove('on'),ms)}
+const hush=()=>bub.classList.remove('on');
+function stop(){animId++;clearTimeout(timer)}
+/* 十字路線：直線沿著巷子，橫線從魚池到公佈欄 */
+const P=DIO.path,MID=8;
+const PTS={front:P[0],mid:P[MID],door:P[14],pond:DIO.spots.pond,board:[.555,.69],herb:DIO.spots.herb,out:[.53,1.02],back:[.645,.315],cot:[.6,.585]};
+const PARENT={front:'mid',door:'mid',pond:'mid',board:'mid',herb:'door',out:'front',back:'herb',cot:'board'};
+const EDGE={cot:[[.6,.585],[.572,.625],[.555,.69]],front:P.slice(0,MID+1),door:P.slice(MID,15).reverse(),pond:[DIO.spots.pond,P[MID]],board:[[.555,.69],[.53,.66],P[MID]],herb:[DIO.spots.herb,P[14]],out:[[.53,1.02],P[0]],back:[[.645,.315],[.635,.345],[.622,.39],[.6,.455],DIO.spots.herb]};
+const toRoot=n=>{const a=[n];while(PARENT[a[a.length-1]])a.push(PARENT[a[a.length-1]]);return a};
+function route(a,b){const A=toRoot(a),B=toRoot(b);let i=A.length-1,j=B.length-1;while(i>0&&j>0&&A[i-1]===B[j-1]){i--;j--}
+ const pts=[];for(let k=0;k<i;k++)pts.push(...EDGE[A[k]].slice(k?1:0));for(let k=j-1;k>=0;k--){const e=EDGE[B[k]].slice().reverse();pts.push(...(pts.length?e.slice(1):e))}
+ if(!pts.length)pts.push(PTS[a]);return pts}
+function along(pts,speed,n,done){stop();const id=animId;sprite(n);const W=dio.clientWidth,H=dio.clientHeight;const px=pts.map(([u,v])=>[u*W,v*H]);
+ const seg=[];let L=0;for(let i=1;i<px.length;i++){const d=Math.hypot(px[i][0]-px[i-1][0],px[i][1]-px[i-1][1]);seg.push(d);L+=d}
+ const dur=RM?1:Math.max(200,L/(speed*W)*1000);const t0=performance.now();
+ const at=t=>{if(!seg.length)return pts[0];let d=t*L;for(let i=0;i<seg.length;i++){if(d<=seg[i]||i===seg.length-1){const k=seg[i]?Math.min(1,d/seg[i]):1;return[pts[i][0]+(pts[i+1][0]-pts[i][0])*k,pts[i][1]+(pts[i+1][1]-pts[i][1])*k]}d-=seg[i]}};
+ const step=now=>{if(id!==animId)return;const t=Math.min(1,(now-t0)/dur);const[u,v]=at(t);const dx=(u-pos.u)*W;if(Math.abs(dx)>.3){const nf=dx>0?1:-1;if(nf!==face){face=nf;flip()}}pos.u=u;pos.v=v;place();if(t<1)requestAnimationFrame(step);else done&&done()};requestAnimationFrame(step)}
+function walkTo(target,speed,n,done){const pts=route(node,target);along(pts,speed,n,()=>{node=target;done&&done()})}
+const LINES=['馬上！馬上！','下課了沒？','今天也要馬到成功','追得到我，就推薦遊戲給你','點點看巷子裡的店～'];
+function doAt(n){
+ if(n==='pond'){face=-1;sprite('fish');say('大家都許了什麼願望呢？',2000);timer=setTimeout(()=>{const w=pick(wishes);say('有人許願：「'+w.t+'」',2800);timer=setTimeout(wander,3200)},2300);return}
+ if(n==='herb'){face=-1;sprite('nectarL-1');timer=setTimeout(()=>{sprite('nectarL-2');say('欸，這個仙丹花的蜜很好吃喔～',2200);timer=setTimeout(()=>{sprite('nectarL-3');say('不過不認識的花不可以亂吃喔！',2600);timer=setTimeout(wander,3000)},2300)},900);return}
+ if(n==='board'&&Math.random()<.5){face=1;sprite('point');const g=pick(guests);say('留言板上寫著：「'+g.t+'」',2800);timer=setTimeout(wander,3400);return}
+ const r=Math.random();
+ if(r<.18&&LIE.includes(n)){mode='lying';sprite('lying');say('這算不算一種馬上躺平？',2800);timer=setTimeout(()=>{if(mode==='lying'){mode='wander';wander()}},7000);return}
+ if(r<.4){sprite('breeze');say('下課的風，最舒服了～',2400)}
+ else if(r<.55){sprite('cool');say(SEASON_LINE[curSeason],2600)}
+ else{sprite(pick(['cool','wave','surprised']));if(Math.random()<.5)say(pick(LINES))}
+ timer=setTimeout(wander,rnd(2600,4800))}
+const LIE=['front','mid','board'];
+function lieDown(){stop();hush();mode='toLie';const t=LIE.slice().sort((a,b)=>Math.hypot(PTS[a][0]-pos.u,PTS[a][1]-pos.v)-Math.hypot(PTS[b][0]-pos.u,PTS[b][1]-pos.v))[0];
+ const go=()=>{mode='lying';sprite('lying');say('這算不算一種馬上躺平？',3000)};if(LIE.includes(node)&&Math.hypot(PTS[node][0]-pos.u,PTS[node][1]-pos.v)<.01)go();else walkTo(t,.045,'walk',()=>{if(mode==='toLie')go()})}
+function wander(){if(ambWander())return;mode='wander';const opts=['front','mid','door','pond','board','herb','pond','herb'].filter(n=>n!==node);const t=pick(opts);walkTo(t,.045,'walk',()=>{if(mode==='wander')doAt(t)})}
+function farNode(){const o=['front','door','pond','board','herb'].filter(n=>n!==node);return o.sort((a,b)=>Math.hypot(PTS[b][0]-pos.u,PTS[b][1]-pos.v)-Math.hypot(PTS[a][0]-pos.u,PTS[a][1]-pos.v))[0]}
+function flee(){mode='busy';say('馬上！',900);const t=farNode();walkTo(t,.3,'sprint',()=>{sprite('surprised');say('呼……你追得到我嗎？',1800);mode='tired';timer=setTimeout(()=>{if(mode==='tired')wander()},1800)})}
+function caught(){stop();mode='busy';const g=pick(GAMES);sprite('point');const b=document.createElement('button');b.textContent='去柑仔店看看';b.addEventListener('click',()=>{hush();pickGame(g.id)});say(`好啦好啦，被你抓到了！推薦你玩「${g.title}」`,6000,b);timer=setTimeout(wander,6200)}
+function sad(){stop();mode='busy';clicks=[];sprite('sad');say('我要告訴我馬媽～',2600);timer=setTimeout(wander,2700)}
+function wakeUp(){stop();mode='busy';sprite('surprised');say('馬上！我醒著！',1500);timer=setTimeout(wander,1600)}
+ma.addEventListener('click',e=>{e.stopPropagation();const now=Date.now();clicks=clicks.filter(t=>now-t<2500);clicks.push(now);if(clicks.length>=5)return sad();
+ if(mode==='lying'||mode==='sleep')return wakeUp();if(mode==='toLie')mode='wander';if(mode==='tired')return caught();if(mode==='busy'||mode==='summon')return;flee()});
+let lastFlick=0;img.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'||mode!=='wander'||RAIN||Date.now()-lastFlick<8000)return;lastFlick=Date.now();stop();sprite('hairflick');say('馬上帥給你看。',1600);timer=setTimeout(wander,1800)});
+dio.addEventListener('click',e=>{if(e.target.closest('.pin,#ma,#chime,#cotS'))return;const f=frac(e);const sp=hitAt(f[0],f[1]);if(sp){location.hash=sp.to}});
+['pointermove','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{last=Date.now();if(mode==='sleep')wakeUp()},{passive:true}));
+setInterval(()=>{const idle=Date.now()-last;if(mode==='wander'&&idle>25000){if(!ambIdle())lieDown()}else if(mode==='lying'&&idle>50000){stop();mode='sleep';hush();sprite('sleep')}},1000);
+function summon(){stop();hush();mode='summon';const W=dio.clientWidth;node='back';pos.u=PTS.back[0];pos.v=PTS.back[1]-.03;fx.textContent='噠噠噠！';fx.classList.add('on');
+ walkTo('mid',.14,'sprint',()=>{fx.classList.remove('on');face=1;sprite('cheer');say('馬上！馬上！我來了！',2400);mode='busy';timer=setTimeout(wander,2600)})}
+$('#summonBtn').addEventListener('click',()=>{if(openRoom)closeRoom();summon()});
+function throwFeed(){const W=dio.clientWidth,H=dio.clientHeight,[w,h]=size();const hx=pos.u*W-w*.29,hy=pos.v*H-h*.42;const c=[(WB[0]+WB[2])/2,(WB[1]+WB[3])/2];
+ for(let i=0;i<16;i++){let tg=null;for(let k=0;k<30;k++){const u=c[0]+(Math.random()-.5)*(WB[2]-WB[0])*.7,v=c[1]+(Math.random()-.5)*(WB[3]-WB[1])*.7;if(inWater(u,v)){tg=[u,v];break}}if(!tg)continue;
+  const tx=tg[0]*W,ty=tg[1]*H,lift=H*(.06+Math.random()*.04),delay=i*35+Math.random()*60;
+  if(RM||!dio.animate){pellets.push({u:tg[0],v:tg[1],t:0});continue}
+  const el=document.createElement('span');el.className='pel';dio.appendChild(el);
+  const kf=[0,.25,.5,.75,1].map(k=>({transform:`translate(${hx+(tx-hx)*k}px,${hy+(ty-hy)*k-lift*4*k*(1-k)}px)`}));
+  const a=el.animate(kf,{duration:520+Math.random()*160,delay,easing:'linear',fill:'both'});
+  a.onfinish=()=>{el.remove();pellets.push({u:tg[0],v:tg[1],t:0});ripples.push({u:tg[0],v:tg[1],r:0})}}}
+function feedFish(){closeRoom();stop();hush();mode='busy';
+ walkTo('pond',.16,'run',()=>{face=-1;sprite('feed-1');say('我拿一把魚飼料～',1400);
+  timer=setTimeout(()=>{face=-1;sprite('feed-2');throwFeed();
+   say('撒～錦鯉快來吃！',1800);timer=setTimeout(()=>{face=-1;sprite('fish');say('錦鯉吃得好開心！謝謝你～',2600);timer=setTimeout(wander,5200)},2000)},1400)})}
+const feedAsk=$('#feedAsk');
+$('#feedBtn').addEventListener('click',()=>{feedAsk.hidden=false;$('#feedGo').focus()});
+$('#feedOnly').addEventListener('click',()=>{feedAsk.hidden=true;feedFish()});
+$('#feedGo').addEventListener('click',()=>{feedAsk.hidden=true;feedFish();setTimeout(()=>say('支持頁面準備中，謝謝你的心意！',2600),400)});
+function pickGame(id){location.hash='games';setTimeout(()=>{const c=$('#g-'+id);showGame(id);document.querySelectorAll('.cart.pick').forEach(x=>x.classList.remove('pick'));c.classList.add('pick');c.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});setTimeout(()=>c.classList.remove('pick'),2600)},350)}
+function shake(){closeMenu();if(openRoom)closeRoom();stop();mode='busy';sprite('bag');say('我找找……',1200);document.body.animate&&!RM&&dio.animate([{translate:'0 0'},{translate:'-6px 0'},{translate:'6px 0'},{translate:'0 0'}],{duration:400});
+ timer=setTimeout(()=>{const g=pick(GAMES);sprite('cheer');say(`就這款！「${g.title}」`,1800);timer=setTimeout(()=>{pickGame(g.id);timer=setTimeout(wander,1200)},1000)},1200)}
+['#shakeTop','#shakeMenu','#shakeQuick'].forEach(s=>{const e=$(s);if(e)e.addEventListener('click',shake)}); // 搖看覓按鈕已拿掉，隨機推薦功能保留
+
+
+/* ===== 巷仔內的小朋友：每個地方「有人」就有小朋友，「沒人」就走掉（目前為預覽：假裝每個地方都有人） ===== */
+const KID={"A-walk":{"n":4,"w":189,"h":281,"ax":0.521,"f":["kid-A-walk-1","kid-A-walk-2","kid-A-walk-3","kid-A-walk-4"]},"B-walk":{"n":4,"w":191,"h":281,"ax":0.519,"f":["kid-B-walk-1","kid-B-walk-2","kid-B-walk-3","kid-B-walk-4"]},"C-walk":{"n":4,"w":180,"h":283,"ax":0.491,"f":["kid-C-walk-1","kid-C-walk-2","kid-C-walk-3","kid-C-walk-4"]},"A-peek":{"n":2,"w":133,"h":277,"ax":0.673,"f":["kid-A-peek-1","kid-A-peek-2"]},"C-sneak":{"n":2,"w":98,"h":276,"ax":0.335,"f":["kid-C-sneak-1","kid-C-sneak-2"]},"B-fish":{"n":2,"w":150,"h":164,"ax":0.616,"f":["kid-B-fish-1","kid-B-fish-2"]},"whisper":{"n":2,"w":187,"h":280,"ax":0.47,"f":["kids-whisper-1","kids-whisper-2"]},"B-rope":{"n":4,"w":176,"h":299,"ax":0.525,"f":["kid-B-rope-1","kid-B-rope-2","kid-B-rope-3","kid-B-rope-4"]},"A-stilts":{"n":4,"w":175,"h":304,"ax":0.475,"f":["kid-A-stilts-1","kid-A-stilts-2","kid-A-stilts-3","kid-A-stilts-4"]},"C-top":{"n":3,"w":274,"h":277,"ax":0.439,"f":["kid-C-top-1","kid-C-top-2","kid-C-top-3"]},"spin":{"n":2,"w":23,"h":29,"ax":0.486,"f":["top-spin-1","top-spin-2"]},"A-front":{"n":4,"w":160,"h":283,"ax":0.496,"f":["kid-A-front-1","kid-A-front-2","kid-A-front-3","kid-A-front-4"]},"A-back":{"n":4,"w":153,"h":283,"ax":0.502,"f":["kid-A-back-1","kid-A-back-2","kid-A-back-3","kid-A-back-4"]},"B-front":{"n":4,"w":146,"h":283,"ax":0.487,"f":["kid-B-front-1","kid-B-front-2","kid-B-front-3","kid-B-front-4"]},"B-back":{"n":4,"w":152,"h":283,"ax":0.486,"f":["kid-B-back-1","kid-B-back-2","kid-B-back-3","kid-B-back-4"]},"C-front":{"n":4,"w":150,"h":283,"ax":0.446,"f":["kid-C-front-1","kid-C-front-2","kid-C-front-3","kid-C-front-4"]},"C-back":{"n":4,"w":169,"h":283,"ax":0.509,"f":["kid-C-back-1","kid-C-back-2","kid-C-back-3","kid-C-back-4"]}};
+const KIDS_DEMO=new URLSearchParams(location.search).get('kids')==='demo'; // 小朋友概念還在調整，先不顯示（程式和圖都保留）
+(()=>{
+ const W=()=>dio.clientWidth,H=()=>dio.clientHeight;
+ const P8=DIO.path[8],P0=DIO.path[0],OUT=[.53,1.02];
+ /* 從電線桿那邊出來、回到電線桿那邊消失 */
+ const POLE=[[.645,.315],[.635,.345],[.622,.39],[.6,.455]];
+ const VIA={games:[DIO.spots.herb,[.47,.52]],dev:[],wish:[DIO.spots.herb,[.46,.56]],board:[[.62,.56]],lane:[DIO.spots.herb]};
+ /* 各地方的小朋友設定：pos 腳底位置；walkers 進場走路的人；act 到了之後的動作 */
+ const SPOT={
+  games:{pos:[.412,.535],walkers:['A'],act:'A-peek',ms:1200},
+  dev:{pos:[.656,.492],walkers:['C'],act:'C-sneak',ms:1500},
+  wish:{pos:[.394,.577],walkers:['B'],act:'B-fish',ms:1600},
+  board:{pos:[.631,.71],walkers:['A','B'],act:'whisper',ms:1700},
+  lane:{pos:[.518,.6],walkers:null,act:null,ms:0}};
+ const TOYS=[{k:'B',act:'B-rope',ms:170},{k:'A',act:'A-stilts',ms:280},{k:'C',act:'C-top',ms:0}];
+ const SIZE=.088/278; // 小朋友站著約為巷子寬度的 8.8%（比馬上矮一點）
+ const src=(g,i)=>'assets/kids/'+KID[g].f[i]+'.webp';
+ function mk(){const d=document.createElement('div');d.className='kid gone';d.innerHTML='<i class="shd"></i><img alt="">';dio.appendChild(d);requestAnimationFrame(()=>d.classList.remove('gone'));return d}
+ function put(el,g,u,v,flip){const m=KID[g],k=W()*SIZE*depth(v),w=m.w*k,h=m.h*k,ax=flip?1-m.ax:m.ax;
+  el.style.width=w+'px';el.style.height=h+'px';el.querySelector('img').style.transform=flip?'scaleX(-1)':'';
+  el.style.transform=`translate(${u*W()-w*ax}px,${v*H()-h}px)`;el.style.zIndex=v>pos.v?6:4;el._s={g,u,v,flip}}
+ function walk(el,who,pts,speed,done,fadeAt,fadeIn){let f=0,seg=0,t0=null,g=who+'-front';
+  const tick=()=>{if(el._dead)return;f=(f+1)%4;el.querySelector('img').src=src(g,f)};const iv=setInterval(tick,170);tick();
+  const step=ts=>{if(el._dead){clearInterval(iv);return}
+   if(seg>=pts.length-1){clearInterval(iv);done&&done();return}
+   const a=pts[seg],b=pts[seg+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(t0==null)t0=ts;
+   const k=Math.min(1,(ts-t0)/1000*speed/len),u=a[0]+(b[0]-a[0])*k,v=a[1]+(b[1]-a[1])*k;
+   g=who+(b[1]>=a[1]?'-front':'-back'); // 往前（往下）用正面、往後（往上）用背面
+   put(el,g,u,v,g.endsWith('front')?b[0]>a[0]:b[0]<a[0]); // 正面原圖朝左下、背面原圖朝右上，方向相反時翻面
+   if(fadeIn&&seg<3)el.style.opacity=String(Math.min(1,(seg+k)/3));else if(fadeIn&&seg===3)el.style.opacity='1';
+   if(fadeAt!=null&&seg>=fadeAt)el.style.opacity=String(Math.max(0,1-((seg-fadeAt)+k)/(pts.length-1-fadeAt)));
+   if(k>=1){seg++;t0=null}requestAnimationFrame(step)};requestAnimationFrame(step)}
+ const live={};
+ function arrive(key){if(live[key])return;const sp=SPOT[key];const grp={els:[],timers:[]};live[key]=grp;
+  let toy=null,walkers=sp.walkers,act=sp.act,ms=sp.ms;
+  if(key==='lane'){toy=TOYS[Math.floor(Math.random()*TOYS.length)];walkers=[toy.k];act=toy.act;ms=toy.ms}
+  walkers.forEach((who,i)=>{const el=mk();el.style.opacity='0';grp.els.push(el);const off=i?[.028,-.012]:[0,0];const tgt=[sp.pos[0]+off[0],sp.pos[1]+off[1]];
+   const pts=[...POLE,...VIA[key],tgt].map((p,n)=>n<POLE.length?p:[p[0]+off[0]*.5,p[1]+off[1]*.5]);pts[pts.length-1]=tgt;put(el,who+'-front',pts[0][0],pts[0][1],false);
+   setTimeout(()=>walk(el,who,pts,.09,()=>{ if(i===0)settle(key,grp,act,ms,toy); else {el._dead=true;el.remove()} },null,true),i*900)})}
+ function settle(key,grp,act,ms,toy){const el=grp.els[0];if(!el||el._dead)return;const sp=SPOT[key];
+  put(el,act,sp.pos[0],sp.pos[1],false);let f=0;const n=KID[act].n;const img=el.querySelector('img');img.src=src(act,0);
+  if(act==='C-top'){ // 打陀螺：拉繩→甩出→蹲著看，地上的陀螺一直轉
+   grp.timers.push(setTimeout(()=>img.src=src(act,1),700),setTimeout(()=>{img.src=src(act,2);
+    const t=document.createElement('div');t.className='kid';dio.appendChild(t);t.innerHTML='<img alt="">';grp.els.push(t);
+    put(t,'spin',sp.pos[0]-.035,sp.pos[1]+.004,false);let s=0;grp.timers.push(setInterval(()=>{s^=1;t.querySelector('img').src=src('spin',s)},110))},1300));return}
+  grp.timers.push(setInterval(()=>{f=(f+1)%n;img.src=src(act,f)},ms))}
+ function leave(key){const grp=live[key];if(!grp)return;delete live[key];grp.timers.forEach(t=>{clearInterval(t);clearTimeout(t)});
+  grp.els.forEach((el,i)=>{if(i>0||!el._s){el.classList.add('gone');setTimeout(()=>el.remove(),900);return}
+   const s=el._s,who=(KID[s.g].f[0].match(/kid-([ABC])/)||[,'A'])[1];const pts=[[s.u,s.v],...[...VIA[key]].reverse(),...[...POLE].reverse()];
+   walk(el,who,pts,.09,()=>{el.remove()},pts.length-3)})}
+ window.addEventListener('resize',()=>Object.values(live).forEach(g=>g.els.forEach(el=>{if(el._s)put(el,el._s.g,el._s.u,el._s.v,el._s.flip)})));
+ /* 之後接上 Firebase：setPresence({games:true,dev:false,...}) 由即時資料呼叫 */
+ window.setPresence=st=>Object.keys(SPOT).forEach(k=>st[k]?arrive(k):leave(k));
+ if(KIDS_DEMO){const ks=Object.keys(SPOT);ks.forEach((k,i)=>setTimeout(()=>arrive(k),2500+i*1800));
+  setInterval(()=>{const k=ks[Math.floor(Math.random()*ks.length)];leave(k);setTimeout(()=>arrive(k),9000)},26000)}
+})();
+/* 收起／顯示標籤（記住選擇） */
+(()=>{const b=$('#pinTog');let off=false;try{off=localStorage.getItem('shake-pins')==='off'}catch(e){}
+ const set=v=>{off=v;document.body.classList.toggle('nopins',v);b.textContent=v?'顯示標籤':'收起標籤';b.setAttribute('aria-pressed',v);try{localStorage.setItem('shake-pins',v?'off':'on')}catch(e){}};
+ set(off);b.addEventListener('click',()=>set(!off))})();
+/* 人氣門牌：Google 試算表＋Apps Script 計數；同一台裝置一天只算一次 */
+const HIT_URL=API_URL?API_URL+'?action=hit':'';
+(()=>{const box=$('#hitc'),tEl=$('#hitToday'),aEl=$('#hitTotal');
+ const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date());
+ const roll=(el,n)=>{if(RM){el.textContent=n.toLocaleString();return}const t0=performance.now(),d=900;
+  const f=t=>{const k=Math.min(1,(t-t0)/d);el.textContent=Math.round(n*(1-Math.pow(1-k,3))).toLocaleString();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+ if(!HIT_URL)return; // 還沒接上試算表：先顯示「—」
+ let seen=null;try{seen=localStorage.getItem('shake-hit-day')}catch(e){}
+ const isNew=seen!==day;
+ fetch(HIT_URL+'&new='+(isNew?1:0)).then(r=>r.json()).then(j=>{
+  if(typeof j.total!=='number')throw 0;
+  if(isNew)try{localStorage.setItem('shake-hit-day',day)}catch(e){}
+  roll(tEl,j.today);roll(aEl,j.total)}).catch(()=>box.classList.add('off'))})();
+function intro(){let visits=1;try{visits=+(localStorage.getItem('ma-visits')||0)+1;localStorage.setItem('ma-visits',visits)}catch(e){}
+ /* 從電線桿後面那條巷子淡入、走進來（不再從地塊外面走上來） */
+ node='back';pos.u=PTS.back[0];pos.v=PTS.back[1];ma.animate([{opacity:0},{opacity:1}],{duration:900,easing:'ease-out'});say(visits>1?'老馬識途！歡迎回來～':'歡迎！馬上來，巷仔內！',2400);
+ /* 每個節氣第一次來，馬上說一句應景的話（同一個節氣只說一次） */
+ let jqKey=null;if(jqNow&&!qsSeason){jqKey=String(JQ.filter(x=>+x[0]<=today).pop()[0]);try{if(localStorage.getItem('ma-jq')===jqKey)jqKey=null}catch(e){}}
+ walkTo('mid',.04,'walk',()=>{face=1;sprite('wave');mode='busy';
+  let hk=holKey;try{if(hk&&hk!=='preview'&&localStorage.getItem('ma-hol')===hk)hk=null}catch(e){}
+  if(hk){say(HOL_INFO[holNow][1],3600);try{if(hk!=='preview')localStorage.setItem('ma-hol',hk)}catch(e){}
+   timer=setTimeout(()=>{say('點點看巷子裡的店，每一間都能走進去逛！',3000);timer=setTimeout(wander,3300)},3800)}
+  else if(jqKey){say(jqNow+'｜'+JQ_LINE[jqNow],3600);try{localStorage.setItem('ma-jq',jqKey)}catch(e){}
+   timer=setTimeout(()=>{say('點點看巷子裡的店，每一間都能走進去逛！',3000);timer=setTimeout(wander,3300)},3800)}
+  else{say('點點看巷子裡的店，每一間都能走進去逛！',3200);timer=setTimeout(wander,3600)}})}
+/* ===================== 巷仔內的氛圍 ===================== */
+const AMB_PREVIEW=!/github\.io$/.test(location.hostname); // 「預覽切換」只在 Claude 預覽頁出現，正式網站（github.io）自動隱藏
+const root=document.documentElement,qsA=new URLSearchParams(location.search);
+let todOvr=['day','dusk','night'].includes(qsA.get('tod'))?qsA.get('tod'):null,rainOvr=qsA.has('rain')?qsA.get('rain')==='1':null;
+/* --- 高雄日出日落（NOAA 公式，左營附近） --- */
+function sunTimes(y,mo,d){const rad=Math.PI/180,n=(Date.UTC(y,mo-1,d)-Date.UTC(y,0,0))/864e5,g=2*Math.PI/365*(n-1);
+ const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+ const de=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+ const lat=22.68*rad,lng=120.29,ha=Math.acos(Math.cos(90.833*rad)/(Math.cos(lat)*Math.cos(de))-Math.tan(lat)*Math.tan(de))/rad;
+ return[720-4*(lng+ha)-eq+480,720-4*(lng-ha)-eq+480]}
+function nowTod(){const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
+ const m=+p.hour*60+ +p.minute,[sr,ss]=sunTimes(+p.year,+p.month,+p.day);
+ if(m>=ss+25||m<sr-25)return'night';if(m>=ss-40||m<sr+15)return'dusk';return'day'}
+const NIGHTABLE=['shop','build','pond-water','pond-rim','slippers','vine-winter','noticeboard2-board','noticeboard2-chalk'];
+let todInit=false;
+function setTod(t){if(t===TOD&&todInit)return;todInit=true;TOD=t;root.dataset.tod=t;
+ dio.querySelectorAll('img').forEach(im=>{const m=(im.getAttribute('src')||'').match(/^assets\/block\/([\w-]+?)(?:-night|-dusk)?\.webp$/);if(m&&NIGHTABLE.includes(m[1]))im.src='assets/block/'+m[1]+(t==='day'?'':'-'+t)+'.webp'});
+ setSeason(curSeason);fireflies();updateLoops()}
+/* --- 聲音（預設關） --- */
+let SND=false;const loops={};
+function sfx(n,v=.5){if(!SND||document.hidden)return;const a=new Audio('assets/sfx/'+n+'.mp3');a.volume=v;a.play().catch(()=>{})}
+function loopOn(n,on,v){if(on&&SND&&!document.hidden){if(!loops[n]){loops[n]=new Audio('assets/sfx/'+n+'.mp3');loops[n].loop=true}loops[n].volume=v;loops[n].play().catch(()=>{})}else if(loops[n])loops[n].pause()}
+function updateLoops(){const k=ZEN?.45:1;loopOn('night-1',TOD==='night'&&!RAIN&&curSeason!=='winter',.2*k);loopOn('rain-1',RAIN,.32*k)}
+document.addEventListener('visibilitychange',updateLoops);
+$('#sndTog').addEventListener('click',e=>{SND=!SND;e.currentTarget.textContent=SND?'聲音：開':'聲音：關';e.currentTarget.setAttribute('aria-pressed',SND);updateLoops();if(SND)sfx('windchime-1',.45)});
+/* --- 風鈴、微風、落花 --- */
+const chime=$('#chime'),CHG={1:[45.4375,1.3125],2:[45.0625,1.6875],3:[45.4375,1.6875]};let chT=0;
+const chFrame=k=>{chime.src='assets/amb/chime-'+k+'.webp';chime.style.left=CHG[k][0]+'%';chime.style.width=CHG[k][1]+'%'};
+function chimeSwing(ms){if(RM)return;clearInterval(chT);const seq=[2,1,3,1],t0=Date.now();let i=0;chT=setInterval(()=>{if(Date.now()-t0>ms){clearInterval(chT);chFrame(1);return}chFrame(seq[i++%4])},190)}
+chime.addEventListener('click',e=>{e.stopPropagation();chimeSwing(1600);sfx(pick(['glass-1','glass-2','glass-3']),.5)});
+function petals(){if(RM)return;const n=curSeason==='autumn'?6:4;for(let i=0;i<n;i++){const el=document.createElement('img');el.className='petal';el.alt='';
+  el.src='assets/fish/'+(curSeason==='autumn'&&i%2?'leaf-'+(1+i%2):'petal-bougain')+'.webp';el.style.width=(el.src.includes('leaf')?1.6:1.3)+'%';
+  const u=rnd(.1,.26),v=rnd(.22,.42),du=rnd(.14,.32),dv=rnd(.14,.3),r=rnd(-260,260);el.style.left=u*100+'%';el.style.top=v*100+'%';dio.appendChild(el);
+  const W=dio.clientWidth,H=dio.clientHeight;el.animate([{transform:'translate(0,0) rotate(0)',opacity:0},{opacity:1,offset:.12},{transform:`translate(${du*W*.5}px,${dv*H*.3}px) rotate(${r/2}deg)`,offset:.5},{transform:`translate(${du*W}px,${dv*H}px) rotate(${r}deg)`,opacity:0}],{duration:rnd(5000,8000),delay:i*rnd(250,600),easing:'ease-in-out',fill:'both'}).onfinish=()=>el.remove()}}
+function breeze(){chimeSwing(3400);petals();sfx(pick(['breeze-1','breeze-2']),.32);setTimeout(()=>sfx(pick(['windchime-1','windchime-2']),.42),350);
+ if(mode==='wander'&&!openRoom&&!RAIN&&!COT){stop();sprite('breeze');say(pick(['風來了～好涼！','聽，風鈴在唱歌','巷仔內的風最舒服']),2200);timer=setTimeout(wander,3200)}}
+(function breezeLoop(first){setTimeout(()=>{if(!document.hidden&&!openRoom)breeze();breezeLoop(false)},first?rnd(15000,20000):rnd(60000,120000))})(true); // 進站 15～20 秒先來第一次，之後每 1～2 分鐘
+/* --- 下雨（跟著高雄現在的天氣） --- */
+const rc=$('#rainFx'),rctx=rc.getContext('2d');let drops=[],rainRaf=0,rLast=0;
+function rainLoop(now){const W=rc.clientWidth,H=rc.clientHeight,d=Math.min(devicePixelRatio||1,1.5);if(rc.width!==Math.round(W*d)){rc.width=Math.round(W*d);rc.height=Math.round(H*d);rctx.setTransform(d,0,0,d,0,0)}
+ const dt=Math.min(.05,(now-rLast)/1000||0);rLast=now;rctx.clearRect(0,0,W,H);if(!RAIN){rainRaf=0;return}
+ if(drops.length<170)for(let i=0;i<4;i++)drops.push({x:Math.random()*W*1.1,y:-Math.random()*H,l:rnd(14,26),s:rnd(.8,1.2)*H});
+ for(const p of drops){p.y+=p.s*dt;p.x-=p.s*.16*dt;if(p.y>H){p.y=-rnd(0,40);p.x=Math.random()*W*1.1}}
+ rctx.lineWidth=1.3;[['rgba(60,80,115,.38)',0],['rgba(255,255,255,'+(TOD==='night'?.4:.6)+')',1.2]].forEach(([c,o])=>{rctx.strokeStyle=c;rctx.beginPath();for(const p of drops){rctx.moveTo(p.x+o,p.y);rctx.lineTo(p.x+o+p.l*.16,p.y-p.l)}rctx.stroke()});
+ rainRaf=requestAnimationFrame(rainLoop)}
+function setRain(on){if(on===RAIN)return;RAIN=on;root.classList.toggle('rain',on);if(on&&!rainRaf&&!RM)rainRaf=requestAnimationFrame(t=>{rLast=t;rainLoop(t)});fireflies();updateLoops();
+ if(on&&mode==='wander'&&!openRoom){stop();face=1;sprite('surprised');say('下雨了！我去拿傘～',2000);timer=setTimeout(wander,1600)}}
+async function fetchWx(){if(rainOvr!==null)return setRain(rainOvr);try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=22.68&longitude=120.29&current=precipitation,weather_code&timezone=Asia%2FTaipei');const c=(await r.json()).current;
+ setRain((c.precipitation||0)>=.1||[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(c.weather_code))}catch(e){}}
+function rainDo(n){if(n==='door'){face=1;sprite('shelter');if(Math.random()<.4)say(pick(['雨好大喔……','等雨停再出去玩','屋簷下最好躲雨']),2200);timer=setTimeout(wander,rnd(8000,13000))}
+ else{face=n==='pond'?-1:1;sprite('umbrella');if(Math.random()<.4)say(pick(n==='pond'?['魚池在畫小圈圈耶','魚好像很喜歡下雨']:['滴答滴答～','下雨天也要撐傘散步']),2200);timer=setTimeout(wander,rnd(6000,10000))}}
+/* --- 晚上：行軍床、螢火蟲 --- */
+let cotT=0,cotUntil=0;const cotS=$('#cotS');
+function uncot(){COT=false;clearInterval(cotT);root.classList.remove('cotting')}
+function cotSleep(){COT=true;mode=ZEN?'zen':'cot';clearInterval(frameT);hush();root.classList.add('cotting');let i=1;cotT=setInterval(()=>{i=3-i;cotS.src='assets/amb/cot-sleep-'+i+'.webp'},1700);
+ cotUntil=Date.now()+rnd(90000,160000);if(ZEN)timer=setTimeout(()=>{uncot();zenLoop()},rnd(60000,90000))}
+function goCot(){stop();hush();mode=ZEN?'zen':'toCot';walkTo('cot',ZEN?.03:.04,'walk',()=>{if(mode==='toCot'||mode==='zen')cotSleep()})}
+cotS.addEventListener('click',e=>{e.stopPropagation();if(ZEN)return;uncot();stop();mode='busy';face=1;sprite('surprised');say('馬上！我醒著！……其實有點睏。',2200);timer=setTimeout(wander,2400)});
+function fireflies(){const box=$('#ffly');box.innerHTML='';if(RM||TOD!=='night'||RAIN||!(curSeason==='spring'||curSeason==='summer'))return;
+ const zones=[[.16,.46,.5,.72],[.6,.88,.56,.74],[.5,.62,.4,.5]];for(let i=0;i<5;i++){const z=zones[i%3],e=document.createElement('i');e.className='ff';
+  e.style.left=rnd(z[0],z[1])*100+'%';e.style.top=rnd(z[2],z[3])*100+'%';e.style.setProperty('--dx',rnd(-40,40)+'px');e.style.setProperty('--dy',rnd(-30,20)+'px');e.style.setProperty('--d',rnd(5,9)+'s');e.style.setProperty('--w',-rnd(0,6)+'s');box.appendChild(e)}}
+/* --- 魚池小事件：魚跳、青蛙、特別的魚 --- */
+const JW={1:117,2:122,3:116,4:118};[1,2,3,4].forEach(k=>{const i=new Image();i.src='assets/fish/koi-jump-'+k+'.webp'});
+function fishJump(){if(RM||openRoom||document.hidden)return;const[u,v]=randIn(),el=document.createElement('img');el.className='kjump';el.alt='';el.style.left=u*100+'%';el.style.top=v*100+'%';el.style.translate='-50% -100%';
+ const fr=k=>{el.src='assets/fish/koi-jump-'+k+'.webp';el.style.width=JW[k]/117*5.3+'%'};fr(1);dio.appendChild(el);ripples.push({u,v,r:0});
+ setTimeout(()=>fr(2),160);setTimeout(()=>fr(3),360);setTimeout(()=>{fr(4);ripples.push({u,v,r:0},{u,v,r:.5});sfx('splash-1',.4)},520);setTimeout(()=>el.remove(),900)}
+const FROG=[.385,.605];let frogEl=null;
+function frogShow(){if(frogEl||openRoom||document.hidden)return;const el=frogEl=document.createElement('img');el.className='frog';el.alt='';el.src='assets/fish/frog-1.webp';el.style.left=FROG[0]*100+'%';el.style.top=FROG[1]*100+'%';el.style.opacity=0;dio.appendChild(el);
+ requestAnimationFrame(()=>el.style.opacity=1);const croak=setInterval(()=>{el.src='assets/fish/frog-2.webp';if(Math.random()<.5)sfx('frog-1',.35);setTimeout(()=>el.src='assets/fish/frog-1.webp',450)},rnd(2600,4200));
+ setTimeout(()=>{clearInterval(croak);el.style.opacity=0;setTimeout(()=>{el.remove();frogEl=null},1300)},rnd(25000,40000))}
+function special(){if(FISH.some(f=>f.special))return;const n=Math.random()<.4?2:1;for(let i=0;i<n;i++){const[u,v]=randIn();FISH.push({k:'koi-special',special:1,u,v,a:Math.random()*6.28,t:Math.random()*10,turn:0,next:0,len:.022,sp:.008,al:0,life:0,ttl:rnd(80,120)})}
+ if(mode==='wander'&&!openRoom&&!COT){stop();mode='busy';walkTo('pond',.07,'walk',()=>{face=-1;sprite('fish');say('最近好像有人的願望要實現囉！',3400);timer=setTimeout(wander,3800)})}}
+const later=(f,a,b)=>(function L(){setTimeout(()=>{f();L()},rnd(a,b))})();
+later(fishJump,90000,220000);
+later(()=>{const p={spring:.6,summer:.8,autumn:.4,winter:.15}[curSeason]+(RAIN?.3:0);if(Math.random()<p)frogShow()},120000,260000);
+later(()=>{if(!openRoom&&!document.hidden&&Math.random()<.35)special()},200000,320000);
+/* --- 馬上在雨天、晚上、放空時的動作 --- */
+function ambWander(){if(ZEN){mode='zen';zenLoop();return true}
+ if(RAIN){mode='wander';const t=pick(['front','mid','door','door','board','pond'].filter(n=>n!==node));walkTo(t,.04,'walk',()=>{if(mode==='wander')rainDo(t)});return true}
+ if(TOD==='night'&&node!=='cot'&&Math.random()<.2){goCot();return true}
+ return false}
+function ambIdle(){if(RAIN){stop();hush();mode='shelterIdle';walkTo('door',.04,'walk',()=>{face=1;sprite('shelter')});return true}
+ if(TOD==='night'){goCot();return true}return false}
+function zenLoop(){mode='zen';const r=Math.random();
+ if(RAIN){walkTo('door',.03,'walk',()=>{face=1;sprite('shelter');timer=setTimeout(zenLoop,rnd(20000,35000))});return}
+ if(TOD==='night'&&r<.5)return goCot();
+ if(r<.4){walkTo('pond',.03,'walk',()=>{face=-1;sprite('sit');timer=setTimeout(zenLoop,rnd(20000,40000))});return}
+ if(r<.65){const t=pick(['front','mid','board'].filter(n=>n!==node));walkTo(t,.03,'walk',()=>{sprite('breeze');timer=setTimeout(zenLoop,rnd(8000,15000))});return}
+ if(r<.9){const t=pick(['front','mid'].filter(n=>n!==node));walkTo(t,.03,'walk',()=>{sprite('lying');timer=setTimeout(()=>{sprite('sleep');timer=setTimeout(zenLoop,rnd(25000,45000))},rnd(8000,14000))});return}
+ walkTo(pick(['front','mid','door'].filter(n=>n!==node)),.03,'walk',()=>{face=1;sprite('wave');timer=setTimeout(zenLoop,3000)})}
+/* --- 放空時的音樂：兩首輪流播，交接時交叉淡入淡出（音樂：atlasaudio、Alex Morgan／Pixabay） --- */
+const ZM={ctx:null,tr:[],cur:0,vol:.55,iv:0,on:false};
+function zmInit(){if(ZM.ctx)return;try{const C=window.AudioContext||window.webkitAudioContext;ZM.ctx=new C();
+ ZM.tr=['zen-1','zen-2'].map(n=>{const a=new Audio('assets/music/'+n+'.mp3');a.preload='auto';a.crossOrigin='anonymous';const g=ZM.ctx.createGain();g.gain.value=0;ZM.ctx.createMediaElementSource(a).connect(g).connect(ZM.ctx.destination);return{a,g}})}catch(e){ZM.ctx=null}}
+function zmFade(t,to,sec){const g=t.g.gain,n=ZM.ctx.currentTime;g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(to,n+sec)}
+function zmStart(){zmInit();if(!ZM.ctx)return;ZM.ctx.resume();ZM.on=true;const t=ZM.tr[ZM.cur];t.a.play().catch(()=>{});zmFade(t,ZM.vol,4);
+ clearInterval(ZM.iv);ZM.iv=setInterval(()=>{if(!ZM.on)return;const t=ZM.tr[ZM.cur],a=t.a;if(a.duration&&a.duration-a.currentTime<4.5){zmFade(t,0,3.5);const old=a;setTimeout(()=>{old.pause();old.currentTime=0},3800);
+  ZM.cur=1-ZM.cur;const n=ZM.tr[ZM.cur];n.a.currentTime=0;n.a.play().catch(()=>{});n.g.gain.setValueAtTime(0,ZM.ctx.currentTime);zmFade(n,ZM.vol,3)}},500);
+ updateLoops()}
+document.addEventListener('visibilitychange',()=>{if(!ZM.on)return;const a=ZM.tr[ZM.cur].a;document.hidden?a.pause():a.play().catch(()=>{})});
+function zmStop(){if(!ZM.ctx||!ZM.on)return;ZM.on=false;clearInterval(ZM.iv);const t=ZM.tr[ZM.cur];zmFade(t,0,1.5);setTimeout(()=>{if(!ZM.on)t.a.pause()},1700);updateLoops()}
+let zenAt=0;const zh=$('#zenHint');
+function enterZen(){if(openRoom)closeRoom();ZEN=true;zenAt=Date.now();document.body.classList.add('zen');zmStart();hush();stop();zh.classList.add('on');setTimeout(()=>zh.classList.remove('on'),3500);if(COT)mode='zen';else zenLoop()}
+function exitZen(){ZEN=false;zmStop();document.body.classList.remove('zen');zh.classList.remove('on');uncot();stop();mode='busy';face=1;sprite('wave');say('回來啦！',2000);timer=setTimeout(wander,2200)}
+$('#zenBtn').addEventListener('click',e=>{e.stopPropagation();enterZen()});
+['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(!ZEN||Date.now()-zenAt<500)return;e.stopPropagation();e.preventDefault();exitZen()},true));
+/* --- 時段與天氣定時檢查 --- */
+setInterval(()=>{if(!todOvr)setTod(nowTod());
+ if(mode==='cot'&&COT&&(TOD!=='night'||(Date.now()>cotUntil&&Date.now()-last<20000))){uncot();stop();mode='busy';sprite('breeze');say('睡飽了～伸個懶腰',1800);timer=setTimeout(wander,2200)}
+ if(mode==='shelterIdle'&&Date.now()-last<4000)wander()},5000);
+setInterval(fetchWx,15*60000);
+setTod(todOvr||nowTod());fetchWx();
+/* --- 預覽切換（暫時，上架前關掉） --- */
+(()=>{const box=$('#ambDev');if(!AMB_PREVIEW){box.remove();return}
+ const mark=(attr,val)=>box.querySelectorAll('['+attr+']').forEach(b=>b.classList.toggle('on',b.getAttribute(attr)===val));
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const d=b.dataset;
+  if(d.tod){todOvr=d.tod==='auto'?null:d.tod;setTod(todOvr||nowTod());mark('data-tod',d.tod)}
+  if(d.rain){rainOvr=d.rain==='auto'?null:d.rain==='1';if(rainOvr===null)fetchWx();else setRain(rainOvr);mark('data-rain',d.rain)}
+  if(d.sea){setSeason(d.sea);fireflies();updateLoops();mark('data-sea',d.sea)}
+  if(d.ev){({breeze,jump:fishJump,frog:frogShow,special})[d.ev]()}})})();
+const onResize=()=>{dio.style.setProperty('--dw',dio.clientWidth+'px');sizePond();sprite(cur)};
+const ro=new ResizeObserver(onResize);ro.observe(dio);
+sizePond();sprite('walk');place();router();
+if(!RM)requestAnimationFrame(t=>{pondLast=t;pondLoop(t)});else drawPond();
+const go=()=>setTimeout(intro,700);
+if(document.readyState==='complete')go();else addEventListener('load',go);
+}
+</script>
 </body>
 </html>
