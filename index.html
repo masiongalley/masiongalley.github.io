@@ -489,6 +489,7 @@ var RAIN=false,DRIZ=false,TOD='day',ZEN=false,COT=false; // 氛圍狀態（下�
 const twDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
 const isNewG=g=>{if(!g.newSince)return false;const d=(Date.parse(twDay())-Date.parse(g.newSince))/864e5;return d>=0&&d<7};
 const GAMES=[
+ {id:'dog',title:'導盲犬汪汪出任務',grade:'三種難度',topic:'認識導盲犬・路線探險',mins:'',url:'https://masiongalley.github.io/guide-dog-mission/',newSince:'2026-12-15'},
  {id:'ding',title:'叮！你有新訊息',grade:'六年級',topic:'資訊安全・AI',mins:'約 20 分鐘',url:'https://masiongalley.github.io/ding-new-message/',newSince:'2026-12-09'},
  {id:'wealth',title:'財富氣象台',grade:'高年級',topic:'理財素養',mins:'約 30 分鐘',url:'https://masiongalley.github.io/wealth-weather-game/'},
  {id:'ouat',title:'Once upon a Time灣',grade:'高年級',topic:'時間線・臺灣的故事',mins:'約 20 分鐘',url:'https://masiongalley.github.io/once-upon-a-time-wan/'}
@@ -497,7 +498,7 @@ $('#gameList').innerHTML=GAMES.map(g=>`<div class="slot" role="listitem"><button
 let gLast=null;
 function showGame(id){const g=GAMES.find(x=>x.id===id);document.querySelectorAll('.cart').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
  const d=$('#gameDetail');gLast=document.activeElement;
- d.innerHTML=`<button class="gx" type="button" aria-label="關閉">×</button><img class="cov" src="assets/img/cover2-${g.id}.webp" alt=""><h3 id="gTitle">${esc(g.title)}</h3><div class="meta"><span>${esc(g.grade)}</span><span>${esc(g.topic)}</span><span>${esc(g.mins)}</span></div><div class="acts">${g.url?`<a class="btn solid" href="${esc(g.url)}" target="_blank" rel="noopener">▶ 開始玩</a>`:'<span class="fb">連結準備中</span>'}<a class="fb" href="#wish">玩完了？去許願池跟作者說說</a></div>`;
+ d.innerHTML=`<button class="gx" type="button" aria-label="關閉">×</button><img class="cov" src="assets/img/cover2-${g.id}.webp" alt=""><h3 id="gTitle">${esc(g.title)}</h3><div class="meta"><span>${esc(g.grade)}</span><span>${esc(g.topic)}</span>${g.mins?`<span>${esc(g.mins)}</span>`:''}</div><div class="acts">${g.url?`<a class="btn solid" href="${esc(g.url)}" target="_blank" rel="noopener">▶ 開始玩</a>`:'<span class="fb">連結準備中</span>'}<a class="fb" href="#wish">玩完了？去許願池跟作者說說</a></div>`;
  d.hidden=false;$('#gameVeil').hidden=false;d.querySelector('.gx').addEventListener('click',closeGame);(d.querySelector('.btn')||d.querySelector('.gx')).focus({preventScroll:true})}
 function closeGame(){const d=$('#gameDetail');if(d.hidden)return;d.hidden=true;$('#gameVeil').hidden=true;document.querySelectorAll('.cart.on').forEach(c=>c.classList.remove('on'));if(gLast&&gLast.focus)gLast.focus({preventScroll:true})}
 $('#gameVeil').addEventListener('click',closeGame);
@@ -514,7 +515,7 @@ if(newSeen)$('#newPill').hidden=true;
 if(NEWG){$('#newPill').addEventListener('click',()=>{markNewSeen();setTimeout(()=>showGame(NEWG.id),50)});
 $('#g-'+NEWG.id).addEventListener('click',markNewSeen)}
 const DEV=[
- {id:'dog',title:'導盲犬汪汪出任務',pct:80,sub:'認識導盲犬・路線探險',url:'https://masiongalley.github.io/guide-dog-mission/'},
+ {id:'dog',hide:true,title:'導盲犬汪汪出任務',pct:80,sub:'認識導盲犬・路線探險',url:'https://masiongalley.github.io/guide-dog-mission/'},
  {id:'demo',title:'民主社會運作',pct:25,sub:'六年級社會・設計中',hide:true}, // 先隱藏，作者同意後再打開
  {id:'pre',title:'史前時代',pct:15,sub:'五年級社會・討論中'}];
 const OPEN_AT=60;
